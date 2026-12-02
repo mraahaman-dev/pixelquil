@@ -108,6 +108,7 @@ import NeonLicensePlateGeneratorWidget from "../../components/tools/NeonLicenseP
 import WantedPosterMakerWidget from "../../components/tools/WantedPosterMakerWidget.astro";
 import PixelAvatarWidget from "../../components/tools/PixelAvatarWidget.astro";
 import PixelArtConverterWidget from "../../components/tools/PixelArtConverterWidget.astro";
+import PixelArtMiamiSceneGeneratorWidget from '../../components/tools/PixelArtMiamiSceneGeneratorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -227,7 +228,7 @@ const widgets: Record<string, any> = {
    "wanted-poster-maker": WantedPosterMakerWidget,
   "photo-to-pixel-avatar": PixelAvatarWidget,
   "image-to-pixel-art-converter": PixelArtConverterWidget,
-    
+  "pixel-art-miami-scene-generator": PixelArtMiamiSceneGeneratorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

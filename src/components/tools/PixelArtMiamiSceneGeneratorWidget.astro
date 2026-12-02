@@ -1,0 +1,668 @@
+<div data-pixel-miami-scene-generator-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Pick a scene</p>
+  <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <button type="button" data-scene="night" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Miami at night</button>
+    <button type="button" data-scene="port" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Port and cranes</button>
+    <button type="button" data-scene="beach" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Beach and lifeguard tower</button>
+    <button type="button" data-scene="rain" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Rainy city street</button>
+    <button type="button" data-scene="deco" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Art Deco sunset</button>
+    <button type="button" data-scene="glades" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Everglades airboat</button>
+    <button type="button" data-scene="causeway" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Causeway at night</button>
+    <button type="button" data-scene="marina" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Marina at dawn</button>
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Vary it</p>
+  <div class="mt-2 flex flex-wrap items-end gap-3">
+    <label class="block">
+      <span class="block text-xs font-medium text-gray-600">Seed</span>
+      <input type="number" min="1" max="999999" step="1" value="7" data-seed class="mt-1 w-28 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
+    </label>
+    <button type="button" data-shuffle class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:border-fuchsia-300 hover:text-fuchsia-700">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      Shuffle variation
+    </button>
+    <label class="inline-flex items-center gap-2 pb-2 text-sm text-gray-700">
+      <input type="checkbox" data-scanlines class="h-4 w-4 accent-fuchsia-600" />
+      CRT scanlines
+    </label>
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Preview</p>
+  <canvas data-canvas width="320" height="180" class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-900" style="image-rendering: pixelated; aspect-ratio: 16 / 9;"></canvas>
+  <p data-info class="mt-2 text-xs text-gray-500"></p>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">4. Export</p>
+  <div class="mt-2 flex flex-wrap items-center gap-3">
+    <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+      Size
+      <select data-scale class="rounded-lg border border-gray-200 px-2 py-2 text-sm focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+        <option value="2">640 x 360</option>
+        <option value="4" selected>1280 x 720</option>
+        <option value="6">1920 x 1080</option>
+        <option value="1">320 x 180 (native)</option>
+      </select>
+    </label>
+    <button type="button" data-download class="inline-flex items-center gap-2 rounded-lg bg-fuchsia-600 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Download PNG
+    </button>
+    <button type="button" data-copy class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-fuchsia-300 hover:text-fuchsia-700">
+      <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <svg data-copy-done class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span data-copy-label>Copy image</span>
+    </button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+</div>
+
+<script>
+  const W = 320;
+  const H = 180;
+
+  const FONT_SRC: Record<string, string> = {
+    A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110",
+    E: "111100110100111", F: "111100110100100", G: "011100101101011", H: "101101111101101",
+    I: "111010010010111", J: "001001001101010", K: "101101110101101", L: "100100100100111",
+    M: "101111111101101", N: "110101101101101", O: "010101101101010", P: "110101110100100",
+    Q: "010101101110011", R: "110101110101101", S: "011100010001110", T: "111010010010010",
+    U: "101101101101111", V: "101101101101010", W: "101101111111101", X: "101101010101101",
+    Y: "101101010010010", Z: "111001010100111",
+  };
+
+  function rng(seed: number) {
+    let a = seed >>> 0;
+    const f: any = () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    f.int = (lo: number, hi: number) => lo + Math.floor(f() * (hi - lo + 1));
+    f.pick = (arr: any[]) => arr[Math.floor(f() * arr.length)];
+    return f;
+  }
+
+  function shade(c: string, d: number) {
+    const n = parseInt(c.slice(1), 16);
+    const cl = (v: number) => Math.max(0, Math.min(255, v));
+    const r = cl((n >> 16) + d);
+    const g = cl(((n >> 8) & 255) + d);
+    const b = cl((n & 255) + d);
+    return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+
+  function mk(ctx: CanvasRenderingContext2D) {
+    const g: any = {};
+    g.px = (x: number, y: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+    g.rect = (x0: number, y0: number, x1: number, y1: number, c: string) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.round(x0), Math.round(y0), Math.round(x1) - Math.round(x0) + 1, Math.round(y1) - Math.round(y0) + 1);
+    };
+    g.bands = (y0: number, y1: number, cols: string[]) => {
+      const n = cols.length;
+      const h = (y1 - y0) / n;
+      cols.forEach((c, i) => {
+        const a = Math.floor(y0 + i * h);
+        const b = Math.floor(y0 + (i + 1) * h) - 1;
+        g.rect(0, a, W - 1, b, c);
+      });
+    };
+    g.disc = (cx: number, cy: number, rad: number, c: string) => {
+      ctx.fillStyle = c;
+      for (let y = -rad; y <= rad; y++)
+        for (let x = -rad; x <= rad; x++)
+          if (x * x + y * y <= rad * rad + rad * 0.5) ctx.fillRect(Math.round(cx) + x, Math.round(cy) + y, 1, 1);
+    };
+    g.ell = (x0: number, y0: number, x1: number, y1: number, c: string) => {
+      ctx.fillStyle = c;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+      for (let y = Math.round(y0); y <= Math.round(y1); y++)
+        for (let x = Math.round(x0); x <= Math.round(x1); x++) {
+          const dx = (x - cx) / rx, dy = (y - cy) / ry;
+          if (dx * dx + dy * dy <= 1) ctx.fillRect(x, y, 1, 1);
+        }
+    };
+    g.line = (x0: number, y0: number, x1: number, y1: number, c: string, w = 1) => {
+      ctx.fillStyle = c;
+      x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+      const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      for (let guard = 0; guard < 2000; guard++) {
+        ctx.fillRect(x0, y0, w, w);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    };
+    g.text = (x: number, y: number, s: string, c: string) => {
+      ctx.fillStyle = c;
+      let cx = x;
+      for (const ch of s) {
+        const bits = FONT_SRC[ch];
+        if (bits) for (let i = 0; i < 15; i++) if (bits[i] === "1") ctx.fillRect(cx + (i % 3), y + Math.floor(i / 3), 1, 1);
+        cx += 4;
+      }
+    };
+    g.sign = (x: number, y: number, s: string, c: string, bg = "#0b0f18") => {
+      const tw = s.length * 4 - 1;
+      g.rect(x - 2, y - 2, x + tw + 1, y + 6, c);
+      g.rect(x - 1, y - 1, x + tw, y + 5, bg);
+      g.text(x, y, s, c);
+    };
+    return g;
+  }
+
+  function stars(g: any, r: any, n: number, ymax: number) {
+    for (let i = 0; i < n; i++) g.px(r.int(0, W - 1), r.int(0, ymax - 1), r.pick(["#ffffff", "#ffd9f0", "#cfe8ff"]));
+  }
+
+  function palm(g: any, x: number, y: number, h: number, lean: number, trunk: string, leaf: string, leaf2: string) {
+    let tx = x, ty = y;
+    for (let i = 0; i <= h; i++) {
+      const t = i / h;
+      const px = x + Math.round(lean * t * t);
+      const py = y - i;
+      g.px(px, py, trunk); g.px(px + 1, py, trunk);
+      tx = px; ty = py;
+    }
+    [200, 165, 135, 105, 75, 45, 15, -20].forEach((ang, n) => {
+      const a = (ang * Math.PI) / 180;
+      const col = n % 2 === 0 ? leaf : leaf2;
+      for (let k = 0; k < 15; k++) {
+        const fx = tx + Math.cos(a) * k;
+        const fy = ty - Math.sin(a) * k + (k * k) / 16;
+        g.px(fx, fy, col); g.px(fx, fy + 1, col);
+      }
+    });
+    g.disc(tx, ty + 1, 1, trunk);
+  }
+
+  function building(g: any, r: any, x: number, w: number, top: number, base: number, body: string, on: string, off: string, lit: number) {
+    g.rect(x, top, x + w, base, body);
+    for (let yy = top + 3; yy < base - 2; yy += 4)
+      for (let xx = x + 2; xx < x + w - 1; xx += 3) {
+        const c = r() < lit ? on : off;
+        g.px(xx, yy, c); g.px(xx + 1, yy, c);
+      }
+  }
+
+  function car(g: any, x: number, y: number, body: string, o: any = {}) {
+    g.rect(x, y + 4, x + 26, y + 8, body);
+    g.rect(x + 6, y, x + 19, y + 4, body);
+    g.rect(x + 8, y + 1, x + 17, y + 3, o.window || "#a8d8ff");
+    g.px(x + 12, y + 1, body);
+    [x + 6, x + 20].forEach((wx) => { g.disc(wx, y + 9, 2, "#0d0d12"); g.px(wx, y + 9, "#8a8a99"); });
+    if (o.tail) g.rect(x - 1, y + 4, x, y + 6, o.tail);
+    if (o.head) g.rect(x + 26, y + 4, x + 27, y + 6, o.head);
+  }
+
+  function deco(g: any, x: number, w: number, top: number, base: number, col: string, accent: string, win: string, label: string | null) {
+    g.rect(x, top, x + w, base, col);
+    const mid = x + Math.floor(w / 2);
+    g.rect(mid - 2, top - 8, mid + 2, top, col);
+    g.rect(mid, top - 14, mid, top - 8, accent);
+    for (let yy = top + 4; yy < base - 4; yy += 6) {
+      g.rect(x + 2, yy, x + w - 2, yy, accent);
+      for (let xx = x + 4; xx < x + w - 3; xx += 5) g.rect(xx, yy + 2, xx + 2, yy + 3, win);
+    }
+    g.rect(x, base - 6, x + w, base, accent);
+    if (label && w >= label.length * 4 + 6) g.sign(x + Math.floor((w - (label.length * 4 - 1)) / 2), top + 3, label, accent, "#1a1030");
+  }
+
+  function sceneNight(g: any, r: any) {
+    g.bands(0, 118, ["#12082b", "#1a0b3d", "#2a0f4f", "#44145f", "#6a1b6e", "#a02a78", "#d9467f"]);
+    stars(g, r, 70, 55);
+    const mx = r.int(210, 280);
+    g.disc(mx, 32, 13, "#5a2a7a"); g.disc(mx, 32, 10, "#fff3c4");
+    let x = 0;
+    while (x < W) { const w = r.int(10, 20); building(g, r, x, w, r.int(55, 90), 122, "#1d1038", "#ffd166", "#2c1a52", 0.35); x += w + 1; }
+    x = -5;
+    while (x < W) {
+      const w = r.int(14, 26), top = r.int(28, 72);
+      building(g, r, x, w, top, 122, r.pick(["#2a1650", "#35195f", "#231246"]), "#ffe08a", "#3d2570", 0.45);
+      g.rect(x, top, x + w, top, r.pick(["#ff4fd8", "#38f2ff", "#ffb347"]));
+      if (r() < 0.5) { const ax = x + (w >> 1); g.line(ax, top, ax, top - 6, "#ff3d6e"); g.px(ax, top - 7, "#ff3d6e"); }
+      x += w + 2;
+    }
+    g.bands(122, 150, ["#1b0e3a", "#2a1250", "#3a1766", "#2a1250"]);
+    for (let i = 0; i < 160; i++) {
+      const xx = r.int(0, W - 1), yy = r.int(123, 149);
+      g.line(xx, yy, xx + r.int(1, 5), yy, r.pick(["#ff4fd8", "#38f2ff", "#ffd166", "#6a3aa8"]));
+    }
+    g.rect(0, 150, W - 1, H - 1, "#14101f"); g.rect(0, 150, W - 1, 152, "#3a3350");
+    for (let xx = 4; xx < W; xx += 24) g.rect(xx, 168, xx + 11, 169, "#ffd166");
+    const c1 = r.int(150, 230);
+    car(g, c1, 154, r.pick(["#ff3d81", "#ffb347", "#c88aff"]), { tail: "#ff2040" });
+    g.rect(c1 - 30, 159, c1 - 2, 160, "#5a1030");
+    car(g, r.int(30, 120), 166, r.pick(["#38c8ff", "#7bffb0", "#ffffff"]), { head: "#fff6b0" });
+    palm(g, r.int(25, 55), 152, 62, 10, "#0c0716", "#0c0716", "#150b26");
+    palm(g, r.int(270, 295), 152, 72, -12, "#0c0716", "#0c0716", "#150b26");
+    palm(g, 302, 152, 48, 6, "#0c0716", "#0c0716", "#150b26");
+  }
+
+  function scenePort(g: any, r: any) {
+    g.bands(0, 96, ["#2b1b4a", "#5a2a72", "#a2407e", "#e0607a", "#f58a5a", "#ffb35c", "#ffd98a"]);
+    const sx = r.int(40, 100);
+    g.disc(sx, 96, 22, "#fff1b8"); g.disc(sx, 96, 16, "#ffffff");
+    g.bands(96, 130, ["#e9a06a", "#b86a8a", "#6a4a8a", "#2b4a7a", "#1f4268", "#173a5e"]);
+    for (let i = 0; i < 90; i++) {
+      const xx = r.int(0, W - 1), yy = r.int(97, 129);
+      g.line(xx, yy, xx + r.int(2, 6), yy, r.pick(["#ffd98a", "#ffb35c", "#8ac8ff", "#1f4268"]));
+    }
+    const sh = r.int(150, 175);
+    g.rect(sh, 80, sh + 140, 98, "#f4f4f8"); g.rect(sh, 94, sh + 140, 98, "#2a3a6a");
+    g.rect(sh + 20, 70, sh + 125, 80, "#e8e8f0"); g.rect(sh + 40, 62, sh + 105, 70, "#f4f4f8"); g.rect(sh + 65, 54, sh + 80, 62, "#d8d8e4");
+    g.rect(sh + 72, 46, sh + 80, 54, "#e8553a"); g.rect(sh + 72, 46, sh + 80, 47, "#2a3a6a");
+    [73, 84, 89].forEach((yy) => {
+      for (let xx = sh + 6; xx < sh + 136; xx += 4) {
+        if (yy === 73 && !(sh + 22 < xx && xx < sh + 123)) continue;
+        g.px(xx, yy, "#2a3a6a"); g.px(xx + 1, yy, "#2a3a6a");
+      }
+    });
+    g.rect(sh, 98, sh + 140, 99, "#0b1a30");
+    [22, 70, 118].forEach((cx) => {
+      const c = "#e8553a";
+      g.line(cx, 130, cx, 74, c, 2); g.line(cx + 16, 130, cx + 16, 74, c, 2);
+      g.line(cx, 92, cx + 16, 92, c); g.line(cx, 110, cx + 16, 110, c);
+      g.line(cx - 8, 70, cx + 60, 70, c, 3); g.line(cx - 8, 64, cx - 8, 70, c, 2);
+      g.line(cx + 4, 66, cx + 60, 70, "#c04028"); g.line(cx - 8, 64, cx + 4, 66, "#c04028");
+      g.rect(cx + 30, 71, cx + 34, 76, "#ffd166");
+    });
+    g.rect(0, 130, W - 1, H - 1, "#4a4658"); g.rect(0, 130, W - 1, 132, "#6a6678");
+    for (let xx = 0; xx < W; xx += 16) g.px(xx, 134, "#ffd166");
+    const cols = ["#d9482f", "#2f7fd9", "#e8b52f", "#2fa85a", "#8a3fd9", "#e8e8e8", "#d9702f", "#2fb8c8"];
+    [[158, 0], [176, 1]].forEach(([ybase, row]) => {
+      let x = -4;
+      while (x < W) {
+        const h = row === 0 ? r.pick([1, 2, 3]) : r.pick([1, 2]);
+        const c = r.pick(cols), w = 22;
+        for (let k = 0; k < h; k++) {
+          const yy = ybase - (k + 1) * 9;
+          g.rect(x, yy, x + w, yy + 8, c);
+          for (let sx2 = x + 2; sx2 < x + w; sx2 += 3) g.line(sx2, yy + 1, sx2, yy + 7, shade(c, -40));
+          g.rect(x, yy, x + w, yy, shade(c, 40));
+        }
+        x += w + 2;
+      }
+    });
+    g.rect(0, 176, W - 1, H - 1, "#2f2c3a");
+  }
+
+  function sceneBeach(g: any, r: any) {
+    g.bands(0, 70, ["#4fb4f0", "#6cc4f4", "#8ad2f6", "#a8e0f8", "#c8ecfa"]);
+    const sunx = r.int(240, 290);
+    g.disc(sunx, 26, 12, "#ffee9a"); g.disc(sunx, 26, 9, "#fffbe0");
+    for (let n = 0; n < 3; n++) {
+      const cx = r.int(30, 260), cy = r.int(10, 44);
+      [[0, 0, 7], [8, 2, 6], [-8, 3, 5], [15, 4, 4]].forEach(([dx, dy, rr]) => g.disc(cx + dx, cy + dy, rr, "#ffffff"));
+    }
+    const pal = [["#ffb6c9", "#ff7aa8", "#e8f6ff"], ["#9be7ff", "#4fb8e8", "#ffffff"], ["#fff1a8", "#ffc94a", "#e8f6ff"], ["#b9f3c8", "#5fd88a", "#ffffff"], ["#ffd0a8", "#ff9a5a", "#e8f6ff"]];
+    const names = ["SOL", "PALM", "OCEAN", "AZURE", "MARINA"];
+    let x = -4, i = r.int(0, 4);
+    while (x < W) {
+      const w = r.int(34, 52), top = r.int(30, 50);
+      const p = pal[i % 5];
+      deco(g, x, w, top, 92, p[0], p[1], p[2], names[i % 5]);
+      x += w + 3; i++;
+    }
+    g.rect(0, 90, W - 1, 96, "#d8c8a8"); g.rect(0, 92, W - 1, 92, "#b8a888");
+    palm(g, 22, 98, 40, 6, "#5b3a24", "#1f8a4c", "#2fb866");
+    palm(g, r.int(130, 170), 98, 46, -6, "#5b3a24", "#1f8a4c", "#2fb866");
+    palm(g, 300, 98, 42, 5, "#5b3a24", "#1f8a4c", "#2fb866");
+    g.rect(0, 96, W - 1, 142, "#f5dfa6");
+    for (let i2 = 0; i2 < 300; i2++) g.px(r.int(0, W - 1), r.int(97, 141), r.pick(["#e8cc88", "#fff0c0", "#ead29a"]));
+    const tx = r.int(90, 150);
+    g.rect(tx, 108, tx + 24, 126, "#ff6a5a"); g.rect(tx, 108, tx + 24, 111, "#ffffff"); g.rect(tx, 114, tx + 24, 116, "#ffffff"); g.rect(tx, 120, tx + 24, 122, "#ffffff");
+    g.rect(tx - 4, 104, tx + 28, 108, "#ffffff"); g.rect(tx + 2, 112, tx + 10, 118, "#8ad2f6");
+    [tx + 2, tx + 22].forEach((lx) => g.line(lx, 126, lx, 134, "#8a5a30", 2));
+    g.line(tx + 12, 104, tx + 12, 92, "#8a5a30"); g.rect(tx + 13, 92, tx + 20, 95, "#ff3d6e");
+    [[190, "#ff4f8a"], [225, "#2fb8e8"], [60, "#ffc94a"], [260, "#7bd88a"]].forEach(([ux, uc]: any) => {
+      const uy = 118;
+      for (let k = 0; k < 8; k++) g.rect(ux - 8 + k, uy - (k >> 1) - 2, ux + 8 - k, uy - (k >> 1) - 2, k % 2 === 0 ? uc : "#ffffff");
+      g.rect(ux - 9, uy, ux + 9, uy, uc); g.line(ux, uy, ux, uy + 12, "#8a5a30");
+      g.rect(ux + 10, uy + 12, ux + 16, uy + 14, "#ffffff");
+      g.px(ux - 12, uy + 12, "#8a5530"); g.rect(ux - 12, uy + 13, ux - 12, uy + 15, r.pick(["#ff3d6e", "#2fb8e8"]));
+    });
+    g.bands(142, 180, ["#d6f4f0", "#6ad8e0", "#38b8d8", "#2a98c8", "#2280b8", "#1a6aa0"]);
+    for (let yy = 146; yy < 180; yy += 6)
+      for (let xx = r.int(0, 7); xx < W; xx += 28) g.line(xx, yy, xx + r.int(8, 16), yy, "#ffffff");
+  }
+
+  function sceneRain(g: any, r: any) {
+    g.bands(0, 40, ["#050d14", "#081620", "#0b1e2c"]);
+    const layout: [number, number, string, string, string][] = [
+      [0, 70, "#14202e", "MOTEL", "#ff4f9a"], [70, 60, "#1a1a2e", "DINER", "#38f2ff"],
+      [130, 64, "#112636", "PIZZA", "#ffb347"], [194, 56, "#21192e", "CAFE", "#7bffb0"], [250, 74, "#14222c", "BAR", "#c88aff"],
+    ];
+    layout.forEach(([x, w, c, s, sc]) => {
+      const top = r.int(14, 34);
+      g.rect(x, top, x + w - 2, 120, c);
+      for (let yy = top + 4; yy < 92; yy += 8)
+        for (let xx = x + 4; xx < x + w - 6; xx += 8)
+          g.rect(xx, yy, xx + 3, yy + 3, r() < 0.45 ? r.pick(["#ffd98a", "#ff9ac8", "#8ad8ff"]) : "#0a1218");
+      const tw = s.length * 4 - 1;
+      g.sign(x + Math.floor((w - tw) / 2), 98, s, sc);
+      for (let k = x + 2; k < x + w - 2; k += 6) { g.rect(k, 112, k + 2, 116, sc); g.rect(k + 3, 112, k + 5, 116, "#1a1a28"); }
+      g.rect(x + (w >> 1) - 3, 118, x + (w >> 1) + 3, 120, sc);
+    });
+    g.rect(0, 120, W - 1, 132, "#2a3340"); g.rect(0, 120, W - 1, 121, "#46546a");
+    g.rect(0, 132, W - 1, H - 1, "#0e141c");
+    layout.forEach(([x, w, , , sc]) => {
+      for (let i = 0; i < 26; i++) {
+        const xx = r.int(x + 4, x + w - 6), yy = r.int(134, 177);
+        g.line(xx, yy, xx, yy + r.int(1, 4), sc);
+      }
+    });
+    for (let i = 0; i < 40; i++) { const xx = r.int(0, W - 1), yy = r.int(134, 177); g.line(xx, yy, xx + r.int(3, 9), yy, "#2a3a50"); }
+    for (let xx = 2; xx < W; xx += 28) g.rect(xx, 156, xx + 12, 156, "#5a5a6a");
+    const lx = r.int(150, 200);
+    g.line(lx, 122, lx, 70, "#2a3340", 2); g.rect(lx - 6, 68, lx + 6, 70, "#2a3340"); g.rect(lx - 5, 70, lx + 5, 71, "#fff2b0");
+    for (let k = 0; k < 10; k++) g.line(lx - 4 - (k >> 1), 72 + k * 2, lx + 4 + (k >> 1), 72 + k * 2, "#3a4a40");
+    const cx = r.int(200, 240);
+    car(g, cx, 142, r.pick(["#c82a4a", "#2a6ac8", "#d8d8e0"]), { head: "#fff6b0", tail: "#ff2040" });
+    g.rect(cx + 24, 146, cx + 70, 150, "#3a4030");
+    car(g, r.int(20, 80), 150, "#f0c020", { tail: "#ff2040" });
+    const ux = r.int(100, 140);
+    g.rect(ux - 5, 120, ux + 5, 121, "#ff4f9a"); g.line(ux, 121, ux, 129, "#c8c8d8"); g.rect(ux - 1, 124, ux + 1, 130, "#1a1a28");
+    for (let i = 0; i < 420; i++) {
+      const xx = r.int(-5, W - 1), yy = r.int(0, H - 1);
+      g.line(xx, yy, xx - 1, yy + 3, r.pick(["#7fb4d6", "#5a8ab0", "#a8d0ea"]));
+    }
+    for (let i = 0; i < 40; i++) {
+      const xx = r.int(0, W - 1), yy = r.int(136, 177);
+      g.px(xx - 1, yy, "#a8d0ea"); g.px(xx + 1, yy, "#a8d0ea"); g.px(xx, yy - 1, "#a8d0ea");
+    }
+  }
+
+  function sceneDeco(g: any, r: any) {
+    g.bands(0, 110, ["#2b1055", "#5a1a78", "#8a2a8a", "#c83a8a", "#ff5a7a", "#ff8a5a", "#ffb85a", "#ffe08a"]);
+    const sx = r.int(130, 190);
+    g.disc(sx, 92, 40, "#ffe08a");
+    for (let yy = 70; yy < 134; yy += 6) g.rect(sx - 50, yy, sx + 50, yy + Math.floor((yy - 60) / 12), yy < 100 ? "#ff8a5a" : "#ffb85a");
+    g.rect(0, 100, W - 1, 110, "#ff9a6a");
+    const set: [number, number, number, string, string, string | null][] = [
+      [-4, 52, 48, "#ffb6c9", "#ff4f9a", "HOTEL"], [52, 46, 62, "#9be7ff", "#2f8ae0", "CLUB"], [98, 40, 76, "#fff1a8", "#ffa02f", null],
+      [138, 50, 56, "#b9f3c8", "#2fb87a", "BAR"], [188, 42, 70, "#ffd0a8", "#ff7a3a", null], [230, 54, 50, "#d8b8ff", "#8a4fe0", "NOVA"], [284, 44, 66, "#ffb6c9", "#ff4f9a", null],
+    ];
+    set.forEach(([x, w, top, col, acc, label]) => {
+      const t = top + r.int(-4, 6);
+      deco(g, x, w, t, 128, col, acc, "#fff6d0", label);
+      g.rect(x, t - 1, x + w, t - 1, acc);
+    });
+    palm(g, r.int(20, 40), 132, 70, 8, "#1a0a28", "#1a0a28", "#2a1238");
+    palm(g, r.int(260, 280), 132, 78, -10, "#1a0a28", "#1a0a28", "#2a1238");
+    palm(g, 302, 132, 52, 4, "#1a0a28", "#1a0a28", "#2a1238");
+    g.rect(0, 128, W - 1, 134, "#e8c8a8");
+    g.rect(0, 134, W - 1, H - 1, "#2a1a3a");
+    for (let xx = 0; xx < W; xx += 26) g.rect(xx, 162, xx + 12, 163, "#ffe08a");
+    g.rect(0, 134, W - 1, 135, "#ff9a6a");
+    const c1 = r.int(60, 200);
+    car(g, c1, 148, r.pick(["#2fe0d8", "#ff7ac8", "#ffe08a"]), { window: "#ffe8c0", head: "#fff6b0", tail: "#ff2040" });
+    car(g, r.int(190, 270), 166, "#ff7a5a", { head: "#fff6b0", tail: "#ff2040" });
+  }
+
+  function sceneGlades(g: any, r: any) {
+    g.bands(0, 90, ["#2a2a5a", "#5a3a7a", "#a84a7a", "#e8607a", "#ff8a5a", "#ffb85a", "#ffe08a"]);
+    g.disc(r.int(180, 270), 86, 18, "#fff0b0");
+    for (let n = 0; n < 2; n++) {
+      const cx = r.int(40, 260), cy = r.int(20, 46);
+      [[0, 0, 6], [9, 1, 5], [-9, 2, 4]].forEach(([dx, dy, rr]) => g.disc(cx + dx, cy + dy, rr, "#d8708a"));
+    }
+    for (let n = 0; n < 4; n++) {
+      const bx = r.int(20, 290), by = r.int(30, 60);
+      g.px(bx, by, "#1a1030"); g.px(bx + 1, by + 1, "#1a1030"); g.px(bx + 2, by, "#1a1030"); g.px(bx - 1, by + 1, "#1a1030"); g.px(bx + 3, by + 1, "#1a1030");
+    }
+    let x = 0;
+    while (x < W) { const h = r.int(8, 22), w = r.int(8, 16); g.ell(x, 88 - h, x + w, 96, "#1a2a3a"); x += w - 3; }
+    [40, 150, 290].forEach((tx) => {
+      tx += r.int(-12, 12);
+      g.line(tx, 95, tx, 60, "#10101c", 2);
+      g.ell(tx - 14, 50, tx + 14, 70, "#10201c");
+      for (let k = 0; k < 8; k++) g.line(tx - 4 + k, 70, tx - 8 + k * 2, 80, "#2a3a28");
+    });
+    g.bands(92, 180, ["#e8a070", "#c8708a", "#8a5a8a", "#4a4a7a", "#2f4a6a", "#24465e", "#1c3a50", "#16303f"]);
+    for (let i = 0; i < 140; i++) {
+      const xx = r.int(0, W - 1), yy = r.int(94, 177);
+      g.line(xx, yy, xx + r.int(3, 9), yy, r.pick(["#ffd098", "#ffb06a", "#3a5a7a", "#2a4a64"]));
+    }
+    for (let gx = 0; gx < W; gx += 5) {
+      const gy = r.int(100, 111), gh = r.int(5, 12);
+      for (let k = 0; k < gh; k++) g.px(gx + Math.floor(k / 5), gy - k, r.pick(["#2a5a30", "#3a7a3a", "#4a8a40"]));
+    }
+    const edge: number[] = [];
+    for (let gx = 0; gx < 60; gx += 3) edge.push(gx);
+    for (let gx = 250; gx < W; gx += 3) edge.push(gx);
+    edge.forEach((gx) => {
+      const gy = r.int(165, 179), gh = r.int(8, 20);
+      for (let k = 0; k < gh; k++) g.px(gx + Math.floor(k * 0.2), gy - k, r.pick(["#1a3a24", "#2a5a30", "#3a7a3a"]));
+    });
+    const bx = r.int(90, 150), by = 138;
+    g.rect(bx, by, bx + 44, by + 5, "#d0d4dc"); g.rect(bx - 4, by + 2, bx, by + 4, "#d0d4dc"); g.rect(bx, by + 5, bx + 44, by + 6, "#4a5060");
+    g.rect(bx + 8, by - 6, bx + 18, by, "#2a3a50"); g.rect(bx + 9, by - 5, bx + 17, by - 3, "#ffd098");
+    g.line(bx + 30, by, bx + 30, by - 16, "#8a8a98", 2);
+    g.line(bx + 22, by - 16, bx + 38, by - 16, "#6a6a78"); g.line(bx + 22, by - 4, bx + 38, by - 4, "#6a6a78");
+    g.line(bx + 22, by - 16, bx + 22, by - 4, "#6a6a78"); g.line(bx + 38, by - 16, bx + 38, by - 4, "#6a6a78");
+    g.line(bx + 30, by - 14, bx + 30, by - 6, "#3a3a48"); g.rect(bx + 28, by - 12, bx + 32, by - 8, "#2a2a38");
+    for (let k = 0; k < 5; k++) g.line(bx - 8 - k * 6, by + 7 + (k >> 1), bx - 2 - k * 6, by + 7 + (k >> 1), "#ffe0b0");
+    const gx = r.int(190, 225), gy = 126;
+    g.rect(gx, gy, gx + 22, gy + 3, "#1a2a1a"); g.rect(gx + 22, gy + 1, gx + 28, gy + 2, "#1a2a1a");
+    g.px(gx + 20, gy - 1, "#1a2a1a"); g.px(gx + 24, gy - 1, "#1a2a1a"); g.px(gx + 24, gy, "#ffd098");
+    for (let k = 0; k < 20; k += 3) g.px(gx + k, gy - 1, "#1a2a1a");
+    g.rect(gx - 8, gy + 1, gx, gy + 2, "#1a2a1a");
+    const hx = r.int(245, 275);
+    g.line(hx, 134, hx, 114, "#c8c8d8"); g.rect(hx - 4, 106, hx + 2, 114, "#e8e8f0"); g.rect(hx + 2, 108, hx + 10, 108, "#ffb85a"); g.px(hx + 1, 107, "#10101c");
+    g.line(hx, 134, hx + 2, 134, "#c8c8d8");
+  }
+
+  function sceneCauseway(g: any, r: any) {
+    g.bands(0, 100, ["#0a0620", "#150a36", "#241048", "#3a1558", "#5a1c66", "#8a2a72", "#c0407a"]);
+    stars(g, r, 60, 50);
+    const mx = r.int(40, 280);
+    g.disc(mx, 30, 9, "#fff3c4");
+    let x = 0;
+    while (x < W) {
+      const w = r.int(10, 22), top = r.int(52, 86);
+      building(g, r, x, w, top, 104, "#1d1038", "#ffd166", "#2c1a52", 0.4);
+      if (r() < 0.4) g.rect(x, top, x + w, top, r.pick(["#38f2ff", "#ff4fd8"]));
+      x += w + 1;
+    }
+    g.bands(104, 180, ["#1a0e3a", "#220f46", "#2a1252", "#220f46", "#1a0b3a", "#140a30"]);
+    for (let i = 0; i < 200; i++) {
+      const xx = r.int(0, W - 1), yy = r.int(106, 179);
+      g.line(xx, yy, xx + r.int(1, 6), yy, r.pick(["#ff4fd8", "#38f2ff", "#ffd166", "#6a3aa8", "#ff2040"]));
+    }
+    for (let px2 = 20; px2 < W + 20; px2 += 52) {
+      g.rect(px2, 128, px2 + 7, 179, "#3a3350");
+      g.rect(px2 - 3, 126, px2 + 10, 130, "#4a4260");
+    }
+    g.rect(0, 112, W - 1, 126, "#2a2540"); g.rect(0, 112, W - 1, 113, "#5a5278"); g.rect(0, 126, W - 1, 128, "#14101f");
+    for (let lx = 6; lx < W; lx += 40) {
+      g.line(lx, 112, lx, 86, "#3a3350"); g.line(lx, 86, lx + 8, 86, "#3a3350");
+      g.rect(lx + 7, 87, lx + 10, 88, "#fff2b0");
+      for (let k = 0; k < 5; k++) g.line(lx + 6 - (k >> 1), 89 + k, lx + 11 + (k >> 1), 89 + k, "#4a4538");
+    }
+    g.rect(0, 120, W - 1, 120, "#14101f");
+    for (let xx = 2; xx < W; xx += 14) g.rect(xx, 119, xx + 6, 119, "#ffd166");
+    const sx = r.int(180, 260);
+    g.rect(sx, 62, sx + 54, 80, "#0e6a3a"); g.rect(sx + 1, 63, sx + 53, 79, "#127a44");
+    g.text(sx + 6, 66, "BEACH", "#ffffff"); g.text(sx + 6, 73, "EXIT", "#ffffff");
+    g.line(sx + 8, 80, sx + 8, 112, "#3a3350"); g.line(sx + 46, 80, sx + 46, 112, "#3a3350");
+    for (let n = 0; n < 4; n++) {
+      const cx = r.int(5, 285), dir = n % 2;
+      car(g, cx, 109, r.pick(["#ff3d81", "#38c8ff", "#ffb347", "#7bffb0", "#c88aff"]), dir ? { head: "#fff6b0" } : { tail: "#ff2040" });
+      if (!dir) g.rect(cx - 22, 114, cx - 2, 114, "#5a1030");
+      else g.rect(cx + 28, 114, cx + 48, 114, "#6a6a40");
+    }
+  }
+
+  function sceneMarina(g: any, r: any) {
+    g.bands(0, 92, ["#6a5aa8", "#9a6ab0", "#d88ab0", "#f6a8b0", "#ffc4a8", "#ffdca8", "#fff0c8"]);
+    const sx = r.int(60, 260);
+    g.disc(sx, 92, 20, "#fff4c8"); g.disc(sx, 92, 14, "#ffffff");
+    for (let n = 0; n < 4; n++) {
+      const cx = r.int(20, 290), cy = r.int(14, 50);
+      [[0, 0, 5], [7, 1, 4], [-7, 2, 3]].forEach(([dx, dy, rr]) => g.disc(cx + dx, cy + dy, rr, "#ffd8d0"));
+    }
+    let x = 0;
+    while (x < W) {
+      const w = r.int(10, 18), top = r.int(40, 76);
+      g.rect(x, top, x + w, 98, "#b898b8");
+      for (let yy = top + 3; yy < 96; yy += 4) for (let xx = x + 2; xx < x + w - 1; xx += 3) g.px(xx, yy, r() < 0.3 ? "#ffe8b8" : "#a888a8");
+      x += w + 1;
+    }
+    g.bands(98, 180, ["#f6c0b0", "#e8a8b8", "#c898c0", "#a088c0", "#7a78b8", "#5a68a8", "#4a5a98", "#3a4a88"]);
+    for (let i = 0; i < 150; i++) {
+      const xx = r.int(0, W - 1), yy = r.int(100, 179);
+      g.line(xx, yy, xx + r.int(2, 8), yy, r.pick(["#ffe8c8", "#ffd0b0", "#8a88c8", "#6a78b8"]));
+    }
+    const slips = [r.int(8, 30), r.int(110, 140), r.int(210, 250)];
+    slips.forEach((bx, idx) => {
+      const by = 118 + (idx % 2) * 4;
+      if (idx === 1) {
+        g.rect(bx, by, bx + 40, by + 3, "#ffffff"); g.rect(bx, by + 3, bx + 40, by + 5, "#3a4a88");
+        g.line(bx + 20, by, bx + 20, by - 38, "#c8c8d8", 1);
+        for (let i = 0; i < 34; i++) g.rect(bx + 21, by - i - 2, bx + 21 + Math.floor((34 - i) * 0.55), by - i - 2, "#ffffff");
+        for (let i = 0; i < 20; i++) g.rect(bx + 19 - Math.floor((20 - i) * 0.4), by - i - 2, bx + 19, by - i - 2, "#ffe0d0");
+      } else {
+        for (let i = 0; i < 7; i++) g.rect(bx + (i >> 1), by + i, bx + 46 - (i >> 1) + (6 - i), by + i, i < 3 ? "#ffffff" : "#f0f0f8");
+        g.rect(bx, by + 6, bx + 46, by + 7, "#3a4a88");
+        g.rect(bx + 10, by - 6, bx + 34, by, "#f4f4f8"); g.rect(bx + 14, by - 4, bx + 30, by - 2, "#5a78a8");
+        g.rect(bx + 16, by - 12, bx + 28, by - 6, "#e8e8f0"); g.line(bx + 22, by - 12, bx + 22, by - 18, "#c8c8d8");
+        for (let k = 3; k < 40; k += 5) g.px(bx + k, by + 2, "#5a78a8");
+      }
+    });
+    g.rect(0, 140, W - 1, 146, "#8a6a58"); g.rect(0, 140, W - 1, 141, "#b08a70");
+    for (let xx = 4; xx < W; xx += 18) { g.rect(xx, 136, xx + 2, 146, "#5a4030"); g.rect(xx, 135, xx + 2, 136, "#ffe8a8"); }
+    g.rect(0, 146, W - 1, 150, "#6a4a40");
+    palm(g, r.int(10, 40), 150, 38, 5, "#5b3a24", "#1f8a4c", "#2fb866");
+    palm(g, r.int(270, 305), 150, 44, -6, "#5b3a24", "#1f8a4c", "#2fb866");
+    for (let n = 0; n < 5; n++) {
+      const bx = r.int(10, 300), by = r.int(20, 70);
+      g.px(bx, by, "#ffffff"); g.px(bx + 1, by + 1, "#ffffff"); g.px(bx + 2, by, "#ffffff"); g.px(bx - 1, by + 1, "#ffffff"); g.px(bx + 3, by + 1, "#ffffff");
+    }
+  }
+
+  const SCENES: Record<string, { label: string; fn: (g: any, r: any) => void; idx: number }> = {
+    night: { label: "Miami at night", fn: sceneNight, idx: 1 },
+    port: { label: "Port and cranes", fn: scenePort, idx: 2 },
+    beach: { label: "Beach and lifeguard tower", fn: sceneBeach, idx: 3 },
+    rain: { label: "Rainy city street", fn: sceneRain, idx: 4 },
+    deco: { label: "Art Deco sunset", fn: sceneDeco, idx: 5 },
+    glades: { label: "Everglades airboat", fn: sceneGlades, idx: 6 },
+    causeway: { label: "Causeway at night", fn: sceneCauseway, idx: 7 },
+    marina: { label: "Marina at dawn", fn: sceneMarina, idx: 8 },
+  };
+
+  const SEL = ["border-fuchsia-500", "bg-fuchsia-50", "text-fuchsia-700"];
+  const UNSEL = ["border-gray-200", "bg-white", "text-gray-700", "hover:border-fuchsia-300"];
+
+  function initPixelMiami(root: HTMLElement) {
+    const cv = root.querySelector<HTMLCanvasElement>("[data-canvas]")!;
+    const ctx = cv.getContext("2d")!;
+    const seedInput = root.querySelector<HTMLInputElement>("[data-seed]")!;
+    const scan = root.querySelector<HTMLInputElement>("[data-scanlines]")!;
+    const scaleSel = root.querySelector<HTMLSelectElement>("[data-scale]")!;
+    const info = root.querySelector<HTMLElement>("[data-info]")!;
+    const copyIcon = root.querySelector<SVGElement>("[data-copy-icon]")!;
+    const copyDone = root.querySelector<SVGElement>("[data-copy-done]")!;
+    const copyLabel = root.querySelector<HTMLElement>("[data-copy-label]")!;
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-scene]"));
+    let current = "night";
+
+    function seedValue() {
+      const n = parseInt(seedInput.value, 10);
+      return Number.isFinite(n) && n > 0 ? n : 1;
+    }
+
+    function paintButtons() {
+      buttons.forEach((b) => {
+        const on = b.dataset.scene === current;
+        SEL.forEach((c) => b.classList.toggle(c, on));
+        UNSEL.forEach((c) => b.classList.toggle(c, !on));
+      });
+    }
+
+    function render() {
+      const seed = seedValue();
+      const sc = SCENES[current];
+      ctx.clearRect(0, 0, W, H);
+      const g = mk(ctx);
+      sc.fn(g, rng(seed * 7919 + sc.idx * 104729));
+      if (scan.checked) {
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        for (let y = 1; y < H; y += 2) ctx.fillRect(0, y, W, 1);
+      }
+      info.textContent = sc.label + " | seed " + seed + " | drawn at 320 x 180 pixels, then enlarged with hard edges";
+      paintButtons();
+    }
+
+    function exportCanvas() {
+      const s = parseInt(scaleSel.value, 10) || 4;
+      const out = document.createElement("canvas");
+      out.width = W * s;
+      out.height = H * s;
+      const octx = out.getContext("2d")!;
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(cv, 0, 0, W * s, H * s);
+      return out;
+    }
+
+    buttons.forEach((b) => b.addEventListener("click", () => { current = b.dataset.scene || "night"; render(); }));
+    seedInput.addEventListener("input", render);
+    scan.addEventListener("change", render);
+    root.querySelector("[data-shuffle]")!.addEventListener("click", () => {
+      seedInput.value = String(1 + Math.floor(Math.random() * 999999));
+      render();
+    });
+
+    root.querySelector("[data-download]")!.addEventListener("click", () => {
+      exportCanvas().toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "miami-" + current + "-seed" + seedValue() + ".png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }, "image/png");
+    });
+
+    root.querySelector("[data-copy]")!.addEventListener("click", () => {
+      exportCanvas().toBlob(async (blob) => {
+        let ok = false;
+        try {
+          if (blob && (navigator as any).clipboard && (window as any).ClipboardItem) {
+            await (navigator as any).clipboard.write([new (window as any).ClipboardItem({ "image/png": blob })]);
+            ok = true;
+          }
+        } catch (e) {
+          ok = false;
+        }
+        copyLabel.textContent = ok ? "Copied" : "Copy not supported";
+        if (ok) { copyIcon.classList.add("hidden"); copyDone.classList.remove("hidden"); }
+        setTimeout(() => {
+          copyLabel.textContent = "Copy image";
+          copyIcon.classList.remove("hidden");
+          copyDone.classList.add("hidden");
+        }, 1500);
+      }, "image/png");
+    });
+
+    root.querySelector("[data-reset]")!.addEventListener("click", () => {
+      current = "night";
+      seedInput.value = "7";
+      scan.checked = false;
+      scaleSel.value = "4";
+      render();
+    });
+
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-pixel-miami-scene-generator-widget]").forEach(initPixelMiami);
+</script>

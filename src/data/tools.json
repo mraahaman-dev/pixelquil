@@ -2834,5 +2834,78 @@
       { "question": "Will the EGA or C64 preset look exactly like the real machine?", "answer": "No. The presets match the colour list only. Real hardware also limited resolution, colours per tile and sprites, and none of that is reproduced here. The C64 colours in particular exist in several measured variants, and this tool uses one widely shared version." },
       { "question": "Which image formats work?", "answer": "JPG, PNG and WebP open in every modern browser. Large images are shrunk to a 1600 pixel working copy before conversion. HEIC photos open only in browsers that can decode them, so export as JPG or PNG if you see an error." }
     ]
+  },
+  {
+    "slug": "pixel-art-miami-scene-generator",
+    "category": "svg-tools",
+    "title": "Pixel Art Miami Scene Generator: Neon Night, Beach, Port and Rain",
+    "description": "Generate original pixel art Miami scenes in your browser: night skyline, port, beach and rainy street, with seeds and PNG export.",
+    "badgeColor": "fuchsia",
+    "iconPath": "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Need a retro city backdrop for a video, a thumbnail or a game mockup, without hunting for stock art or drawing every window by hand? This pixel art Miami scene generator draws original 8-bit style scenes in your browser: a neon skyline at night, a container port with cranes, a pastel Art Deco beach, a rainy street lit by signs, an Everglades airboat and more. Pick a scene, change the seed until the layout feels right, then download a crisp PNG.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z\"/></svg>How each scene is drawn, pixel by pixel</h3><p class=\"text-slate-600 leading-relaxed\">Every scene is painted on a 320 x 180 pixel canvas, one square pixel at a time, using a small set of hand-picked colours per scene. Skies are built from flat colour bands instead of smooth gradients, which is what gives the image its classic low-colour look. The seed number feeds a small random number generator, so the same scene and seed always produce the identical picture, while a different seed moves the buildings, cars, palms and sun. When you export, the canvas is enlarged with nearest-neighbour scaling (2x, 4x or 6x) so the edges stay hard instead of turning blurry. A 4x export is 1280 x 720, a common 16:9 HD size.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16v12H4zM10 9l5 3-5 3z\"/></svg>Using the scenes for videos, thumbnails and game mockups</h3><p class=\"text-slate-600 leading-relaxed\">The 16:9 frame drops straight onto a video timeline as a background or a title card. If you need motion, export two or three seeds of the same scene and cut between them, or layer your own text on top. For thumbnails, pick the night or rainy scene, since the neon colours stay readable at small sizes. For game prototypes, use a scene as a placeholder backdrop before real art exists. If your editor lets you choose a scaling method, pick nearest neighbour when you resize, otherwise the pixels will smear. Need to turn the result into something editable? Open the PNG in an editor, or trace simple shapes in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h18M3 12h18M3 19h18\"/></svg>The eight scenes at a glance</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Scene</th><th class=\"py-2 pr-4 font-semibold\">Mood</th><th class=\"py-2 font-semibold\">Works well for</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Miami at night</td><td class=\"py-2 pr-4\">Neon purple and pink</td><td class=\"py-2\">Intros, music videos, thumbnails</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Port and cranes</td><td class=\"py-2 pr-4\">Orange dusk, industrial</td><td class=\"py-2\">Business or heist style stories</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Beach and lifeguard tower</td><td class=\"py-2 pr-4\">Bright daytime pastels</td><td class=\"py-2\">Travel, summer and cozy content</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Rainy city street</td><td class=\"py-2 pr-4\">Dark teal with neon signs</td><td class=\"py-2\">Moody scenes, lo-fi loops</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Art Deco sunset</td><td class=\"py-2 pr-4\">Retro pink and gold</td><td class=\"py-2\">Title cards, posters</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Everglades airboat</td><td class=\"py-2 pr-4\">Swamp sunset</td><td class=\"py-2\">Nature and adventure scenes</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Causeway at night</td><td class=\"py-2 pr-4\">Elevated highway, city lights</td><td class=\"py-2\">Driving and travel scenes</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Marina at dawn</td><td class=\"py-2 pr-4\">Soft pink morning</td><td class=\"py-2\">Calm intros, wallpapers</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/></svg>Original artwork, and what it is not</h3><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\">These scenes are generated from scratch by code. They contain no logos, characters, map layouts or assets from any video game, and this tool is not affiliated with any game publisher. It also cannot reproduce a specific game or franchise look on request. The shop names on the signs are generic words such as MOTEL, DINER and BAR.</div><p class=\"text-slate-600 leading-relaxed\">There are limits beyond that. You cannot paint on the scenes, change individual colours or load your own palette; you can only change the scene, the seed and the scanline effect. If you want full control of the image afterwards, export a PNG and edit it in any pixel editor.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7h18M3 11h18M3 15h18M3 19h18\"/></svg>Scanlines and screen effects</h3><p class=\"text-slate-600 leading-relaxed\">The CRT scanlines option darkens every second pixel row, which fakes the look of an old tube screen. It is baked into the exported PNG, so leave it off if you plan to add your own filter later. The effect is subtle at 320 x 180 and clearer at 4x or 6x. Browse more graphics tools in <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z\"/></svg>Nothing leaves your device</h3><p class=\"text-slate-600 leading-relaxed\">The scenes are drawn by JavaScript in your browser and exported from a canvas element. No image is uploaded, there is no account, and the site never sees which seeds you try. Once the page has loaded, the generator keeps working even if your connection drops.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Choose a scene",
+        "description": "Click one of the eight scene buttons, such as Miami at night, Port and cranes or Rainy city street. The preview redraws straight away."
+      },
+      {
+        "title": "Change the seed",
+        "description": "Type a number from 1 to 999999 or press Shuffle variation. The same seed always gives the same picture, so note the number of a layout you like."
+      },
+      {
+        "title": "Optional: add scanlines",
+        "description": "Tick CRT scanlines for an old-monitor look. Leave it off if you want a clean image to edit later."
+      },
+      {
+        "title": "Pick an export size",
+        "description": "Choose 1280 x 720 for most video and thumbnail work, 1920 x 1080 for full HD, or the native 320 x 180 if you want to scale it yourself."
+      },
+      {
+        "title": "Download or copy",
+        "description": "Press Download PNG to save the file, or Copy image to paste it straight into a document or editor, if your browser allows image copying."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is this a GTA or Vice City tool?",
+        "answer": "No. It is an independent generator that draws original pixel art with Miami-style themes: palms, neon, Art Deco hotels and ports. It uses no characters, logos or assets from any game and is not affiliated with any publisher."
+      },
+      {
+        "question": "Can I use the images in my YouTube videos?",
+        "answer": "The pictures are generated by code from scratch, so you can use them as backgrounds, thumbnails and title cards in your own projects. Check the terms of any platform you publish on, and avoid adding third-party logos or characters on top."
+      },
+      {
+        "question": "What does the seed number do?",
+        "answer": "The seed starts the random number generator that places buildings, cars, palms, the sun or moon and other details. The same scene with the same seed gives exactly the same image every time, so you can recreate a layout later."
+      },
+      {
+        "question": "What resolution are the exports?",
+        "answer": "Every scene is drawn at 320 x 180 pixels. You can export it at 640 x 360, 1280 x 720, 1920 x 1080 or the native size. Larger sizes are enlarged with hard pixel edges, so no detail is invented or blurred."
+      },
+      {
+        "question": "Why does my resized image look blurry in my video editor?",
+        "answer": "Most editors smooth images when they scale them. Export at the final size from this tool, or set the editor to nearest neighbour scaling, so the pixels stay sharp."
+      },
+      {
+        "question": "Can I edit individual pixels or colours?",
+        "answer": "No. This tool generates complete scenes and lets you change the scene, seed and scanlines only. For pixel-level edits, export a PNG and open it in a pixel art editor."
+      },
+      {
+        "question": "Does the Copy image button work in every browser?",
+        "answer": "Not always. Copying an image to the clipboard needs browser support for image clipboard writes, and some browsers or privacy settings block it. If you see Copy not supported, use Download PNG instead."
+      },
+      {
+        "question": "Is anything uploaded or stored?",
+        "answer": "No. The scenes are drawn and exported in your browser with a canvas element. Nothing is sent to a server, and no account is needed."
+      }
+    ]
   }
 ]
