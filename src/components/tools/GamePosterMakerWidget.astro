@@ -1,0 +1,499 @@
+<div data-game-poster-maker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Your text</p>
+      <div class="mt-2 space-y-3">
+        <label class="block">
+          <span class="block text-xs font-medium text-gray-600">Character name</span>
+          <input type="text" maxlength="24" value="Mizan" data-name class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </label>
+        <label class="block">
+          <span class="block text-xs font-medium text-gray-600">City</span>
+          <input type="text" maxlength="24" value="Neon City" data-city class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </label>
+        <label class="block">
+          <span class="block text-xs font-medium text-gray-600">Game title</span>
+          <input type="text" maxlength="28" value="The Last Night" data-title class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </label>
+        <label class="block">
+          <span class="block text-xs font-medium text-gray-600">Tagline</span>
+          <input type="text" maxlength="48" value="One city. One night. No way back." data-tagline class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </label>
+      </div>
+
+      <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Style</p>
+      <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <button type="button" data-theme="neon" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Neon night</button>
+        <button type="button" data-theme="sunset" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Sunset heat</button>
+        <button type="button" data-theme="rain" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Rain noir</button>
+        <button type="button" data-theme="desert" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Desert dawn</button>
+        <button type="button" data-theme="tropical" class="rounded-lg border px-3 py-2 text-left text-sm font-medium transition">Tropical dusk</button>
+      </div>
+      <div class="mt-3 flex flex-wrap items-end gap-3">
+        <label class="block">
+          <span class="block text-xs font-medium text-gray-600">Skyline seed</span>
+          <input type="number" min="1" max="999999" step="1" value="11" data-seed class="mt-1 w-28 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </label>
+        <button type="button" data-shuffle class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:border-violet-300 hover:text-violet-700">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          Shuffle skyline
+        </button>
+      </div>
+      <div class="mt-3 grid grid-cols-2 gap-2 text-sm text-gray-700">
+        <label class="inline-flex items-center gap-2"><input type="checkbox" checked data-figure class="h-4 w-4 accent-violet-600" /> Character silhouette</label>
+        <label class="inline-flex items-center gap-2"><input type="checkbox" checked data-border class="h-4 w-4 accent-violet-600" /> Border frame</label>
+        <label class="inline-flex items-center gap-2"><input type="checkbox" checked data-grain class="h-4 w-4 accent-violet-600" /> Film grain</label>
+        <label class="inline-flex items-center gap-2"><input type="checkbox" checked data-footer class="h-4 w-4 accent-violet-600" /> Concept art footer</label>
+      </div>
+
+      <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Export</p>
+      <div class="mt-2 flex flex-wrap items-center gap-3">
+        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+          Size
+          <select data-scale class="rounded-lg border border-gray-200 px-2 py-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500">
+            <option value="0.5">540 x 810</option>
+            <option value="1" selected>1080 x 1620</option>
+            <option value="2">2160 x 3240</option>
+          </select>
+        </label>
+        <button type="button" data-download class="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Download PNG
+        </button>
+        <button type="button" data-copy class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-violet-300 hover:text-violet-700">
+          <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg data-copy-done class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <span data-copy-label>Copy image</span>
+        </button>
+        <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Preview</p>
+      <canvas data-canvas width="1080" height="1620" class="mx-auto mt-2 w-full max-w-sm rounded-lg border border-gray-200 bg-gray-900" style="aspect-ratio: 2 / 3;"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  const W = 1080;
+  const H = 1620;
+
+  type Theme = {
+    label: string; sky: string[]; sun: string; far: string; mid: string; near: string;
+    win: string[]; accent: string; accent2: string; text: string; stars: boolean; rain: boolean; palms: boolean;
+  };
+
+  const THEMES: Record<string, Theme> = {
+    neon: { label: "Neon night", sky: ["#0b0620", "#1b0b45", "#4a1060", "#a8206a", "#ff4f8a"], sun: "#ffd0e8", far: "#2a1060", mid: "#1a0a40", near: "#0b0620", win: ["#ffd166", "#38f2ff", "#ff4fd8"], accent: "#ff4fd8", accent2: "#38f2ff", text: "#ffffff", stars: true, rain: false, palms: false },
+    sunset: { label: "Sunset heat", sky: ["#2b1055", "#7a1f6e", "#d8404f", "#ff8a3a", "#ffd070"], sun: "#fff0b0", far: "#6a2060", mid: "#40154a", near: "#1a0a20", win: ["#ffe9a0", "#ffb347"], accent: "#ffb347", accent2: "#ff4f6a", text: "#fff6e0", stars: false, rain: false, palms: false },
+    rain: { label: "Rain noir", sky: ["#04080e", "#0a1822", "#10303c", "#1a4a58", "#2a6a70"], sun: "#9adcd8", far: "#10303c", mid: "#0a1e28", near: "#04090e", win: ["#ffd98a", "#8ad8ff", "#ff9ac8"], accent: "#38f2d0", accent2: "#ff9ac8", text: "#e8fffb", stars: false, rain: true, palms: false },
+    desert: { label: "Desert dawn", sky: ["#3a2a5a", "#8a4a7a", "#e0788a", "#ffb08a", "#ffe0a8"], sun: "#fff4d0", far: "#8a4a6a", mid: "#5a2f50", near: "#2a1530", win: ["#ffe0a0"], accent: "#ff9a5a", accent2: "#ffe0a8", text: "#fff3e0", stars: false, rain: false, palms: false },
+    tropical: { label: "Tropical dusk", sky: ["#1a1050", "#3a1a78", "#7a2a90", "#e0508a", "#ffa070"], sun: "#ffe8c0", far: "#3a1a68", mid: "#240e50", near: "#10062a", win: ["#ffe08a", "#7bffb0", "#38f2ff"], accent: "#7bffb0", accent2: "#ff7ac8", text: "#fffdf0", stars: true, rain: false, palms: true },
+  };
+
+  type Opts = {
+    name: string; city: string; title: string; tagline: string; theme: string; seed: number;
+    figure: boolean; border: boolean; grain: boolean; footer: boolean;
+  };
+
+  const HEAVY = 'Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif';
+  const BODY = '"Helvetica Neue", Arial, sans-serif';
+
+  function rng(seed: number) {
+    let a = seed >>> 0;
+    const f: any = () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    f.int = (lo: number, hi: number) => lo + Math.floor(f() * (hi - lo + 1));
+    f.pick = (arr: any[]) => arr[Math.floor(f() * arr.length)];
+    return f;
+  }
+
+  function hashStr(s: string) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function measureSpaced(ctx: CanvasRenderingContext2D, text: string, spacing: number) {
+    let w = 0;
+    for (const ch of text) w += ctx.measureText(ch).width + spacing;
+    return Math.max(0, w - spacing);
+  }
+
+  function drawSpaced(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, spacing: number, mode: "fill" | "stroke" = "fill") {
+    const total = measureSpaced(ctx, text, spacing);
+    let x = cx - total / 2;
+    const prev = ctx.textAlign;
+    ctx.textAlign = "left";
+    for (const ch of text) {
+      if (mode === "fill") ctx.fillText(ch, x, y); else ctx.strokeText(ch, x, y);
+      x += ctx.measureText(ch).width + spacing;
+    }
+    ctx.textAlign = prev;
+  }
+
+  function fitSize(ctx: CanvasRenderingContext2D, text: string, fontFn: (n: number) => string, start: number, min: number, maxW: number, spacingRatio: number) {
+    let size = start;
+    while (size > min) {
+      ctx.font = fontFn(size);
+      if (measureSpaced(ctx, text, size * spacingRatio) <= maxW) break;
+      size -= 4;
+    }
+    return size;
+  }
+
+  function splitTitle(ctx: CanvasRenderingContext2D, text: string, size: number, spacingRatio: number) {
+    const words = text.split(/\s+/).filter(Boolean);
+    if (words.length < 2) return [text];
+    ctx.font = "400 " + size + "px " + HEAVY;
+    let best = 1, bestW = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
+      const w = Math.max(measureSpaced(ctx, a, size * spacingRatio), measureSpaced(ctx, b, size * spacingRatio));
+      if (w < bestW) { bestW = w; best = i; }
+    }
+    return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
+  }
+
+  function skylineLayer(ctx: CanvasRenderingContext2D, r: any, base: number, minH: number, maxH: number, minW: number, maxW: number, color: string, wins: string[] | null, lit: number) {
+    let x = -30;
+    while (x < W) {
+      const w = r.int(minW, maxW), h = r.int(minH, maxH);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, base - h, w, h + 400);
+      if (r() < 0.35) { ctx.fillRect(x + w / 2 - 2, base - h - r.int(20, 60), 4, 70); }
+      if (wins) {
+        for (let yy = base - h + 16; yy < base - 12; yy += 20)
+          for (let xx = x + 10; xx < x + w - 12; xx += 16)
+            if (r() < lit) { ctx.fillStyle = r.pick(wins); ctx.globalAlpha = 0.55 + r() * 0.4; ctx.fillRect(xx, yy, 6, 9); ctx.globalAlpha = 1; }
+      }
+      x += w + r.int(0, 6);
+    }
+  }
+
+  function drawPalm(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, lean: number, color: string) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 12; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x, y);
+    const tx = x + lean, ty = y - h;
+    ctx.quadraticCurveTo(x + lean * 0.1, y - h * 0.6, tx, ty);
+    ctx.stroke();
+    [-170, -140, -110, -70, -40, -10].forEach((deg) => {
+      const a = (deg * Math.PI) / 180;
+      const ex = tx + Math.cos(a) * 130, ey = ty - Math.sin(a) * 90 + 60;
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(tx + Math.cos(a) * 70, ty - Math.sin(a) * 110, ex, ey);
+      ctx.stroke();
+    });
+  }
+
+  function drawFigure(ctx: CanvasRenderingContext2D, cx: number, feet: number, s: number, t: Theme) {
+    const px = (v: number) => cx + v * s;
+    const py = (v: number) => feet - s + v * s;
+    ctx.save();
+    ctx.shadowColor = t.accent; ctx.shadowBlur = 38;
+    ctx.fillStyle = "#06030c";
+    const torso: [number, number][] = [[-0.04, 0.14], [-0.16, 0.17], [-0.21, 0.30], [-0.22, 0.50], [-0.17, 0.53], [-0.14, 0.38], [-0.12, 0.56], [0.12, 0.56], [0.14, 0.38], [0.17, 0.53], [0.22, 0.50], [0.21, 0.30], [0.16, 0.17], [0.04, 0.14]];
+    ctx.beginPath();
+    torso.forEach(([a, b], i) => { if (i === 0) ctx.moveTo(px(a), py(b)); else ctx.lineTo(px(a), py(b)); });
+    ctx.closePath(); ctx.fill();
+    ctx.fillRect(px(-0.12), py(0.55), 0.11 * s, 0.45 * s);
+    ctx.fillRect(px(0.01), py(0.55), 0.11 * s, 0.45 * s);
+    ctx.fillRect(px(-0.15), py(0.97), 0.14 * s, 0.03 * s);
+    ctx.fillRect(px(0.01), py(0.97), 0.14 * s, 0.03 * s);
+    ctx.beginPath(); ctx.arc(px(0), py(0.075), 0.065 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(px(-0.025), py(0.12), 0.05 * s, 0.05 * s);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = t.accent; ctx.globalAlpha = 0.5; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px(-0.04), py(0.14)); ctx.lineTo(px(-0.16), py(0.17)); ctx.lineTo(px(-0.21), py(0.30)); ctx.lineTo(px(-0.22), py(0.50));
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(px(0), py(0.075), 0.065 * s, Math.PI * 0.6, Math.PI * 1.1); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawEmblem(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, letter: string, t: Theme) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = t.accent; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = t.accent2; ctx.lineWidth = 2;
+    const q = r * 0.72;
+    ctx.beginPath(); ctx.moveTo(0, -q); ctx.lineTo(q, 0); ctx.lineTo(0, q); ctx.lineTo(-q, 0); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = t.text; ctx.font = "400 " + Math.round(r * 0.9) + "px " + HEAVY;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(letter, 0, 3);
+    ctx.restore();
+  }
+
+  function drawPoster(ctx: CanvasRenderingContext2D, o: Opts) {
+    const t = THEMES[o.theme] || THEMES.neon;
+    const name = (o.name || "").trim().toUpperCase();
+    const city = (o.city || "").trim().toUpperCase();
+    const title = (o.title || "").trim().toUpperCase();
+    const tagline = (o.tagline || "").trim().toUpperCase();
+    const r = rng(o.seed * 7919 + hashStr(city || "x"));
+
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.78);
+    t.sky.forEach((c, i) => sky.addColorStop(i / (t.sky.length - 1), c));
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    if (t.stars) {
+      for (let i = 0; i < 160; i++) {
+        ctx.globalAlpha = 0.3 + r() * 0.7; ctx.fillStyle = "#ffffff";
+        ctx.fillRect(r.int(0, W), r.int(0, H * 0.45), r() < 0.2 ? 3 : 2, r() < 0.2 ? 3 : 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const sx = W * (0.35 + r() * 0.3), sy = H * 0.5, sr = W * 0.2;
+    const glow = ctx.createRadialGradient(sx, sy, sr * 0.3, sx, sy, sr * 2.1);
+    glow.addColorStop(0, t.sun + "aa"); glow.addColorStop(1, t.sun + "00");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = t.sun; ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+
+    skylineLayer(ctx, r, H * 0.68, 120, 360, 50, 110, t.far, null, 0);
+    skylineLayer(ctx, r, H * 0.76, 150, 430, 60, 130, t.mid, t.win, 0.28);
+    skylineLayer(ctx, r, H * 0.85, 120, 360, 70, 150, t.near, t.win, 0.4);
+    const gr = ctx.createLinearGradient(0, H * 0.85, 0, H);
+    gr.addColorStop(0, t.near); gr.addColorStop(1, "#000000");
+    ctx.fillStyle = gr; ctx.fillRect(0, H * 0.85, W, H * 0.15);
+    ctx.fillStyle = t.accent; ctx.globalAlpha = 0.55; ctx.fillRect(0, H * 0.85, W, 3); ctx.globalAlpha = 1;
+
+    if (t.palms) { drawPalm(ctx, 90, H * 0.9, 560, 60, "#06030f"); drawPalm(ctx, W - 80, H * 0.9, 640, -70, "#06030f"); }
+    if (o.figure) drawFigure(ctx, W / 2, H * 0.865, H * 0.47, t);
+
+    if (t.rain) {
+      ctx.strokeStyle = "#a8d0ea"; ctx.lineWidth = 2;
+      for (let i = 0; i < 520; i++) {
+        const x = r.int(-20, W), y = r.int(0, H);
+        ctx.globalAlpha = 0.12 + r() * 0.3;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 34); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const top = ctx.createLinearGradient(0, 0, 0, H * 0.28);
+    top.addColorStop(0, "rgba(0,0,0,0.6)"); top.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * 0.28);
+    const bot = ctx.createLinearGradient(0, H * 0.5, 0, H);
+    bot.addColorStop(0, "rgba(0,0,0,0)"); bot.addColorStop(1, "rgba(0,0,0,0.6)");
+    ctx.fillStyle = bot; ctx.fillRect(0, H * 0.5, W, H * 0.5);
+
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
+
+    if (name) {
+      const fn = (n: number) => "400 " + n + "px " + HEAVY;
+      const size = fitSize(ctx, name, fn, 120, 40, W * 0.8, 0.14);
+      ctx.font = fn(size);
+      ctx.fillStyle = t.text; ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 16;
+      drawSpaced(ctx, name, W / 2, H * 0.095, size * 0.14);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = t.accent; ctx.fillRect(W / 2 - 70, H * 0.095 + 26, 140, 6);
+    }
+
+    if (title) {
+      const sp = 0.03;
+      const fn = (n: number) => "400 " + n + "px " + HEAVY;
+      let lines = [title];
+      let size = fitSize(ctx, title, fn, 230, 110, W * 0.86, sp);
+      ctx.font = fn(size);
+      if (measureSpaced(ctx, title, size * sp) > W * 0.86 || (title.split(/\s+/).length > 1 && size < 150)) {
+        const probe = 200;
+        lines = splitTitle(ctx, title, probe, sp);
+        size = Math.min(...lines.map((ln) => fitSize(ctx, ln, fn, 210, 60, W * 0.86, sp)));
+      }
+      const lh = size * 0.98;
+      const blockH = lh * lines.length;
+      const firstBase = H * 0.725 - blockH + lh;
+      lines.forEach((ln, i) => {
+        const y = firstBase + i * lh;
+        ctx.font = fn(size);
+        ctx.fillStyle = t.accent2; ctx.shadowColor = "rgba(0,0,0,0)";
+        drawSpaced(ctx, ln, W / 2 + size * 0.03, y + size * 0.03, size * sp);
+        ctx.fillStyle = t.text; ctx.shadowColor = t.accent; ctx.shadowBlur = 30;
+        drawSpaced(ctx, ln, W / 2, y, size * sp);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 3;
+        drawSpaced(ctx, ln, W / 2, y, size * sp, "stroke");
+      });
+      if (tagline) {
+        const tf = (n: number) => "700 " + n + "px " + BODY;
+        const ts = fitSize(ctx, tagline, tf, 40, 20, W * 0.8, 0.2);
+        ctx.font = tf(ts); ctx.fillStyle = t.accent;
+        ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 10;
+        drawSpaced(ctx, tagline, W / 2, H * 0.725 + 80, ts * 0.2);
+        ctx.shadowBlur = 0;
+      }
+    } else if (tagline) {
+      const tf = (n: number) => "700 " + n + "px " + BODY;
+      const ts = fitSize(ctx, tagline, tf, 40, 20, W * 0.8, 0.2);
+      ctx.font = tf(ts); ctx.fillStyle = t.accent;
+      drawSpaced(ctx, tagline, W / 2, H * 0.725 + 80, ts * 0.2);
+    }
+
+    if (city) {
+      drawEmblem(ctx, W / 2, H * 0.885, 36, (title || city).charAt(0), t);
+      const cf = (n: number) => "700 " + n + "px " + BODY;
+      const cs = fitSize(ctx, city, cf, 46, 22, W * 0.7, 0.45);
+      ctx.font = cf(cs); ctx.fillStyle = t.text;
+      drawSpaced(ctx, city, W / 2, H * 0.94, cs * 0.45);
+    }
+
+    if (o.footer) {
+      ctx.font = "600 20px " + BODY; ctx.fillStyle = "rgba(255,255,255,0.55)";
+      drawSpaced(ctx, "FAN-MADE CONCEPT ART  /  NOT A REAL GAME", W / 2, H - 40, 5);
+    }
+
+    if (o.border) {
+      ctx.strokeStyle = t.accent; ctx.globalAlpha = 0.65; ctx.lineWidth = 4;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+      ctx.strokeStyle = t.accent2; ctx.globalAlpha = 0.35; ctx.lineWidth = 2;
+      ctx.strokeRect(40, 40, W - 80, H - 80);
+      ctx.globalAlpha = 1;
+    }
+
+    if (o.grain) {
+      const g = rng(o.seed + 99);
+      for (let i = 0; i < 9000; i++) {
+        ctx.globalAlpha = 0.04 + g() * 0.06;
+        ctx.fillStyle = g() < 0.5 ? "#ffffff" : "#000000";
+        ctx.fillRect(g.int(0, W), g.int(0, H), 2, 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.45)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+
+  const SEL = ["border-violet-500", "bg-violet-50", "text-violet-700"];
+  const UNSEL = ["border-gray-200", "bg-white", "text-gray-700", "hover:border-violet-300"];
+
+  function initPoster(root: HTMLElement) {
+    const cv = root.querySelector<HTMLCanvasElement>("[data-canvas]")!;
+    const ctx = cv.getContext("2d")!;
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const nameI = q<HTMLInputElement>("[data-name]");
+    const cityI = q<HTMLInputElement>("[data-city]");
+    const titleI = q<HTMLInputElement>("[data-title]");
+    const tagI = q<HTMLInputElement>("[data-tagline]");
+    const seedI = q<HTMLInputElement>("[data-seed]");
+    const figureI = q<HTMLInputElement>("[data-figure]");
+    const borderI = q<HTMLInputElement>("[data-border]");
+    const grainI = q<HTMLInputElement>("[data-grain]");
+    const footerI = q<HTMLInputElement>("[data-footer]");
+    const scaleSel = q<HTMLSelectElement>("[data-scale]");
+    const copyIcon = root.querySelector<SVGElement>("[data-copy-icon]")!;
+    const copyDone = root.querySelector<SVGElement>("[data-copy-done]")!;
+    const copyLabel = q<HTMLElement>("[data-copy-label]");
+    const themeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-theme]"));
+    let theme = "neon";
+    let timer: number | undefined;
+
+    function opts(): Opts {
+      const n = parseInt(seedI.value, 10);
+      return {
+        name: nameI.value, city: cityI.value, title: titleI.value, tagline: tagI.value, theme,
+        seed: Number.isFinite(n) && n > 0 ? n : 1,
+        figure: figureI.checked, border: borderI.checked, grain: grainI.checked, footer: footerI.checked,
+      };
+    }
+
+    function paintButtons() {
+      themeBtns.forEach((b) => {
+        const on = b.dataset.theme === theme;
+        SEL.forEach((c) => b.classList.toggle(c, on));
+        UNSEL.forEach((c) => b.classList.toggle(c, !on));
+      });
+    }
+
+    function render() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      drawPoster(ctx, opts());
+      paintButtons();
+    }
+
+    function renderSoon() {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(render, 120);
+    }
+
+    function exportCanvas() {
+      const k = parseFloat(scaleSel.value) || 1;
+      const out = document.createElement("canvas");
+      out.width = Math.round(W * k);
+      out.height = Math.round(H * k);
+      const octx = out.getContext("2d")!;
+      octx.scale(k, k);
+      drawPoster(octx, opts());
+      return out;
+    }
+
+    [nameI, cityI, titleI, tagI, seedI].forEach((el) => el.addEventListener("input", renderSoon));
+    [figureI, borderI, grainI, footerI].forEach((el) => el.addEventListener("change", render));
+    themeBtns.forEach((b) => b.addEventListener("click", () => { theme = b.dataset.theme || "neon"; render(); }));
+    q<HTMLElement>("[data-shuffle]").addEventListener("click", () => {
+      seedI.value = String(1 + Math.floor(Math.random() * 999999));
+      render();
+    });
+
+    q<HTMLElement>("[data-download]").addEventListener("click", () => {
+      exportCanvas().toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const slug = (titleI.value || "poster").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "poster";
+        a.href = url;
+        a.download = slug + "-poster.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }, "image/png");
+    });
+
+    q<HTMLElement>("[data-copy]").addEventListener("click", () => {
+      exportCanvas().toBlob(async (blob) => {
+        let ok = false;
+        try {
+          if (blob && (navigator as any).clipboard && (window as any).ClipboardItem) {
+            await (navigator as any).clipboard.write([new (window as any).ClipboardItem({ "image/png": blob })]);
+            ok = true;
+          }
+        } catch (e) {
+          ok = false;
+        }
+        copyLabel.textContent = ok ? "Copied" : "Copy not supported";
+        if (ok) { copyIcon.classList.add("hidden"); copyDone.classList.remove("hidden"); }
+        setTimeout(() => {
+          copyLabel.textContent = "Copy image";
+          copyIcon.classList.remove("hidden");
+          copyDone.classList.add("hidden");
+        }, 1500);
+      }, "image/png");
+    });
+
+    q<HTMLElement>("[data-reset]").addEventListener("click", () => {
+      nameI.value = "Mizan"; cityI.value = "Neon City"; titleI.value = "The Last Night";
+      tagI.value = "One city. One night. No way back."; seedI.value = "11";
+      figureI.checked = true; borderI.checked = true; grainI.checked = true; footerI.checked = true;
+      scaleSel.value = "1"; theme = "neon";
+      render();
+    });
+
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-game-poster-maker-widget]").forEach(initPoster);
+</script>

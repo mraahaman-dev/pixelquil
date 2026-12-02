@@ -109,6 +109,7 @@ import WantedPosterMakerWidget from "../../components/tools/WantedPosterMakerWid
 import PixelAvatarWidget from "../../components/tools/PixelAvatarWidget.astro";
 import PixelArtConverterWidget from "../../components/tools/PixelArtConverterWidget.astro";
 import PixelArtMiamiSceneGeneratorWidget from '../../components/tools/PixelArtMiamiSceneGeneratorWidget.astro';
+import GamePosterMakerWidget from '../../components/tools/GamePosterMakerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -229,6 +230,7 @@ const widgets: Record<string, any> = {
   "photo-to-pixel-avatar": PixelAvatarWidget,
   "image-to-pixel-art-converter": PixelArtConverterWidget,
   "pixel-art-miami-scene-generator": PixelArtMiamiSceneGeneratorWidget,
+  "game-poster-maker": GamePosterMakerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

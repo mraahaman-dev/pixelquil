@@ -2907,5 +2907,78 @@
         "answer": "No. The scenes are drawn and exported in your browser with a canvas element. Nothing is sent to a server, and no account is needed."
       }
     ]
+  },
+  {
+    "slug": "game-poster-maker",
+    "category": "pixel-art-tools",
+    "title": "Custom Game Poster Maker: Open-World Style Poster Generator",
+    "description": "Make a custom open-world game poster from a character name, city, title and tagline, with 5 themes and PNG export.",
+    "badgeColor": "violet",
+    "iconPath": "M5 3h14v18H5zM9 8h6M9 12h6M8 17h8",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Want a cinematic poster for your own open-world game idea, a fan-made concept, a YouTube video or a school project? This custom game poster maker builds one from four lines of text: a character name, a city, a game title and a tagline. It paints a skyline, a glowing sun or moon and a silhouette in a poster layout, then exports a tall 2:3 PNG you can post, print or drop into a thumbnail.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h16M4 18h10\"/></svg>What each of the four fields controls</h3><p class=\"text-slate-600 leading-relaxed\">The character name sits at the top in spaced capitals, like a star billing. The game title is the biggest element in the middle, and long titles automatically split onto two lines and shrink to fit. The tagline goes directly under the title in small spaced capitals, and the city appears at the bottom beside a small diamond emblem that uses the first letter of your title. The city name also seeds the skyline, so Neon City and Dhaka get different building layouts even with the same seed.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17l10 5 10-5\"/></svg>How the poster is built, layer by layer</h3><p class=\"text-slate-600 leading-relaxed\">Layers are drawn back to front: a banded sky gradient, optional stars, a large sun or moon with a soft glow, then three skyline layers with lit windows (far, middle, near), a dark ground strip, an optional palm silhouette or rain streaks, the character silhouette, darkening gradients for text legibility, the text itself, an optional border frame, film grain and a vignette. Everything is vector drawing on a canvas, so the 2160 x 3240 export is drawn at full size, not stretched from a smaller image.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z\"/></svg>Matching a theme to your story</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Theme</th><th class=\"py-2 pr-4 font-semibold\">Look</th><th class=\"py-2 font-semibold\">Fits stories about</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Neon night</td><td class=\"py-2 pr-4\">Purple sky, pink and cyan lights</td><td class=\"py-2\">Heists, racing, cyberpunk cities</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Sunset heat</td><td class=\"py-2 pr-4\">Orange and red sky</td><td class=\"py-2\">Chases, crime, coastal cities</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Rain noir</td><td class=\"py-2 pr-4\">Dark teal with rain</td><td class=\"py-2\">Detective and survival stories</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Desert dawn</td><td class=\"py-2 pr-4\">Dusty pink and gold</td><td class=\"py-2\">Frontier towns, road trips</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Tropical dusk</td><td class=\"py-2 pr-4\">Violet sky with palms</td><td class=\"py-2\">Island and beach city settings</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/></svg>Original branding, and what this tool will not copy</h3><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\">The poster layout, emblem and silhouette are generic and drawn from scratch. There is no copy of any existing game logo, typeface treatment, character or key art, and the optional footer marks the image as fan-made concept art. Do not add a real publisher logo or rating badge on top and present it as a real release.</div><p class=\"text-slate-600 leading-relaxed\">Two honest limits: the silhouette is a fixed generic figure, so it cannot show a specific face, outfit or your own photo, and the text uses fonts already installed on the device (Impact or Arial Black where available), so letter shapes can look slightly different from one computer to another.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z\"/></svg>Sizes for sharing and printing</h3><p class=\"text-slate-600 leading-relaxed\">The default export is 1080 x 1620 pixels, a 2:3 ratio that suits social posts and portrait wallpapers. The 2160 x 3240 export is roughly 7.2 x 10.8 inches at 300 dots per inch, which is enough for a small print; trim or add margins in your editor for a standard paper size. Want a pixel-art backdrop instead of a smooth skyline? Try the <a href=\"slug:pixel-art-miami-scene-generator\" class=\"text-brand-600 hover:underline\">Pixel Art Miami Scene Generator</a>, or browse more <a href=\"cat:pixel-art-tools\" class=\"text-brand-600 hover:underline\">Pixel Art &amp; Game Tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z\"/></svg>Local drawing, no upload</h3><p class=\"text-slate-600 leading-relaxed\">The poster is drawn by JavaScript in your browser and exported from a canvas. Your character name, city, title and tagline are not sent anywhere, no account is needed, and nothing is stored after you close the tab.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Type your four lines",
+        "description": "Fill in the character name, city, game title and tagline. The preview updates as you type, and long titles automatically wrap and shrink."
+      },
+      {
+        "title": "Pick a theme",
+        "description": "Choose Neon night, Sunset heat, Rain noir, Desert dawn or Tropical dusk to change the sky, lights and accent colours."
+      },
+      {
+        "title": "Adjust the skyline and extras",
+        "description": "Press Shuffle skyline for a new building layout, then switch the character silhouette, border frame, film grain and concept art footer on or off."
+      },
+      {
+        "title": "Choose an export size",
+        "description": "Pick 540 x 810 for a quick preview, 1080 x 1620 for social posts, or 2160 x 3240 for printing or large screens."
+      },
+      {
+        "title": "Download or copy",
+        "description": "Press Download PNG to save the poster, or Copy image to paste it straight into a document or chat, if your browser allows image copying."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is this the official poster style of any existing game?",
+        "answer": "No. The layout, emblem and silhouette are original and generic, and no real logo, typeface treatment or character is reused. It is meant for your own fictional games, fan concepts and video thumbnails."
+      },
+      {
+        "question": "Can I use my own character or photo?",
+        "answer": "Not in this version. The poster uses a generic silhouette so it stays original. You can switch the silhouette off and add your own artwork in an image editor after exporting."
+      },
+      {
+        "question": "What does the skyline seed do?",
+        "answer": "It starts the random generator that places the buildings, windows, stars and rain. The city name also feeds the seed, so the same seed gives different skylines for different cities, and the same inputs always give the same poster."
+      },
+      {
+        "question": "What size should I export for a printed poster?",
+        "answer": "Use 2160 x 3240 pixels, which is about 7.2 x 10.8 inches at 300 dots per inch. For larger prints, expect to see softer edges on the grain and glow, and check the result on a test print first."
+      },
+      {
+        "question": "Why do the letters look different from the preview on another computer?",
+        "answer": "The text uses fonts that are already installed, starting with Impact and Arial Black. If a device does not have them, the browser picks a similar sans-serif font, so the letter shapes and the title line breaks can change slightly."
+      },
+      {
+        "question": "How many characters can each field hold?",
+        "answer": "The name and city fields take up to 24 characters, the title takes 28 and the tagline 48. Longer text would have to shrink too far to stay readable on the poster."
+      },
+      {
+        "question": "Does the Copy image button work in every browser?",
+        "answer": "Not always. It needs support for writing images to the clipboard, which some browsers and privacy settings block. If you see Copy not supported, use Download PNG instead."
+      },
+      {
+        "question": "Is my text uploaded or saved anywhere?",
+        "answer": "No. The poster is drawn and exported inside your browser. Nothing is sent to a server, and nothing is kept after you close the page."
+      }
+    ]
   }
 ]
