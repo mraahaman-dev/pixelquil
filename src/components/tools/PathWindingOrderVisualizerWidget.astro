@@ -1,0 +1,529 @@
+---
+const heading = "text-xs font-semibold uppercase tracking-wide text-gray-400";
+const secondary = "rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:border-indigo-400 hover:text-indigo-700 disabled:opacity-40";
+const primary = "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40";
+const panel = "h-auto w-full rounded-xl border border-gray-200 bg-gray-50";
+---
+
+<div data-path-winding-order-visualizer-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class={heading}>1. Paste a path or a whole SVG</p>
+  <textarea data-input rows="5" spellcheck="false" aria-label="SVG path data or SVG code" class="mt-2 w-full rounded-lg border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <label class={`cursor-pointer ${secondary}`}>Open SVG file<input data-file type="file" accept=".svg,image/svg+xml" class="hidden" /></label>
+    <button data-sample="donut" type="button" class={secondary}>Filled-in donut</button>
+    <button data-sample="letter" type="button" class={secondary}>Letter with two holes</button>
+    <button data-sample="star" type="button" class={secondary}>Self-crossing star</button>
+    <button data-reset type="button" class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <label data-picker-wrap class="mt-3 hidden text-sm text-gray-700">Path to inspect
+    <select data-picker class="ml-2 rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm"></select>
+  </label>
+  <p data-error class="mt-2 hidden text-sm text-red-600" role="alert"></p>
+
+  <div data-results>
+    <p class={`mt-6 ${heading}`}>2. Direction map</p>
+    <p class="mt-1 text-sm text-gray-500">Blue runs clockwise, orange runs counter-clockwise. The dot marks where each subpath starts.</p>
+    <svg data-map class={`mt-2 max-h-[28rem] ${panel}`} role="img" aria-label="Path with direction arrows"></svg>
+
+    <p class={`mt-6 ${heading}`}>3. Fill rule comparison</p>
+    <div class="mt-2 grid gap-4 sm:grid-cols-2">
+      <figure><svg data-nonzero class={`max-h-72 ${panel}`}></svg><figcaption class="mt-1 text-center text-xs text-gray-500">fill-rule: nonzero (SVG default)</figcaption></figure>
+      <figure><svg data-evenodd class={`max-h-72 ${panel}`}></svg><figcaption class="mt-1 text-center text-xs text-gray-500">fill-rule: evenodd</figcaption></figure>
+    </div>
+    <p data-verdict class="mt-3 rounded-lg border px-3 py-2 text-sm" aria-live="polite"></p>
+
+    <p class={`mt-6 ${heading}`}>4. Subpaths</p>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <button data-fix type="button" class={primary}>Auto-fix holes for nonzero</button>
+      <button data-reverse-all type="button" class={secondary}>Reverse all</button>
+    </div>
+    <ul data-list class="mt-3 max-h-80 space-y-2 overflow-y-auto"></ul>
+
+    <p class={`mt-6 ${heading}`}>5. Output path data</p>
+    <textarea data-output rows="4" readonly aria-label="Updated path data" class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 p-3 font-mono text-xs"></textarea>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <button data-copy type="button" class={`inline-flex items-center gap-1.5 ${primary}`}>
+        <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" /></svg>
+        <svg data-check-icon class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7" /></svg>
+        <span data-copy-label>Copy path data</span>
+      </button>
+      <button data-download type="button" class={secondary}>Download SVG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Pt = [number, number];
+  // Every command is reduced to an absolute L, C, Q or A segment.
+  type Seg = { type: "L" | "C" | "Q" | "A"; from: Pt; to: Pt; c: number[] };
+  type Sub = { start: Pt; segs: Seg[]; closed: boolean };
+  type Info = { points: Pt[]; area: number; dir: number; depth: number; parents: number[]; crosses: boolean; self: boolean };
+
+  const NS = "http://www.w3.org/2000/svg";
+  const CW = "#2563eb";
+  const CCW = "#ea580c";
+  const FLAT = "#6b7280";
+
+  const SAMPLES: Record<string, string> = {
+    donut: "M50 5a45 45 0 1 1 0 90a45 45 0 1 1 0-90Z M50 28a22 22 0 1 1 0 44a22 22 0 1 1 0-44Z",
+    letter: "M20 8H58C90 8 90 46 66 49C96 52 94 92 60 92H20Z M36 22V41H55C68 41 68 22 55 22Z M36 57V78H58C73 78 73 57 58 57Z",
+    star: "M50 5L79 91L3 37H97L21 91Z",
+  };
+
+  function parsePath(d: string): Sub[] {
+    let i = 0;
+    const skip = () => {
+      while (/[\s,]/.test(d[i] || "")) i++;
+    };
+    const num = () => {
+      skip();
+      const m = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(d.slice(i, i + 64));
+      if (!m) throw new Error(`Expected a number at character ${i + 1}.`);
+      i += m[0].length;
+      return Number(m[0]);
+    };
+    const flag = () => {
+      skip();
+      const f = d[i++];
+      if (f !== "0" && f !== "1") throw new Error(`Arc flags must be 0 or 1 (character ${i}).`);
+      return Number(f);
+    };
+
+    const subs: Sub[] = [];
+    let sub: Sub | null = null;
+    let cur: Pt = [0, 0];
+    let cmd = "";
+    let lastC: Pt | null = null;
+    let lastQ: Pt | null = null;
+
+    for (skip(); i < d.length; skip()) {
+      if (/[a-z]/i.test(d[i])) cmd = d[i++];
+      else if (!cmd || cmd.toUpperCase() === "Z") throw new Error(`Unexpected "${d[i]}" at character ${i + 1}.`);
+      const up = cmd.toUpperCase();
+      const rel = cmd !== up;
+      if (!subs.length && !sub && up !== "M") throw new Error("Path data must start with an M command.");
+
+      if (up === "Z") {
+        if (sub) {
+          if (Math.hypot(cur[0] - sub.start[0], cur[1] - sub.start[1]) > 1e-9) sub.segs.push({ type: "L", from: cur, to: sub.start, c: [] });
+          sub.closed = true;
+          cur = sub.start;
+          sub = null;
+        }
+        lastC = lastQ = null;
+        continue;
+      }
+
+      const base: Pt = rel ? cur : [0, 0];
+      const pt = (): Pt => [num() + base[0], num() + base[1]];
+
+      if (up === "M") {
+        cur = pt();
+        sub = { start: cur, segs: [], closed: false };
+        subs.push(sub);
+        cmd = rel ? "l" : "L";
+        lastC = lastQ = null;
+        continue;
+      }
+      if (!sub) {
+        sub = { start: cur, segs: [], closed: false };
+        subs.push(sub);
+      }
+
+      let seg: Seg;
+      let nextC: Pt | null = null;
+      let nextQ: Pt | null = null;
+      if (up === "L") seg = { type: "L", from: cur, to: pt(), c: [] };
+      else if (up === "H") seg = { type: "L", from: cur, to: [num() + base[0], cur[1]], c: [] };
+      else if (up === "V") seg = { type: "L", from: cur, to: [cur[0], num() + base[1]], c: [] };
+      else if (up === "C" || up === "S") {
+        const c1: Pt = up === "C" ? pt() : lastC ? [2 * cur[0] - lastC[0], 2 * cur[1] - lastC[1]] : cur;
+        const c2 = pt();
+        seg = { type: "C", from: cur, to: pt(), c: [...c1, ...c2] };
+        nextC = c2;
+      } else if (up === "Q" || up === "T") {
+        const c1: Pt = up === "Q" ? pt() : lastQ ? [2 * cur[0] - lastQ[0], 2 * cur[1] - lastQ[1]] : cur;
+        seg = { type: "Q", from: cur, to: pt(), c: [...c1] };
+        nextQ = c1;
+      } else if (up === "A") {
+        const rx = Math.abs(num());
+        const ry = Math.abs(num());
+        const rot = num();
+        const large = flag();
+        const sweep = flag();
+        seg = { type: "A", from: cur, to: pt(), c: [rx, ry, rot, large, sweep] };
+      } else throw new Error(`Unknown command "${cmd}".`);
+
+      lastC = nextC;
+      lastQ = nextQ;
+      sub.segs.push(seg);
+      cur = seg.to;
+    }
+    return subs.filter((s) => s.segs.length);
+  }
+
+  const n = (v: number) => String(Math.round(v * 1000) / 1000);
+
+  function segText(s: Seg) {
+    const end = `${n(s.to[0])} ${n(s.to[1])}`;
+    return s.type === "L" ? `L${end}` : `${s.type}${s.c.map(n).join(" ")} ${end}`;
+  }
+
+  function subText(s: Sub) {
+    let segs = s.segs;
+    // Z already draws a straight closing line, so it is not written twice.
+    const last = segs[segs.length - 1];
+    if (s.closed && segs.length > 1 && last.type === "L") segs = segs.slice(0, -1);
+    return `M${n(s.start[0])} ${n(s.start[1])}${segs.map(segText).join("")}${s.closed ? "Z" : ""}`;
+  }
+
+  function reverse(s: Sub): Sub {
+    const segs = [...s.segs].reverse().map((g): Seg => {
+      let c = g.c;
+      if (g.type === "C") c = [c[2], c[3], c[0], c[1]];
+      if (g.type === "A") c = [c[0], c[1], c[2], c[3], 1 - c[4]];
+      return { type: g.type, from: g.to, to: g.from, c };
+    });
+    return { start: segs[0].from, segs, closed: s.closed };
+  }
+
+  // Turns a subpath into points. Arcs are measured by the browser itself.
+  function flatten(s: Sub, ruler: SVGPathElement): Pt[] {
+    const out: Pt[] = [s.start];
+    for (const g of s.segs) {
+      const [x0, y0] = g.from;
+      const [x1, y1] = g.to;
+      if (g.type === "L") out.push(g.to);
+      else if (g.type === "A") {
+        ruler.setAttribute("d", `M${x0} ${y0}A${g.c.join(" ")} ${x1} ${y1}`);
+        const len = ruler.getTotalLength();
+        for (let k = 1; k <= 32; k++) {
+          const p = ruler.getPointAtLength((len * k) / 32);
+          out.push([p.x, p.y]);
+        }
+      } else {
+        for (let k = 1; k <= 20; k++) {
+          const t = k / 20;
+          const u = 1 - t;
+          const at = (a: number, b: number, c: number, e: number) =>
+            g.type === "C" ? u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * e : u * u * a + 2 * u * t * b + t * t * e;
+          out.push(
+            g.type === "C"
+              ? [at(x0, g.c[0], g.c[2], x1), at(y0, g.c[1], g.c[3], y1)]
+              : [at(x0, g.c[0], 0, x1), at(y0, g.c[1], 0, y1)],
+          );
+        }
+      }
+    }
+    // Repeated points make tiny edges that look like false crossings.
+    const same = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6;
+    const clean = out.filter((p, i) => !i || !same(p, out[i - 1]));
+    if (clean.length > 2 && same(clean[0], clean[clean.length - 1])) clean.pop();
+    return clean.length > 1 ? clean : [s.start, s.start];
+  }
+
+  // Shoelace formula. With y pointing down, a positive result is clockwise.
+  function signedArea(p: Pt[]) {
+    let sum = 0;
+    for (let i = 0; i < p.length; i++) {
+      const [x0, y0] = p[i];
+      const [x1, y1] = p[(i + 1) % p.length];
+      sum += x0 * y1 - x1 * y0;
+    }
+    return sum / 2;
+  }
+
+  function inside([x, y]: Pt, poly: Pt[]) {
+    let hit = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i];
+      const [xj, yj] = poly[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  }
+
+  function cross(a: Pt, b: Pt, c: Pt, d: Pt) {
+    const side = (p: Pt, q: Pt, r: Pt) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+    return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  }
+
+  function intersects(a: Pt[], b: Pt[], same: boolean) {
+    for (let i = 0; i < a.length; i++) {
+      for (let j = same ? i + 2 : 0; j < b.length; j++) {
+        if (same && i === 0 && j === b.length - 1) continue;
+        if (cross(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return true;
+      }
+    }
+    return false;
+  }
+
+  function measure(subs: Sub[], ruler: SVGPathElement): Info[] {
+    const shapes = subs.map((s) => {
+      const points = flatten(s, ruler);
+      const area = signedArea(points);
+      const xs = points.map((p) => p[0]);
+      const ys = points.map((p) => p[1]);
+      const box = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+      const dir = Math.abs(area) <= box * 0.001 ? 0 : Math.sign(area);
+      return { points, area: Math.abs(area), dir, self: intersects(points, points, true) };
+    });
+    return shapes.map((a, i) => {
+      let crosses = false;
+      const parents: number[] = [];
+      shapes.forEach((b, j) => {
+        if (i === j) return;
+        if (intersects(a.points, b.points, false)) crosses = true;
+        else if (b.area > a.area) {
+          const step = Math.max(1, Math.floor(a.points.length / 5));
+          const probes = a.points.filter((_, k) => k % step === 0);
+          if (probes.filter((p) => inside(p, b.points)).length > probes.length / 2) parents.push(j);
+        }
+      });
+      return { ...a, parents, depth: parents.length, crosses };
+    });
+  }
+
+  // Under nonzero a region is filled when the directions around it do not cancel.
+  const windingSum = (info: Info[], i: number) => info[i].parents.reduce((s, j) => s + info[j].dir, info[i].dir);
+
+  function initWinding(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const output = q<HTMLTextAreaElement>("[data-output]");
+    const file = q<HTMLInputElement>("[data-file]");
+    const picker = q<HTMLSelectElement>("[data-picker]");
+    const pickerWrap = q<HTMLElement>("[data-picker-wrap]");
+    const error = q<HTMLElement>("[data-error]");
+    const results = q<HTMLElement>("[data-results]");
+    const verdict = q<HTMLElement>("[data-verdict]");
+    const list = q<HTMLElement>("[data-list]");
+    const map = q<SVGSVGElement>("[data-map]");
+    const fix = q<HTMLButtonElement>("[data-fix]");
+
+    let paths: string[] = [];
+    let subs: Sub[] = [];
+    let info: Info[] = [];
+    let timer = 0;
+
+    const fail = (message: string) => {
+      error.textContent = message;
+      error.classList.toggle("hidden", !message);
+      results.classList.toggle("hidden", !!message);
+    };
+
+    function node(parent: Element, tag: string, attrs: Record<string, string | number>) {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      parent.append(e);
+      return e;
+    }
+
+    function load() {
+      const text = input.value.trim();
+      if (!text) return fail("Paste path data or SVG code to begin.");
+      if (text.length > 200000) return fail("That is over 200,000 characters. Paste one path at a time.");
+      if (text.startsWith("<")) {
+        const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+        if (doc.querySelector("parsererror")) return fail("That SVG code is not valid XML. Check for unclosed tags.");
+        paths = Array.from(doc.querySelectorAll("path[d]"), (p) => p.getAttribute("d")!);
+        if (!paths.length) return fail("No path elements found. Convert shapes such as rect or circle to paths first.");
+      } else paths = [text.replace(/^d\s*=\s*/, "").replace(/^["']|["']$/g, "")];
+      picker.replaceChildren(...paths.map((_, i) => new Option(`Path ${i + 1} of ${paths.length}`, String(i))));
+      pickerWrap.classList.toggle("hidden", paths.length < 2);
+      select();
+    }
+
+    function select() {
+      try {
+        const next = parsePath(paths[Number(picker.value) || 0]);
+        if (!next.length) return fail("This path has no drawable segments.");
+        if (next.length > 200 || next.reduce((t, s) => t + s.segs.length, 0) > 3000) return fail("This path is too complex to analyse here (limit: 200 subpaths and 3,000 segments).");
+        subs = next;
+        fail("");
+        draw();
+      } catch (e) {
+        fail((e as Error).message);
+      }
+    }
+
+    function draw() {
+      results.classList.remove("hidden");
+      const ruler = node(map, "path", { fill: "none" }) as SVGPathElement;
+      info = measure(subs, ruler);
+      map.replaceChildren();
+
+      const all = info.flatMap((s) => s.points);
+      const xs = all.map((p) => p[0]);
+      const ys = all.map((p) => p[1]);
+      const minX = Math.min(...xs);
+      const minY = Math.min(...ys);
+      const w = Math.max(...xs) - minX;
+      const h = Math.max(...ys) - minY;
+      const size = Math.max(w, h) || 1;
+      const pad = size * 0.08;
+      const box = `${minX - pad} ${minY - pad} ${w + pad * 2} ${h + pad * 2}`;
+      const unit = size / 100;
+      const d = subs.map(subText).join("");
+
+      for (const rule of ["nonzero", "evenodd"]) {
+        const svg = q<SVGSVGElement>(`[data-${rule}]`);
+        svg.setAttribute("viewBox", box);
+        svg.replaceChildren();
+        node(svg, "path", { d, fill: "#312e81", "fill-rule": rule });
+      }
+
+      map.setAttribute("viewBox", box);
+      node(map, "path", { d, fill: "#e0e7ff" });
+      const arrowsEach = subs.length > 30 ? 1 : 4;
+      subs.forEach((s, i) => {
+        const { points, dir } = info[i];
+        const color = dir > 0 ? CW : dir < 0 ? CCW : FLAT;
+        node(map, "path", { d: subText(s), fill: "none", stroke: color, "stroke-width": unit * 0.7, ...(s.closed ? {} : { "stroke-dasharray": unit * 2 }) });
+
+        const walk = s.closed ? [...points, points[0]] : points;
+        const lengths = walk.slice(1).map((p, k) => Math.hypot(p[0] - walk[k][0], p[1] - walk[k][1]));
+        const total = lengths.reduce((a, b) => a + b, 0);
+        for (let a = 0; a < arrowsEach; a++) {
+          let want = (total * (a + 0.5)) / arrowsEach;
+          let k = 0;
+          while (k < lengths.length - 1 && want > lengths[k]) want -= lengths[k++];
+          const t = lengths[k] ? want / lengths[k] : 0;
+          const [x0, y0] = walk[k];
+          const [x1, y1] = walk[k + 1];
+          const angle = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+          const u = unit * 2.4;
+          node(map, "path", {
+            d: `M${u} 0L${-u} ${-u}L${-u} ${u}Z`,
+            fill: color,
+            transform: `translate(${x0 + (x1 - x0) * t} ${y0 + (y1 - y0) * t}) rotate(${angle})`,
+          });
+        }
+        node(map, "circle", { cx: s.start[0], cy: s.start[1], r: unit * 2.8, fill: color });
+        const label = node(map, "text", { x: s.start[0], y: s.start[1], fill: "#fff", "font-size": unit * 3.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central" });
+        label.textContent = String(i + 1);
+      });
+
+      drawVerdict();
+      drawList();
+      output.value = subs.map(subText).join(" ");
+    }
+
+    function drawVerdict() {
+      const filledHoles: number[] = [];
+      const lost: number[] = [];
+      info.forEach((s, i) => {
+        if (s.dir === 0 || s.crosses) return;
+        const filled = windingSum(info, i) !== 0;
+        if (s.depth % 2 === 1 && filled) filledHoles.push(i + 1);
+        if (s.depth % 2 === 0 && !filled) lost.push(i + 1);
+      });
+      const messy = info.some((s) => s.self || s.crosses);
+      const parts: string[] = [];
+      if (filledHoles.length) parts.push(`Inner subpath ${filledHoles.join(", ")} fills in under nonzero because the directions do not cancel.`);
+      if (lost.length) parts.push(`Subpath ${lost.join(", ")} should be solid but cancels out under nonzero.`);
+      if (messy) parts.push("Some outlines cross themselves or each other, so direction alone cannot decide the fill. Compare the two previews.");
+      if (!parts.length) parts.push("Directions are consistent: nested outlines give the same result under both fill rules.");
+      const bad = filledHoles.length || lost.length;
+      verdict.className = `mt-3 rounded-lg border px-3 py-2 text-sm ${bad ? "border-red-200 bg-red-50 text-red-900" : messy ? "border-amber-200 bg-amber-50 text-amber-900" : "border-green-200 bg-green-50 text-green-900"}`;
+      verdict.textContent = parts.join(" ");
+      fix.disabled = !bad;
+    }
+
+    function drawList() {
+      list.replaceChildren();
+      info.forEach((s, i) => {
+        const li = document.createElement("li");
+        li.className = "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700";
+        const badge = document.createElement("strong");
+        badge.textContent = `${i + 1}. ${s.dir > 0 ? "Clockwise" : s.dir < 0 ? "Counter-clockwise" : "No clear direction"}`;
+        badge.style.color = s.dir > 0 ? CW : s.dir < 0 ? CCW : FLAT;
+        const meta = document.createElement("span");
+        meta.className = "text-gray-500";
+        meta.textContent = [
+          s.depth ? `nested ${s.depth} deep` : "outer",
+          subs[i].closed ? "closed" : "open",
+          s.self ? "crosses itself" : "",
+          s.crosses ? "overlaps another" : "",
+        ].filter(Boolean).join(" · ");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ml-auto rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium hover:border-indigo-400 hover:text-indigo-700";
+        button.textContent = "Reverse";
+        button.addEventListener("click", () => {
+          subs[i] = reverse(subs[i]);
+          draw();
+        });
+        li.append(badge, meta, button);
+        list.append(li);
+      });
+    }
+
+    // Outer outlines keep their majority direction; each level inside alternates.
+    fix.addEventListener("click", () => {
+      const vote = info.reduce((t, s) => t + (s.depth === 0 ? s.dir * s.area : 0), 0);
+      const outer = vote < 0 ? -1 : 1;
+      subs = subs.map((s, i) => {
+        const want = info[i].depth % 2 ? -outer : outer;
+        return info[i].dir && !info[i].crosses && info[i].dir !== want ? reverse(s) : s;
+      });
+      draw();
+    });
+    q<HTMLButtonElement>("[data-reverse-all]").addEventListener("click", () => {
+      subs = subs.map(reverse);
+      draw();
+    });
+
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const label = q<HTMLElement>("[data-copy-label]");
+      const icon = q<SVGElement>("[data-copy-icon]");
+      const tick = q<SVGElement>("[data-check-icon]");
+      try {
+        await navigator.clipboard.writeText(output.value);
+        icon.classList.add("hidden");
+        tick.classList.remove("hidden");
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Copy not supported";
+      }
+      setTimeout(() => {
+        icon.classList.remove("hidden");
+        tick.classList.add("hidden");
+        label.textContent = "Copy path data";
+      }, 1500);
+    });
+
+    q<HTMLButtonElement>("[data-download]").addEventListener("click", () => {
+      const box = q<SVGSVGElement>("[data-nonzero]").getAttribute("viewBox");
+      const svg = `<svg xmlns="${NS}" viewBox="${box}"><path fill-rule="nonzero" d="${output.value}"/></svg>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      a.download = "winding-fixed.svg";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    input.addEventListener("input", () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(load, 300);
+    });
+    picker.addEventListener("change", select);
+    file.addEventListener("change", async () => {
+      const f = file.files?.[0];
+      file.value = "";
+      if (!f) return;
+      if (f.size > 200000) return fail("That file is over 200 KB. Paste just the path you want to inspect.");
+      input.value = await f.text();
+      load();
+    });
+    const sample = (key: string) => {
+      input.value = SAMPLES[key];
+      load();
+    };
+    root.querySelectorAll<HTMLButtonElement>("[data-sample]").forEach((b) => b.addEventListener("click", () => sample(b.dataset.sample!)));
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => sample("donut"));
+    sample("donut");
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-path-winding-order-visualizer-widget]").forEach(initWinding);
+</script>

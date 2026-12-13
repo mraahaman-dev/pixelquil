@@ -3759,5 +3759,74 @@
         "answer": "No. Everything runs locally in your browser."
       }
     ]
+  },
+  {
+    "slug": "path-winding-order-visualizer",
+    "category": "svg-tools",
+    "title": "SVG Path Winding Order Visualizer: Fix Filled Holes",
+    "description": "See SVG path winding direction with arrows, compare nonzero and evenodd fill, and reverse subpaths to fix filled-in holes.",
+    "badgeColor": "indigo",
+    "iconPath": "M20 12a8 8 0 1 1-3-6.2M17 2v4h-4M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You export an icon and the hole in the letter O, the ring or the gear comes out solid. The cause is usually winding order: the direction each outline is drawn. This SVG path winding direction visualizer draws arrows on every subpath, compares both fill rules side by side and reverses the outlines that are wrong.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z\"/></svg>Why does a hole fill in?</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">SVG fills with the nonzero rule unless told otherwise. For any point, it draws a ray outward and adds 1 or subtracts 1 for each outline crossed, depending on that outline's direction. A total of zero stays empty. If the outer and inner circle run the same way, the total inside the hole is 2, so it is painted. Run them in opposite directions and it becomes 0.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">The evenodd rule ignores direction and only counts crossings: odd is filled, even is empty.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 3v18\"/></svg>Nonzero or evenodd: which should you use?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Question</th><th class=\"py-2 pr-4 font-semibold\">nonzero</th><th class=\"py-2 pr-4 font-semibold\">evenodd</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Is it the SVG default?</td><td class=\"py-2 pr-4\">Yes</td><td class=\"py-2 pr-4\">No, set fill-rule</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Does direction matter?</td><td class=\"py-2 pr-4\">Yes</td><td class=\"py-2 pr-4\">No</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Overlapping shapes drawn the same way</td><td class=\"py-2 pr-4\">Stay solid</td><td class=\"py-2 pr-4\">Cut a gap</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Best when</td><td class=\"py-2 pr-4\">The file must work without extra attributes</td><td class=\"py-2 pr-4\">You control the markup</td></tr></tbody></table></div><p class=\"mt-3 text-slate-600 leading-relaxed\">Setting fill-rule=\"evenodd\" is the quickest fix on a web page. Correcting the directions is safer when the path will be copied into icon fonts, design tools or other software that may drop the attribute.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 19h16M4 19V5m4 10 3-4 3 2 4-6\"/></svg>How direction is measured</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">Each outline is turned into a many-sided polygon and its signed area is calculated with the shoelace formula. Because SVG's y axis points down, a positive area means clockwise on screen. Nesting depth is found by testing which larger outlines surround each one, and the auto-fix alternates direction at every level.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">Font files follow their own convention: TrueType outer contours are clockwise and PostScript (CFF) outlines are counter-clockwise, so check what your font tool expects.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/></svg>What the auto-fix will not repair</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">Outlines that cross themselves or each other have no single inside and outside, so they are flagged and left alone. Merge or cut them in a vector editor first. The tool also reads path data only: transform attributes, separate path elements and shapes such as rect are not combined. The output is rewritten in absolute commands, with H, V, S and T expanded.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>Related path jobs</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">To change where a line-drawing animation begins, the <a href=\"slug:svg-path-direction-reverser\" class=\"text-brand-600 hover:underline\">SVG Path Direction Reverser</a> is the focused choice. To move individual points, open the <a href=\"slug:svg-path-editor\" class=\"text-brand-600 hover:underline\">SVG Path Visualizer &amp; Point Editor</a>. Before sending a shape to a laser or vinyl cutter, run it through the <a href=\"slug:icon-to-print-cut-file-prepper\" class=\"text-brand-600 hover:underline\">Icon to Print Cut File Prepper</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4\"/></svg>Nothing leaves your browser</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">Parsing, measuring and editing all happen on your device. Your path data and files are not uploaded.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Paste your path",
+        "description": "Paste path data or SVG code, open an SVG file or load a sample."
+      },
+      {
+        "title": "Read the direction map",
+        "description": "Blue is clockwise, orange is counter-clockwise, and the dot marks each start."
+      },
+      {
+        "title": "Compare fill rules",
+        "description": "If the two previews differ, look at the message underneath."
+      },
+      {
+        "title": "Fix the directions",
+        "description": "Use auto-fix, or reverse one subpath at a time."
+      },
+      {
+        "title": "Copy or download",
+        "description": "Copy the new path data or save it as an SVG file."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is path winding order?",
+        "answer": "It is the direction, clockwise or counter-clockwise, in which an outline's points are drawn. The nonzero fill rule uses it to decide what is inside."
+      },
+      {
+        "question": "Does winding order change how a stroke looks?",
+        "answer": "A solid stroke looks the same. Direction affects dash offsets, markers and line-drawing animations."
+      },
+      {
+        "question": "Why do the arrows look right but the hole is still filled?",
+        "answer": "Check that the hole is in the same path element as the outer shape. Fill rules work within one element, so a second element simply paints on top."
+      },
+      {
+        "question": "Can it fix every SVG?",
+        "answer": "No. Crossing or self-crossing outlines need editing, and transforms or separate elements are not merged."
+      },
+      {
+        "question": "Does reversing change the shape?",
+        "answer": "Each outline covers the same geometry, drawn backwards. The fill can change, which is usually the point."
+      },
+      {
+        "question": "Can I paste a whole SVG file?",
+        "answer": "Yes. Each path element can be chosen from a list and inspected on its own. The download contains only the path you edited."
+      },
+      {
+        "question": "Is my SVG uploaded?",
+        "answer": "No. It is processed entirely in your browser."
+      }
+    ]
   }
 ]
