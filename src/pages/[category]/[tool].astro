@@ -112,6 +112,7 @@ import PixelArtMiamiSceneGeneratorWidget from '../../components/tools/PixelArtMi
 import GamePosterMakerWidget from '../../components/tools/GamePosterMakerWidget.astro';
 import SvgAnimationTimelineBuilderWidget from '../../components/tools/SvgAnimationTimelineBuilderWidget.astro';
 import SvgEffectRecipeLibraryWidget from '../../components/tools/SvgEffectRecipeLibraryWidget.astro';
+import MultiLayerParallaxSceneBuilderWidget from '../../components/tools/MultiLayerParallaxSceneBuilderWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -235,6 +236,7 @@ const widgets: Record<string, any> = {
   "game-poster-maker": GamePosterMakerWidget,
   "svg-animation-timeline-builder": SvgAnimationTimelineBuilderWidget,
   "svg-effect-recipe-library": SvgEffectRecipeLibraryWidget,
+  "multi-layer-parallax-scene-builder": MultiLayerParallaxSceneBuilderWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

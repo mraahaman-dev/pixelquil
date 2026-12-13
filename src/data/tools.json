@@ -3120,5 +3120,78 @@
         "answer": "No. The previews are generated locally."
       }
     ]
+  },
+  {
+    "slug": "multi-layer-parallax-scene-builder",
+    "category": "svg-tools",
+    "title": "Multi Layer Parallax Scene Builder (CSS Only Export)",
+    "description": "Multi layer parallax scene builder: stack shapes or your own images, set each depth and export CSS scroll parallax without JavaScript.",
+    "badgeColor": "cyan",
+    "iconPath": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">A parallax header looks simple until the layers drift apart, leave gaps or stutter on a phone. This multi layer parallax scene builder lets you stack up to six layers, give each one a depth and copy plain HTML and CSS.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h12M4 18h8\"/></svg>Depth, height and layer order</h3><p class=\"text-slate-600 leading-relaxed\">Depth is how far a layer drifts while the scene crosses the screen. A large positive number makes it lag behind the page, so it feels far away. Zero keeps it locked to the page, and a negative number makes it rush past like a foreground object. Layers are listed from back to front.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M6 13l6 6 6-6\"/></svg>How CSS scroll parallax works without a scroll listener</h3><p class=\"text-slate-600 leading-relaxed\">The export names a view timeline on the scene with <code>view-timeline</code>, then points each layer at it using <code>animation-timeline</code>. Scroll position drives the keyframes in place of the clock. Firefox 159, released on 27 October 2026, added default support, joining recent Chrome, Edge and Safari.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6\"/></svg>Preparing your own layer images</h3><p class=\"text-slate-600 leading-relaxed\">Use transparent PNG, WebP or SVG artwork so the layers behind stay visible, and design it to repeat sideways. Images are embedded in the code, so large files make it very heavy. For real projects, replace the data URL with a hosted file path. SVG layers can be adjusted in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a> or styled with the <a href=\"slug:svg-effect-recipe-library\" class=\"text-brand-600 hover:underline\">SVG Effect Recipe Library</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 13l4 4L19 7\"/></svg>Checks before you publish</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Scroll the downloaded demo page on a phone and a desktop.</li><li>Turn on reduced motion and confirm the scene stays still.</li><li>Check that headline text placed over the scene is readable.</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>Where the preview differs</h3><p class=\"text-slate-600 leading-relaxed\">The slider only simulates scrolling, and your page height changes how fast the effect feels. Older browsers show a static scene. Horizontal and mouse-move parallax are not included.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 11h12v10H6zM8 11V7a4 4 0 018 0v4\"/></svg>Your images are not uploaded</h3><p class=\"text-slate-600 leading-relaxed\">Files are read and assembled by your browser only. See other <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Set the sky",
+        "description": "Choose the background colour."
+      },
+      {
+        "title": "Build the layers",
+        "description": "Pick a shape and colour, or add your own image."
+      },
+      {
+        "title": "Adjust depth",
+        "description": "Move the depth and height sliders for each layer."
+      },
+      {
+        "title": "Test the motion",
+        "description": "Drag the simulated scroll slider."
+      },
+      {
+        "title": "Export",
+        "description": "Copy the code or download the demo page."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I make parallax with CSS only?",
+        "answer": "Yes. Scroll-driven animations link keyframes to scroll position, so no script is needed."
+      },
+      {
+        "question": "How many parallax layers should I use?",
+        "answer": "Three to five is usually enough to read as depth. This tool allows six."
+      },
+      {
+        "question": "Why does my parallax do nothing in some browsers?",
+        "answer": "Older versions lack scroll-driven animations. The scene then stays static."
+      },
+      {
+        "question": "Is parallax bad for accessibility?",
+        "answer": "Scrolling motion can bother some people, so the export stays still when reduced motion is on."
+      },
+      {
+        "question": "Can I put text inside the scene?",
+        "answer": "Yes. Add it inside the section after the layers and give it position: relative."
+      },
+      {
+        "question": "Why is the exported code so long?",
+        "answer": "Uploaded images are embedded as data URLs. Host them and swap in the file path."
+      },
+      {
+        "question": "Are my images sent to a server?",
+        "answer": "No. They stay in your browser."
+      },
+      {
+        "question": "Can I reload a scene later?",
+        "answer": "No. Scenes are not saved, so keep the exported code."
+      }
+    ]
   }
 ]

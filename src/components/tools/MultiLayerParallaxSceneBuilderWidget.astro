@@ -1,0 +1,136 @@
+<div data-multi-layer-parallax-scene-builder-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Preview</p>
+  <div data-stage class="relative mt-2 h-72 overflow-hidden rounded-xl border border-gray-200"></div>
+  <label class="mt-2 block text-sm">Simulated scroll <input data-scroll type="range" min="0" max="100" value="50" class="w-full accent-cyan-600" /></label>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Layers (back to front)</p>
+  <label class="mt-2 block text-sm">Sky colour <input data-sky type="color" value="#bae6fd" /></label>
+  <div data-rows class="mt-2 space-y-2"></div>
+  <div class="mt-3 flex gap-3">
+    <button type="button" data-add class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Add layer</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset sample</button>
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Export (HTML + CSS, no JavaScript)</p>
+  <div class="mt-2 flex gap-2">
+    <button type="button" data-copy class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white">Copy code</button>
+    <button type="button" data-download class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Download demo page</button>
+  </div>
+  <textarea data-out readonly rows="8" aria-label="Exported code" class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-xs"></textarea>
+</div>
+
+<script>
+  type Layer = { shape: string; color: string; depth: number; height: number; image: string };
+  const PATHS: Record<string, string> = {
+    mountains: "M0 100V70L20 20L38 60L58 5L80 65L90 40L100 70V100Z",
+    hills: "M0 100V55Q25 10 50 55T100 55V100Z",
+    trees: "M0 100V60L7 20L14 60L22 30L30 60L40 10L50 60L58 35L66 60L77 15L86 60L93 30L100 60V100Z",
+    ground: "M0 100V35Q50 0 100 35V100Z",
+  };
+  const sample = (): Layer[] => [
+    { shape: "mountains", color: "#64748b", depth: 80, height: 75, image: "" },
+    { shape: "hills", color: "#16a34a", depth: 45, height: 55, image: "" },
+    { shape: "trees", color: "#14532d", depth: 15, height: 40, image: "" },
+  ];
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const stage = q<HTMLElement>("[data-stage]"), rows = q("[data-rows]"), out = q<HTMLTextAreaElement>("[data-out]");
+    const scroll = q<HTMLInputElement>("[data-scroll]"), sky = q<HTMLInputElement>("[data-sky]");
+    let layers = sample();
+
+    const url = (l: Layer) => l.image || "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="${l.color}" d="${PATHS[l.shape]}"/></svg>`);
+    const style = (l: Layer) => `bottom:-${Math.abs(l.depth)}px;height:${l.height}%;background:url("${url(l)}") bottom / ${l.image ? "auto 100% repeat-x" : "100% 100% no-repeat"}`;
+
+    function code() {
+      const css = layers.map((l, i) => `.pqx-l${i}{--d:${l.depth}px;${style(l)}}`).join("\n");
+      const html = layers.map((_, i) => `  <div class="pqx-layer pqx-l${i}" aria-hidden="true"></div>`).join("\n");
+      return `<style>
+.pqx{position:relative;overflow:hidden;height:70vh;background:${sky.value};view-timeline:--pqx block}
+.pqx-layer{position:absolute;left:0;right:0}
+${css}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .pqx-layer{animation:pqx-move 1ms linear both;animation-timeline:--pqx}
+  }
+}
+@keyframes pqx-move{from{translate:0 calc(var(--d) * -1)}to{translate:0 var(--d)}}
+</style>
+<section class="pqx">
+${html}
+</section>`;
+    }
+
+    function draw() {
+      const p = Number(scroll.value) / 100;
+      stage.style.backgroundColor = sky.value;
+      stage.replaceChildren(...layers.map((l) => {
+        const d = document.createElement("div");
+        d.style.cssText = `position:absolute;left:0;right:0;${style(l)}`;
+        d.style.translate = `0 ${l.depth * (2 * p - 1)}px`;
+        return d;
+      }));
+      out.value = code();
+    }
+
+    function list() {
+      rows.replaceChildren(...layers.map((l, i) => {
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 p-3 text-sm";
+        row.innerHTML = `<select data-k="shape" aria-label="Shape" class="rounded border border-gray-200 p-1">${Object.keys(PATHS).map((s) => `<option>${s}</option>`).join("")}</select>
+          <input data-k="color" type="color" aria-label="Colour" />
+          <label>Depth <input data-k="depth" type="range" min="-60" max="120" /></label>
+          <label>Height <input data-k="height" type="range" min="10" max="100" /></label>
+          <label class="text-gray-500">Image <input data-file type="file" accept="image/png,image/webp,image/svg+xml,image/jpeg" class="w-48 text-xs" /></label>
+          <button type="button" data-up class="text-gray-500">Move back</button>
+          <button type="button" data-remove class="ml-auto text-gray-400 hover:text-red-600">Remove</button>`;
+        row.querySelectorAll<HTMLInputElement>("[data-k]").forEach((el) => {
+          const k = el.dataset.k as "shape" | "color" | "depth" | "height";
+          el.value = String(l[k]);
+          el.oninput = () => {
+            (l as any)[k] = k === "depth" || k === "height" ? Number(el.value) : el.value;
+            if (k === "shape") l.image = "";
+            draw();
+          };
+        });
+        row.querySelector<HTMLInputElement>("[data-file]")!.onchange = (ev) => {
+          const f = (ev.target as HTMLInputElement).files?.[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => { l.image = String(reader.result); draw(); };
+          reader.readAsDataURL(f);
+        };
+        row.querySelector<HTMLButtonElement>("[data-up]")!.onclick = () => {
+          if (i) { [layers[i - 1], layers[i]] = [layers[i], layers[i - 1]]; list(); draw(); }
+        };
+        row.querySelector<HTMLButtonElement>("[data-remove]")!.onclick = () => { layers.splice(i, 1); list(); draw(); };
+        return row;
+      }));
+    }
+
+    q<HTMLButtonElement>("[data-add]").onclick = () => {
+      if (layers.length >= 6) return;
+      layers.push({ shape: "ground", color: "#422006", depth: 0, height: 20, image: "" });
+      list(); draw();
+    };
+    q<HTMLButtonElement>("[data-reset]").onclick = () => { layers = sample(); list(); draw(); };
+    scroll.oninput = sky.oninput = draw;
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(out.value); copy.textContent = "\u2713 Copied"; }
+      catch { out.select(); copy.textContent = "Press Ctrl+C"; }
+      setTimeout(() => (copy.textContent = "Copy code"), 1500);
+    };
+    q<HTMLButtonElement>("[data-download]").onclick = () => {
+      const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parallax scene</title><body style="margin:0;font-family:system-ui"><div style="height:100vh;padding:2rem">Scroll down</div>${code()}<div style="height:100vh"></div></body>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([page], { type: "text/html" }));
+      a.download = "parallax-scene.html";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    list();
+    draw();
+  }
+  document.querySelectorAll<HTMLElement>("[data-multi-layer-parallax-scene-builder-widget]").forEach(init);
+</script>
