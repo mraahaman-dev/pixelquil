@@ -1,0 +1,514 @@
+---
+const heading = "text-xs font-semibold uppercase tracking-wide text-gray-400";
+const toggle = "rounded-lg border px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500";
+const secondary = "rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:border-teal-400 hover:text-teal-700 disabled:opacity-40";
+---
+
+<div data-pattern-tile-seamlessness-checker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class={heading}>1. Add your tile</p>
+  <div data-drop class="mt-2 cursor-pointer rounded-xl border-2 border-dashed border-gray-300 p-6 text-center hover:border-teal-400 hover:bg-teal-50">
+    <svg class="mx-auto h-8 w-8 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+    <p class="mt-2 text-sm font-medium text-gray-700">Drop one tile here (PNG, JPG, WebP or SVG), or click to choose</p>
+    <p data-file-name class="mt-1 text-xs text-gray-400">Up to 4096 x 4096 pixels</p>
+    <input data-file type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/*" class="hidden" />
+  </div>
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <button data-sample="broken" type="button" class={secondary}>Try a broken sample</button>
+    <button data-sample="clean" type="button" class={secondary}>Try a seamless sample</button>
+    <button data-reset type="button" class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-error class="mt-2 hidden text-sm text-red-600" role="alert"></p>
+
+  <p class={`mt-6 ${heading}`}>2. Choose how it repeats</p>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <button data-repeat="straight" type="button" class={toggle}>Straight</button>
+    <button data-repeat="halfdrop" type="button" class={toggle}>Half-drop</button>
+    <button data-repeat="brick" type="button" class={toggle}>Brick</button>
+  </div>
+  <div class="mt-3 grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm text-gray-700">Tiles across: <span data-count-label>3</span>
+      <input data-count type="range" min="2" max="6" value="3" class="mt-2 w-full accent-teal-600" />
+    </label>
+    <label class="block text-sm text-gray-700">Tolerance: <span data-tolerance-label>12</span>
+      <input data-tolerance type="range" min="2" max="60" value="12" class="mt-2 w-full accent-teal-600" />
+    </label>
+  </div>
+  <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-700">
+    <label class="flex items-center gap-2"><input data-guides type="checkbox" class="accent-teal-600" /> Show tile edges</label>
+    <label class="flex items-center gap-2"><input data-marks type="checkbox" checked class="accent-teal-600" /> Mark problem areas in red</label>
+  </div>
+
+  <p class={`mt-6 ${heading}`}>3. Seam report</p>
+  <div data-report class="mt-2 space-y-2" aria-live="polite"></div>
+
+  <p class={`mt-6 ${heading}`}>4. Repeat preview</p>
+  <div class="relative mt-2 min-h-40">
+    <canvas data-preview class="block h-auto w-full rounded-xl border border-gray-200"></canvas>
+    <div data-busy class="absolute inset-0 hidden items-center justify-center rounded-xl bg-white/80 text-sm font-medium text-gray-600">
+      <span class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-teal-600 border-t-transparent"></span>Checking edges...
+    </div>
+  </div>
+
+  <p class={`mt-6 ${heading}`}>5. Seams moved to the middle</p>
+  <p class="mt-1 text-sm text-gray-500">The corners where four tiles meet are placed at the centre, so a join is easy to see.</p>
+  <canvas data-offset class="mt-2 block h-auto w-full max-w-sm rounded-xl border border-gray-200"></canvas>
+
+  <p class={`mt-6 ${heading}`}>6. Export</p>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <button data-download-preview type="button" class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-40">Download preview</button>
+    <button data-copy type="button" class={`inline-flex items-center gap-1.5 ${secondary}`}>
+      <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" /></svg>
+      <svg data-check-icon class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7" /></svg>
+      <span data-copy-label>Copy preview</span>
+    </button>
+    <button data-download-blend type="button" class={secondary}>Blended tile</button>
+    <button data-download-mirror type="button" class={secondary}>Mirrored tile (2x)</button>
+  </div>
+  <p data-fix-note class="mt-2 text-xs text-gray-500"></p>
+</div>
+
+<script>
+  type Repeat = "straight" | "halfdrop" | "brick";
+  type Edge = { name: string; bad: boolean[]; share: number; seam: number; inside: number; doubled: boolean };
+
+  const ON = ["border-teal-600", "bg-teal-600", "text-white"];
+  const OFF = ["border-gray-300", "bg-white", "text-gray-700"];
+
+  function makeCanvas(w: number, h: number) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  function ctx2d(c: HTMLCanvasElement) {
+    return c.getContext("2d", { willReadFrequently: true })!;
+  }
+
+  // Difference between two pixels (0 to 255). Color is weighted by alpha so
+  // that invisible pixels of different colors count as equal.
+  function diff(d: Uint8ClampedArray, i: number, j: number) {
+    const a = d[i + 3] / 255;
+    const b = d[j + 3] / 255;
+    return Math.max(
+      Math.abs(d[i] * a - d[j] * b),
+      Math.abs(d[i + 1] * a - d[j + 1] * b),
+      Math.abs(d[i + 2] * a - d[j + 2] * b),
+      Math.abs(d[i + 3] - d[j + 3]),
+    );
+  }
+
+  // Compares one wrap-around join with the changes found inside the tile.
+  // "length" runs along the join, "depth" runs across it.
+  function checkEdge(
+    name: string,
+    d: Uint8ClampedArray,
+    length: number,
+    depth: number,
+    index: (along: number, across: number) => number,
+    shift: number,
+    tolerance: number,
+  ): Edge {
+    const segments = Math.min(24, length);
+    const bad: boolean[] = [];
+    let seamTotal = 0;
+    let insideTotal = 0;
+    let badLength = 0;
+    let flat = true;
+    let insidePeak = 0;
+    for (let s = 0; s < segments; s++) {
+      const from = Math.floor((s * length) / segments);
+      const to = Math.floor(((s + 1) * length) / segments);
+      let seam = 0;
+      for (let p = from; p < to; p++) seam += diff(d, index(p, depth - 1), index((p + shift) % length, 0));
+      seam /= to - from;
+      let max = 0;
+      let sum = 0;
+      for (let c = 0; c < depth - 1; c++) {
+        let line = 0;
+        for (let p = from; p < to; p++) line += diff(d, index(p, c), index(p, c + 1));
+        line /= to - from;
+        sum += line;
+        if (line > max) max = line;
+      }
+      const isBad = seam > tolerance && seam > max * 1.15;
+      bad.push(isBad);
+      if (isBad) badLength += to - from;
+      if (seam > 0.5) flat = false;
+      insidePeak = Math.max(insidePeak, sum / Math.max(1, depth - 1));
+      seamTotal += seam * (to - from);
+      insideTotal += (sum / Math.max(1, depth - 1)) * (to - from);
+    }
+    // A plain background along the edge is not a doubled line.
+    let varied = false;
+    for (let p = 1; p < length && !varied; p++) varied = diff(d, index(p - 1, 0), index(p, 0)) > 8;
+    return {
+      name,
+      bad,
+      share: Math.round((badLength / length) * 100),
+      seam: seamTotal / length,
+      inside: insideTotal / length,
+      doubled: flat && varied && insidePeak > 6,
+    };
+  }
+
+  function analyse(c: HTMLCanvasElement, repeat: Repeat, tolerance: number): Edge[] {
+    const w = c.width;
+    const h = c.height;
+    const d = ctx2d(c).getImageData(0, 0, w, h).data;
+    const sideShift = repeat === "halfdrop" ? Math.round(h / 2) : 0;
+    const topShift = repeat === "brick" ? Math.round(w / 2) : 0;
+    return [
+      checkEdge("Left and right join", d, h, w, (y, x) => (y * w + x) * 4, sideShift, tolerance),
+      checkEdge("Top and bottom join", d, w, h, (x, y) => (y * w + x) * 4, topShift, tolerance),
+    ];
+  }
+
+  // Draws cols x rows worth of repeats, with the chosen offset.
+  function paintRepeat(
+    x: CanvasRenderingContext2D,
+    tile: HTMLCanvasElement,
+    repeat: Repeat,
+    ox: number,
+    oy: number,
+    tw: number,
+    th: number,
+  ) {
+    const { width, height } = x.canvas;
+    const first = -3;
+    for (let col = first; ox + col * tw < width + tw; col++) {
+      for (let row = first; oy + row * th < height + th; row++) {
+        const dx = repeat === "brick" && row & 1 ? tw / 2 : 0;
+        const dy = repeat === "halfdrop" && col & 1 ? th / 2 : 0;
+        // A half pixel of overlap hides resampling gaps between scaled copies.
+        const left = Math.floor(ox + col * tw + dx);
+        const top = Math.floor(oy + row * th - dy);
+        x.drawImage(tile, left, top, Math.ceil(ox + (col + 1) * tw + dx) - left, Math.ceil(oy + (row + 1) * th - dy) - top);
+      }
+    }
+  }
+
+  // Cross-fades the tile with a half-shifted copy of itself near two edges.
+  function blendAxis(src: ImageData, horizontal: boolean): ImageData {
+    const { width: w, height: h, data: s } = src;
+    const out = new ImageData(w, h);
+    const size = horizontal ? w : h;
+    const band = Math.max(1, size * 0.2);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = horizontal ? x : y;
+        const t = Math.min(1, Math.min(p, size - 1 - p) / band);
+        const keep = t * t * (3 - 2 * t);
+        const i = (y * w + x) * 4;
+        const sx = horizontal ? (x + (w >> 1)) % w : x;
+        const sy = horizontal ? y : (y + (h >> 1)) % h;
+        const j = (sy * w + sx) * 4;
+        const a = s[i + 3] * keep;
+        const b = s[j + 3] * (1 - keep);
+        out.data[i + 3] = a + b;
+        for (let k = 0; k < 3; k++) out.data[i + k] = a + b ? (s[i + k] * a + s[j + k] * b) / (a + b) : 0;
+      }
+    }
+    return out;
+  }
+
+  function blended(tile: HTMLCanvasElement) {
+    const data = ctx2d(tile).getImageData(0, 0, tile.width, tile.height);
+    const out = makeCanvas(tile.width, tile.height);
+    ctx2d(out).putImageData(blendAxis(blendAxis(data, true), false), 0, 0);
+    return out;
+  }
+
+  function mirrored(tile: HTMLCanvasElement) {
+    const { width: w, height: h } = tile;
+    const out = makeCanvas(w * 2, h * 2);
+    const x = ctx2d(out);
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      x.setTransform(sx, 0, 0, sy, sx < 0 ? w * 2 : 0, sy < 0 ? h * 2 : 0);
+      x.drawImage(tile, 0, 0);
+    }
+    return out;
+  }
+
+  // Two built-in tiles: one wraps every shape around the edges, one does not.
+  function sampleTile(seamless: boolean) {
+    const n = 240;
+    const c = makeCanvas(n, n);
+    const x = ctx2d(c);
+    x.fillStyle = "#0f766e";
+    x.fillRect(0, 0, n, n);
+    const dots = [
+      [20, 40, 34, "#fbbf24"], [130, 70, 26, "#f0fdfa"], [225, 150, 38, "#fb7185"],
+      [70, 170, 30, "#f0fdfa"], [160, 232, 32, "#fbbf24"], [185, 10, 20, "#fb7185"],
+    ] as const;
+    for (const [cx, cy, r, color] of dots) {
+      x.fillStyle = color;
+      for (const ox of seamless ? [-n, 0, n] : [0]) {
+        for (const oy of seamless ? [-n, 0, n] : [0]) {
+          x.beginPath();
+          x.arc(cx + ox, cy + oy, r, 0, Math.PI * 2);
+          x.fill();
+        }
+      }
+    }
+    return c;
+  }
+
+  function loadImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("load"));
+      img.src = url;
+    });
+  }
+
+  function initSeamChecker(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const all = <T extends Element>(s: string) => Array.from(root.querySelectorAll<T>(s));
+    const drop = q<HTMLElement>("[data-drop]");
+    const file = q<HTMLInputElement>("[data-file]");
+    const fileName = q<HTMLElement>("[data-file-name]");
+    const error = q<HTMLElement>("[data-error]");
+    const count = q<HTMLInputElement>("[data-count]");
+    const tolerance = q<HTMLInputElement>("[data-tolerance]");
+    const guides = q<HTMLInputElement>("[data-guides]");
+    const marks = q<HTMLInputElement>("[data-marks]");
+    const report = q<HTMLElement>("[data-report]");
+    const preview = q<HTMLCanvasElement>("[data-preview]");
+    const offset = q<HTMLCanvasElement>("[data-offset]");
+    const busy = q<HTMLElement>("[data-busy]");
+    const note = q<HTMLElement>("[data-fix-note]");
+
+    let tile: HTMLCanvasElement | null = null;
+    let edges: Edge[] = [];
+    let repeat: Repeat = "straight";
+    let timer = 0;
+
+    const fail = (message: string) => {
+      error.textContent = message;
+      error.classList.toggle("hidden", !message);
+    };
+
+    function line(level: number, name: string, detail: string) {
+      const [cls, word] = [
+        ["border-green-200 bg-green-50 text-green-900", "Pass"],
+        ["border-amber-200 bg-amber-50 text-amber-900", "Check"],
+        ["border-red-200 bg-red-50 text-red-900", "Fix"],
+      ][level];
+      const row = document.createElement("div");
+      row.className = `flex gap-3 rounded-lg border px-3 py-2 text-sm ${cls}`;
+      const tag = document.createElement("strong");
+      tag.className = "w-12 shrink-0";
+      tag.textContent = word;
+      const text = document.createElement("span");
+      text.textContent = `${name}: ${detail}`;
+      row.append(tag, text);
+      report.append(row);
+    }
+
+    function drawReport() {
+      report.replaceChildren();
+      for (const e of edges) {
+        const numbers = `Average change at the join ${e.seam.toFixed(1)}, inside the tile ${e.inside.toFixed(1)} (scale 0 to 255).`;
+        if (e.doubled) line(1, e.name, "the two edge lines are identical, so each repeat shows a doubled line of pixels. Crop one of them off.");
+        else if (e.share === 0 && e.seam > tolerance.valueAsNumber && e.seam > e.inside * 3)
+          line(0, e.name, `no break found. The sharp change at this edge matches edges that also appear inside the tile. ${numbers}`);
+        else if (e.share === 0) line(0, e.name, `no break found. ${numbers}`);
+        else line(e.share <= 15 ? 1 : 2, e.name, `break found along about ${e.share}% of the join. ${numbers}`);
+      }
+    }
+
+    function drawPreview() {
+      const t = tile!;
+      const n = Number(count.value);
+      const tw = 960 / n;
+      const th = tw * (t.height / t.width);
+      preview.width = 960;
+      preview.height = Math.round(Math.min(960, th * n));
+      const x = ctx2d(preview);
+      x.imageSmoothingQuality = "high";
+      x.imageSmoothingEnabled = tw < t.width;
+      paintRepeat(x, t, repeat, 0, 0, tw, th);
+
+      const [side, top] = edges;
+      for (let col = 0; col <= n; col++) {
+        for (let row = -1; row * th < preview.height + th; row++) {
+          const left = col * tw + (repeat === "brick" && row & 1 ? tw / 2 : 0);
+          const y = row * th - (repeat === "halfdrop" && col & 1 ? th / 2 : 0);
+          if (guides.checked) {
+            x.strokeStyle = "rgba(17,24,39,0.6)";
+            x.setLineDash([6, 4]);
+            x.lineWidth = 1;
+            x.strokeRect(left, y, tw, th);
+          }
+          if (!marks.checked) continue;
+          x.fillStyle = "rgba(239,68,68,0.85)";
+          side.bad.forEach((b, i) => {
+            if (b) x.fillRect(left - 2, y + (i * th) / side.bad.length, 4, th / side.bad.length);
+          });
+          top.bad.forEach((b, i) => {
+            if (b) x.fillRect(left + (i * tw) / top.bad.length, y - 2, tw / top.bad.length, 4);
+          });
+        }
+      }
+    }
+
+    function drawOffset() {
+      const t = tile!;
+      const scale = Math.min(1, 480 / Math.max(t.width, t.height));
+      const small = Math.max(t.width, t.height) < 160 ? Math.floor(320 / Math.max(t.width, t.height)) : scale;
+      const tw = Math.max(1, Math.round(t.width * small));
+      const th = Math.max(1, Math.round(t.height * small));
+      offset.width = tw;
+      offset.height = th;
+      const x = ctx2d(offset);
+      x.imageSmoothingEnabled = small < 1;
+      paintRepeat(x, t, repeat, tw / 2, th / 2, tw, th);
+    }
+
+    function paint() {
+      all<HTMLButtonElement>("[data-repeat]").forEach((b) => {
+        const active = b.dataset.repeat === repeat;
+        b.classList.remove(...ON, ...OFF);
+        b.classList.add(...(active ? ON : OFF));
+        b.setAttribute("aria-pressed", String(active));
+      });
+      q<HTMLElement>("[data-count-label]").textContent = count.value;
+      q<HTMLElement>("[data-tolerance-label]").textContent = tolerance.value;
+      const straight = repeat === "straight";
+      all<HTMLButtonElement>("[data-download-blend],[data-download-mirror]").forEach((b) => (b.disabled = !tile || !straight));
+      note.textContent = straight
+        ? "Blending softens shapes near the edges. Mirroring always joins, but the reflection is visible. Compare before using either."
+        : "The two tile fixes are built for straight repeats only.";
+      if (!tile || !edges.length) return;
+      drawReport();
+      drawPreview();
+      drawOffset();
+    }
+
+    function check() {
+      if (!tile) return;
+      busy.classList.replace("hidden", "flex");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        try {
+          edges = analyse(tile!, repeat, Number(tolerance.value));
+          paint();
+        } catch {
+          fail("This tile is too large for your browser to check. Try a smaller copy.");
+        } finally {
+          busy.classList.replace("flex", "hidden");
+        }
+      }, 60);
+    }
+
+    function use(next: HTMLCanvasElement, name: string) {
+      fail("");
+      tile = next;
+      fileName.textContent = `${name} (${next.width} x ${next.height})`;
+      all<HTMLButtonElement>("[data-download-preview],[data-copy]").forEach((b) => (b.disabled = false));
+      paint();
+      check();
+    }
+
+    async function openFile(f: File | undefined) {
+      if (!f) return;
+      if (f.size > 15 * 1024 * 1024) return fail("That file is over 15 MB. Export a smaller copy of the tile.");
+      const url = URL.createObjectURL(f);
+      try {
+        const img = await loadImage(url);
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (w < 4 || h < 4) return fail("The tile needs to be at least 4 x 4 pixels and have a set size.");
+        if (w > 4096 || h > 4096) return fail("The tile is larger than 4096 pixels on one side. Export a smaller copy.");
+        const c = makeCanvas(w, h);
+        ctx2d(c).drawImage(img, 0, 0);
+        use(c, f.name);
+      } catch {
+        fail("Could not read that file. Use a valid PNG, JPG, WebP or SVG image.");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function save(canvas: HTMLCanvasElement, name: string) {
+      canvas.toBlob((blob) => {
+        if (!blob) return fail("The browser could not create the PNG.");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }, "image/png");
+    }
+
+    q<HTMLButtonElement>("[data-download-preview]").addEventListener("click", () => save(preview, "pattern-repeat-preview.png"));
+    q<HTMLButtonElement>("[data-download-blend]").addEventListener("click", () => tile && save(blended(tile), "tile-blended.png"));
+    q<HTMLButtonElement>("[data-download-mirror]").addEventListener("click", () => tile && save(mirrored(tile), "tile-mirrored.png"));
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const label = q<HTMLElement>("[data-copy-label]");
+      const icon = q<SVGElement>("[data-copy-icon]");
+      const tick = q<SVGElement>("[data-check-icon]");
+      try {
+        const blob = new Promise<Blob>((ok, no) => preview.toBlob((b) => (b ? ok(b) : no(new Error("png"))), "image/png"));
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        icon.classList.add("hidden");
+        tick.classList.remove("hidden");
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Copy not supported";
+      }
+      setTimeout(() => {
+        icon.classList.remove("hidden");
+        tick.classList.add("hidden");
+        label.textContent = "Copy preview";
+      }, 1500);
+    });
+
+    drop.addEventListener("click", (e) => {
+      if (e.target !== file) file.click();
+    });
+    file.addEventListener("change", () => {
+      openFile(file.files?.[0]);
+      file.value = "";
+    });
+    drop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      drop.classList.add("border-teal-500", "bg-teal-50");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("border-teal-500", "bg-teal-50"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("border-teal-500", "bg-teal-50");
+      openFile(e.dataTransfer?.files[0]);
+    });
+    all<HTMLButtonElement>("[data-sample]").forEach((b) =>
+      b.addEventListener("click", () => use(sampleTile(b.dataset.sample === "clean"), `Sample: ${b.dataset.sample} tile`)),
+    );
+    all<HTMLButtonElement>("[data-repeat]").forEach((b) =>
+      b.addEventListener("click", () => {
+        repeat = b.dataset.repeat as Repeat;
+        check();
+        paint();
+      }),
+    );
+    tolerance.addEventListener("input", () => {
+      q<HTMLElement>("[data-tolerance-label]").textContent = tolerance.value;
+      check();
+    });
+    [count, guides, marks].forEach((input) => input.addEventListener("input", paint));
+
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      repeat = "straight";
+      count.value = "3";
+      tolerance.value = "12";
+      guides.checked = false;
+      marks.checked = true;
+      use(sampleTile(false), "Sample: broken tile");
+    });
+
+    use(sampleTile(false), "Sample: broken tile");
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-pattern-tile-seamlessness-checker-widget]").forEach(initSeamChecker);
+</script>

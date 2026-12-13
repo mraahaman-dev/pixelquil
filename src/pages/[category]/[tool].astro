@@ -120,6 +120,7 @@ import MeshGradientCssFallbackGeneratorWidget from '../../components/tools/MeshG
 import IconExportKitWidget from '../../components/tools/IconExportKitWidget.astro';
 import IconGridAlignmentDebuggerWidget from '../../components/tools/IconGridAlignmentDebuggerWidget.astro';
 import FaviconLegibilitySimulatorWidget from '../../components/tools/FaviconLegibilitySimulatorWidget.astro';
+import PatternTileSeamlessnessCheckerWidget from '../../components/tools/PatternTileSeamlessnessCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -251,6 +252,7 @@ const widgets: Record<string, any> = {
   "icon-export-kit": IconExportKitWidget,
   "icon-grid-alignment-debugger": IconGridAlignmentDebuggerWidget,
   "favicon-legibility-simulator": FaviconLegibilitySimulatorWidget,
+  "pattern-tile-seamlessness-checker": PatternTileSeamlessnessCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
