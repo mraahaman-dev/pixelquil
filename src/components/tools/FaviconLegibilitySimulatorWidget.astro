@@ -1,0 +1,629 @@
+---
+const heading = "text-xs font-semibold uppercase tracking-wide text-gray-400";
+const toggle = "rounded-lg border px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500";
+const secondary = "rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:border-sky-400 hover:text-sky-700 disabled:opacity-40";
+---
+
+<div data-favicon-legibility-simulator-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class={heading}>1. Add your icon</p>
+  <div data-drop class="mt-2 cursor-pointer rounded-xl border-2 border-dashed border-gray-300 p-6 text-center hover:border-sky-400 hover:bg-sky-50">
+    <svg class="mx-auto h-8 w-8 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+    <p class="mt-2 text-sm font-medium text-gray-700">Drop an SVG, PNG, ICO, JPG or WebP here, or click to choose</p>
+    <p data-file-name class="mt-1 text-xs text-gray-400">A square file works best</p>
+    <input data-file type="file" accept=".svg,.png,.ico,.jpg,.jpeg,.webp,image/*" class="hidden" />
+  </div>
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <button data-sample="detailed" type="button" class={secondary}>Try a detailed sample</button>
+    <button data-sample="bold" type="button" class={secondary}>Try a bold sample</button>
+    <button data-reset type="button" class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-error class="mt-2 hidden text-sm text-red-600" role="alert"></p>
+
+  <p class={`mt-6 ${heading}`}>2. Try a fix</p>
+  <div class="mt-2 grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm text-gray-700">Padding: <span data-padding-label>0%</span>
+      <input data-padding type="range" min="0" max="25" value="0" class="mt-2 w-full accent-sky-600" />
+    </label>
+    <label class="block text-sm text-gray-700">Tab title
+      <input data-title type="text" maxlength="60" value="My New Website" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+    </label>
+    <label class="block text-sm text-gray-700">Background plate
+      <select data-plate class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="none">None (keep transparency)</option>
+        <option value="square">Square</option>
+        <option value="rounded">Rounded square</option>
+        <option value="circle">Circle</option>
+      </select>
+    </label>
+    <div class="flex gap-4">
+      <label class="block text-sm text-gray-700">Plate color
+        <input data-plate-color type="color" value="#ffffff" class="mt-1 block h-9 w-16 cursor-pointer rounded border border-gray-300" />
+      </label>
+      <label class="block text-sm text-gray-700">Your theme color
+        <input data-custom-color type="color" value="#7c3aed" class="mt-1 block h-9 w-16 cursor-pointer rounded border border-gray-300" />
+      </label>
+    </div>
+  </div>
+
+  <p class={`mt-6 ${heading}`}>3. See it in the browser</p>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <span class="text-sm text-gray-500">Screen:</span>
+    <button data-density="16" type="button" class={toggle}>1x (16px)</button>
+    <button data-density="24" type="button" class={toggle}>1.5x (24px)</button>
+    <button data-density="32" type="button" class={toggle}>2x (32px)</button>
+    <span class="ml-2 text-sm text-gray-500">View:</span>
+    <button data-view="normal" type="button" class={toggle}>Normal</button>
+    <button data-view="gray" type="button" class={toggle}>Grayscale</button>
+    <button data-view="squint" type="button" class={toggle}>Squint</button>
+  </div>
+  <div class="relative mt-3">
+    <div data-strips class="space-y-3"></div>
+    <div data-busy class="absolute inset-0 hidden items-center justify-center rounded-xl bg-white/80 text-sm font-medium text-gray-600">
+      <span class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-sky-600 border-t-transparent"></span>Rendering sizes...
+    </div>
+  </div>
+
+  <p class={`mt-6 ${heading}`}>4. Inspect the real pixels</p>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <span class="text-sm text-gray-500">Behind the icon:</span>
+    <button data-behind="checker" type="button" class={toggle}>Checker</button>
+    <button data-behind="light" type="button" class={toggle}>Light</button>
+    <button data-behind="dark" type="button" class={toggle}>Dark</button>
+  </div>
+  <div data-inspector class="mt-3 flex flex-wrap items-end gap-4"></div>
+
+  <p class={`mt-6 ${heading}`}>5. Legibility report</p>
+  <div data-report class="mt-2 space-y-2" aria-live="polite"></div>
+
+  <p class={`mt-6 ${heading}`}>6. Export</p>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <button data-download-sheet type="button" class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-40">Download preview sheet</button>
+    <button data-copy type="button" class={`inline-flex items-center gap-1.5 ${secondary}`}>
+      <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" /></svg>
+      <svg data-check-icon class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7" /></svg>
+      <span data-copy-label>Copy sheet</span>
+    </button>
+    <button data-download-size="16" type="button" class={secondary}>PNG 16</button>
+    <button data-download-size="32" type="button" class={secondary}>PNG 32</button>
+    <button data-download-size="48" type="button" class={secondary}>PNG 48</button>
+  </div>
+</div>
+
+<script>
+  type Rgb = [number, number, number];
+  type Theme = { name: string; bar: string; tab: string; text: string };
+
+  const SIZES = [16, 24, 32, 48];
+  const ON = ["border-sky-600", "bg-sky-600", "text-white"];
+  const OFF = ["border-gray-300", "bg-white", "text-gray-700"];
+
+  const SAMPLES: Record<string, string> = {
+    detailed:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g fill="none" stroke="#1f2937" stroke-width="3"><circle cx="64" cy="64" r="60"/><circle cx="64" cy="64" r="50"/><path d="M64 14v100M14 64h100M29 29l70 70M99 29 29 99"/></g><text x="64" y="76" font-family="Arial,sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#1f2937">STUDIO</text></svg>',
+    bold:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#0369a1"/><path fill="#fff" d="M4 3h5a3.5 3.5 0 0 1 0 7H7v3H4zm3 2.5v2h2a1 1 0 0 0 0-2z"/></svg>',
+  };
+
+  function themes(custom: string): Theme[] {
+    return [
+      { name: "Light theme", bar: "#dee1e6", tab: "#ffffff", text: "#202124" },
+      { name: "Light, inactive tab", bar: "#dee1e6", tab: "#dee1e6", text: "#45474a" },
+      { name: "Dark theme", bar: "#202124", tab: "#35363a", text: "#e8eaed" },
+      { name: "Dark, inactive tab", bar: "#202124", tab: "#202124", text: "#bdc1c6" },
+      { name: "Your theme color", bar: custom, tab: custom, text: luminance(hexRgb(custom)) > 0.35 ? "#111111" : "#ffffff" },
+    ];
+  }
+
+  function hexRgb(hex: string): Rgb {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function luminance([r, g, b]: Rgb): number {
+    const f = (v: number) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function contrast(a: Rgb, b: Rgb): number {
+    const x = luminance(a);
+    const y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+
+  function makeCanvas(w: number, h: number) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  function ctx2d(c: HTMLCanvasElement) {
+    return c.getContext("2d", { willReadFrequently: true })!;
+  }
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") {
+    const node = document.createElement(tag);
+    node.className = cls;
+    node.textContent = text;
+    return node;
+  }
+  function loadImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("load"));
+      img.src = url;
+    });
+  }
+
+  type Source = { svg: string | null; img: HTMLImageElement | null; w: number; h: number };
+
+  async function svgSource(text: string): Promise<Source> {
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    const svg = doc.documentElement;
+    if (svg.nodeName !== "svg" || doc.querySelector("parsererror")) throw new Error("svg");
+    let box = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+    if (box.length !== 4 || box.some(Number.isNaN)) {
+      const w = parseFloat(svg.getAttribute("width") || "") || 300;
+      const h = parseFloat(svg.getAttribute("height") || "") || 150;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      box = [0, 0, w, h];
+    }
+    return { svg: new XMLSerializer().serializeToString(doc), img: null, w: box[2], h: box[3] };
+  }
+
+  // Draws the artwork into a box. SVG is rasterised at the final size, as a
+  // browser would. Bitmaps are halved in steps so they do not alias.
+  async function drawArtwork(src: Source, w: number, h: number): Promise<HTMLCanvasElement> {
+    const out = makeCanvas(w, h);
+    const o = ctx2d(out);
+    o.imageSmoothingQuality = "high";
+    if (src.svg) {
+      const doc = new DOMParser().parseFromString(src.svg, "image/svg+xml");
+      doc.documentElement.setAttribute("width", String(w));
+      doc.documentElement.setAttribute("height", String(h));
+      const blob = new Blob([new XMLSerializer().serializeToString(doc)], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(blob);
+      try {
+        o.drawImage(await loadImage(url), 0, 0, w, h);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      return out;
+    }
+    let step: HTMLCanvasElement | HTMLImageElement = src.img!;
+    let sw = src.w;
+    let sh = src.h;
+    while (sw > w * 2 && sh > h * 2) {
+      sw = Math.ceil(sw / 2);
+      sh = Math.ceil(sh / 2);
+      const half = makeCanvas(sw, sh);
+      const hc = ctx2d(half);
+      hc.imageSmoothingQuality = "high";
+      hc.drawImage(step, 0, 0, sw, sh);
+      step = half;
+    }
+    o.drawImage(step, 0, 0, w, h);
+    return out;
+  }
+
+  async function renderIcon(src: Source, size: number, padding: number, plate: string, color: string) {
+    const out = makeCanvas(size, size);
+    const o = ctx2d(out);
+    if (plate !== "none") {
+      o.fillStyle = color;
+      o.beginPath();
+      if (plate === "circle") o.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+      else if (plate === "rounded" && o.roundRect) o.roundRect(0, 0, size, size, size * 0.2);
+      else o.rect(0, 0, size, size);
+      o.fill();
+    }
+    const inner = size * (1 - (2 * padding) / 100);
+    const scale = Math.min(inner / src.w, inner / src.h);
+    const w = Math.max(1, Math.round(src.w * scale));
+    const h = Math.max(1, Math.round(src.h * scale));
+    o.drawImage(await drawArtwork(src, w, h), Math.round((size - w) / 2), Math.round((size - h) / 2));
+    return out;
+  }
+
+  // Share of the visible pixels that reach 3:1 against a background.
+  function visibility(icon: HTMLCanvasElement, bg: Rgb): number {
+    const d = ctx2d(icon).getImageData(0, 0, icon.width, icon.height).data;
+    let total = 0;
+    let seen = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const a = d[i + 3] / 255;
+      if (a < 0.1) continue;
+      const mixed: Rgb = [0, 1, 2].map((k) => d[i + k] * a + bg[k] * (1 - a)) as Rgb;
+      total += a;
+      if (contrast(mixed, bg) >= 3) seen += a;
+    }
+    return total ? Math.round((seen / total) * 100) : 0;
+  }
+
+  // A small pixel is "muddy" when the area of the large render it stands for
+  // held clearly different colours that had to be averaged into one.
+  function muddiness(big: HTMLCanvasElement, size: number): number {
+    const block = big.width / size;
+    const d = ctx2d(big).getImageData(0, 0, big.width, big.height).data;
+    let used = 0;
+    let muddy = 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const sum = [0, 0, 0, 0];
+        const sq = [0, 0, 0, 0];
+        for (let by = 0; by < block; by++) {
+          for (let bx = 0; bx < block; bx++) {
+            const i = ((y * block + by) * big.width + x * block + bx) * 4;
+            const a = d[i + 3] / 255;
+            const v = [d[i] * a, d[i + 1] * a, d[i + 2] * a, d[i + 3]];
+            for (let k = 0; k < 4; k++) {
+              sum[k] += v[k];
+              sq[k] += v[k] * v[k];
+            }
+          }
+        }
+        const n = block * block;
+        if (sum[3] / n < 8) continue;
+        used++;
+        const spread = Math.max(...sum.map((s, k) => Math.sqrt(Math.max(0, sq[k] / n - (s / n) ** 2))));
+        if (spread > 60) muddy++;
+      }
+    }
+    return used ? Math.round((muddy / used) * 100) : 0;
+  }
+
+  // Share of the width or height (whichever is larger) that the artwork fills.
+  function coverage(icon: HTMLCanvasElement): number {
+    const n = icon.width;
+    const d = ctx2d(icon).getImageData(0, 0, n, n).data;
+    let x0 = n, y0 = n, x1 = -1, y1 = -1;
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        if (d[(y * n + x) * 4 + 3] < 26) continue;
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+    }
+    return x1 < 0 ? 0 : Math.round((Math.max(x1 - x0 + 1, y1 - y0 + 1) / n) * 100);
+  }
+
+  function initFaviconLegibility(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const all = <T extends Element>(s: string) => Array.from(root.querySelectorAll<T>(s));
+    const drop = q<HTMLElement>("[data-drop]");
+    const file = q<HTMLInputElement>("[data-file]");
+    const fileName = q<HTMLElement>("[data-file-name]");
+    const error = q<HTMLElement>("[data-error]");
+    const padding = q<HTMLInputElement>("[data-padding]");
+    const paddingLabel = q<HTMLElement>("[data-padding-label]");
+    const title = q<HTMLInputElement>("[data-title]");
+    const plate = q<HTMLSelectElement>("[data-plate]");
+    const plateColor = q<HTMLInputElement>("[data-plate-color]");
+    const custom = q<HTMLInputElement>("[data-custom-color]");
+    const strips = q<HTMLElement>("[data-strips]");
+    const inspector = q<HTMLElement>("[data-inspector]");
+    const report = q<HTMLElement>("[data-report]");
+    const busy = q<HTMLElement>("[data-busy]");
+
+    let source: Source | null = null;
+    let icons: Record<number, HTMLCanvasElement> = {};
+    let big: Record<number, HTMLCanvasElement> = {};
+    let density = 16;
+    let view = "normal";
+    let behind = "checker";
+    let run = 0;
+    let timer = 0;
+
+    const fail = (message: string) => {
+      error.textContent = message;
+      error.classList.toggle("hidden", !message);
+    };
+
+    function press(attr: string, value: string) {
+      all<HTMLButtonElement>(`[data-${attr}]`).forEach((b) => {
+        const active = b.getAttribute(`data-${attr}`) === value;
+        b.classList.remove(...ON, ...OFF);
+        b.classList.add(...(active ? ON : OFF));
+        b.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    // A canvas copy of an icon shown at a fixed CSS size with hard pixels.
+    function shown(icon: HTMLCanvasElement, css: number) {
+      const c = makeCanvas(icon.width, icon.height);
+      ctx2d(c).drawImage(icon, 0, 0);
+      c.style.width = c.style.height = `${css}px`;
+      c.style.flexShrink = "0";
+      c.style.imageRendering = "pixelated";
+      return c;
+    }
+
+    function neighbour(kind: number, theme: Theme) {
+      const tab = el("div", "hidden items-center gap-2 px-3 py-2 sm:flex");
+      const mark = el("span");
+      mark.style.cssText = `width:16px;height:16px;flex-shrink:0;border-radius:${["50%", "4px", "2px"][kind]};background:${["#ea4335", "#16a34a", "#f59e0b"][kind]}`;
+      const label = el("span", "text-xs opacity-70", ["Inbox", "Docs", "News"][kind]);
+      label.style.color = theme.text;
+      tab.append(mark, label);
+      return tab;
+    }
+
+    function drawStrips() {
+      const icon = icons[density];
+      const filter = view === "gray" ? "grayscale(1)" : view === "squint" ? "blur(1.2px)" : "none";
+      strips.replaceChildren();
+      for (const theme of themes(custom.value)) {
+        const wrap = el("div");
+        wrap.append(el("p", "mb-1 text-xs text-gray-500", theme.name));
+        const bar = el("div", "flex items-end gap-1 overflow-hidden rounded-t-xl px-2 pt-2");
+        bar.style.backgroundColor = theme.bar;
+
+        const pinned = el("div", "flex items-center justify-center rounded-t-lg px-3 py-2");
+        pinned.style.backgroundColor = theme.tab;
+        const mine = el("div", "flex min-w-0 items-center gap-2 rounded-t-lg px-3 py-2");
+        mine.style.cssText = `background:${theme.tab};width:190px`;
+        const label = el("span", "truncate text-xs", title.value || "Untitled");
+        label.style.color = theme.text;
+        const a = shown(icon, 16);
+        const b = shown(icon, 16);
+        a.style.filter = b.style.filter = filter;
+        pinned.append(a);
+        mine.append(b, label);
+        bar.append(pinned, mine, neighbour(0, theme), neighbour(1, theme), neighbour(2, theme));
+        wrap.append(bar);
+        strips.append(wrap);
+      }
+
+      const result = el("div", "rounded-xl border border-gray-200 p-3");
+      result.append(el("p", "mb-2 text-xs text-gray-500", "Search result style row (approximate)"));
+      const row = el("div", "flex items-center gap-3");
+      const round = el("span", "flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-gray-50");
+      const c = shown(icon, 18);
+      c.style.filter = filter;
+      round.append(c);
+      const words = el("div", "min-w-0");
+      words.append(el("p", "truncate text-sm text-gray-800", title.value || "Untitled"), el("p", "text-xs text-gray-500", "https://example.com"));
+      row.append(round, words);
+      result.append(row);
+      strips.append(result);
+    }
+
+    function drawInspector() {
+      inspector.replaceChildren();
+      for (const size of SIZES) {
+        const box = el("figure");
+        const c = shown(icons[size], 144);
+        c.className = "rounded-lg border border-gray-200";
+        if (behind === "checker") {
+          c.style.background = "repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/18px 18px";
+        } else {
+          c.style.background = behind === "light" ? "#ffffff" : "#202124";
+        }
+        box.append(c, el("figcaption", "mt-1 text-center text-xs text-gray-500", `${size} x ${size} px`));
+        inspector.append(box);
+      }
+    }
+
+    function line(level: number, name: string, detail: string) {
+      const styles = [
+        ["border-green-200 bg-green-50 text-green-900", "Pass"],
+        ["border-amber-200 bg-amber-50 text-amber-900", "Check"],
+        ["border-red-200 bg-red-50 text-red-900", "Fix"],
+      ][level];
+      const row = el("div", `flex gap-3 rounded-lg border px-3 py-2 text-sm ${styles[0]}`);
+      row.append(el("strong", "w-12 shrink-0", styles[1]), el("span", "", `${name}: ${detail}`));
+      report.append(row);
+    }
+
+    function drawReport() {
+      const src = source!;
+      report.replaceChildren();
+      if (coverage(big[density]) === 0) {
+        line(2, "Empty icon", "no visible pixels were found. Check the file's size, viewBox and fill colors.");
+        return;
+      }
+      for (const theme of themes(custom.value)) {
+        const v = visibility(icons[density], hexRgb(theme.tab));
+        line(v >= 60 ? 0 : v >= 25 ? 1 : 2, theme.name, `${v}% of the icon stands out at 3:1 or better.`);
+      }
+      const mud = muddiness(big[density], density);
+      line(
+        mud <= 30 ? 0 : mud <= 50 ? 1 : 2,
+        `Detail at ${density}px`,
+        `${mud}% of the used pixels blend different colors together.` + (mud > 30 ? " Remove thin lines and small text, or thicken shapes." : ""),
+      );
+      const fill = coverage(big[density]);
+      line(fill >= 80 ? 0 : fill >= 65 ? 1 : 2, "Use of space", `the artwork spans ${fill}% of the icon.` + (fill < 80 ? " Crop empty margin or reduce padding." : ""));
+      const ratio = src.w / src.h;
+      if (Math.abs(ratio - 1) > 0.02) line(2, "Shape", `the source is not square (${Math.round(src.w)} x ${Math.round(src.h)}). It is shown centred with empty space.`);
+      else if (!src.svg && Math.min(src.w, src.h) < 48) line(1, "Source size", `the file is ${src.w}px wide, so larger previews are upscaled. Start from at least 48px.`);
+      else line(0, "Shape", src.svg ? "square vector source." : `square source, ${src.w}px wide.`);
+    }
+
+    function paint() {
+      press("density", String(density));
+      press("view", view);
+      press("behind", behind);
+      if (!source || !icons[density]) return;
+      drawStrips();
+      drawInspector();
+      drawReport();
+    }
+
+    async function render() {
+      if (!source) return;
+      const id = ++run;
+      busy.classList.replace("hidden", "flex");
+      try {
+        const next: Record<number, HTMLCanvasElement> = {};
+        const large: Record<number, HTMLCanvasElement> = {};
+        for (const size of SIZES) {
+          next[size] = await renderIcon(source, size, +padding.value, plate.value, plateColor.value);
+          large[size] = await renderIcon(source, size * 8, +padding.value, plate.value, plateColor.value);
+        }
+        if (id !== run) return;
+        icons = next;
+        big = large;
+        paint();
+      } catch {
+        fail("This image could not be drawn. Try exporting it again as a plain SVG or PNG.");
+      } finally {
+        if (id === run) busy.classList.replace("flex", "hidden");
+      }
+    }
+
+    const later = () => {
+      paddingLabel.textContent = `${padding.value}%`;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(render, 150);
+    };
+
+    function enable(on: boolean) {
+      all<HTMLButtonElement>("[data-download-sheet],[data-copy],[data-download-size]").forEach((b) => (b.disabled = !on));
+    }
+
+    async function use(next: Promise<Source>, name: string) {
+      fail("");
+      try {
+        source = await next;
+        if (!source.w || !source.h) throw new Error("empty");
+        fileName.textContent = name;
+        enable(true);
+        await render();
+      } catch {
+        fail("Could not read that file. Use a valid SVG, PNG, ICO, JPG or WebP image.");
+      }
+    }
+
+    function openFile(f: File | undefined) {
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) return fail("That file is over 5 MB. Export a smaller version of the icon.");
+      if (f.type === "image/svg+xml" || /\.svg$/i.test(f.name)) {
+        use(f.text().then(svgSource), f.name);
+      } else {
+        const url = URL.createObjectURL(f);
+        use(
+          loadImage(url)
+            .then((img) => ({ svg: null, img, w: img.naturalWidth, h: img.naturalHeight }))
+            .finally(() => URL.revokeObjectURL(url)),
+          f.name,
+        );
+      }
+    }
+
+    const sample = (key: string) => use(svgSource(SAMPLES[key]), `Sample: ${key} icon`);
+
+    function sheet(): HTMLCanvasElement {
+      const list = themes(custom.value);
+      const c = makeCanvas(720, 70 + list.length * 84);
+      const x = ctx2d(c);
+      x.fillStyle = "#ffffff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingEnabled = false;
+      x.fillStyle = "#111827";
+      x.font = "bold 18px system-ui, sans-serif";
+      x.fillText("Favicon legibility preview", 20, 30);
+      x.font = "12px system-ui, sans-serif";
+      x.fillStyle = "#6b7280";
+      x.fillText("Actual size", 200, 56);
+      SIZES.forEach((s, i) => x.fillText(`${s}px (enlarged)`, 290 + i * 104, 56));
+      list.forEach((theme, row) => {
+        const y = 66 + row * 84;
+        x.fillStyle = theme.tab;
+        x.fillRect(12, y, 696, 78);
+        x.fillStyle = theme.text;
+        x.fillText(theme.name, 24, y + 43);
+        x.drawImage(icons[16], 220, y + 31, 16, 16);
+        SIZES.forEach((s, i) => x.drawImage(icons[s], 300 + i * 104, y + 7, 64, 64));
+      });
+      return c;
+    }
+
+    function save(canvas: HTMLCanvasElement, name: string) {
+      canvas.toBlob((blob) => {
+        if (!blob) return fail("The browser could not create the PNG.");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }, "image/png");
+    }
+
+    q<HTMLButtonElement>("[data-download-sheet]").addEventListener("click", () => save(sheet(), "favicon-preview-sheet.png"));
+    all<HTMLButtonElement>("[data-download-size]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const size = Number(b.dataset.downloadSize);
+        save(icons[size], `favicon-${size}x${size}.png`);
+      }),
+    );
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const label = q<HTMLElement>("[data-copy-label]");
+      const icon = q<SVGElement>("[data-copy-icon]");
+      const check = q<SVGElement>("[data-check-icon]");
+      try {
+        const blob = new Promise<Blob>((ok, no) => sheet().toBlob((b) => (b ? ok(b) : no(new Error("png"))), "image/png"));
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        icon.classList.add("hidden");
+        check.classList.remove("hidden");
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Copy not supported";
+      }
+      setTimeout(() => {
+        icon.classList.remove("hidden");
+        check.classList.add("hidden");
+        label.textContent = "Copy sheet";
+      }, 1500);
+    });
+
+    drop.addEventListener("click", (e) => {
+      if (e.target !== file) file.click();
+    });
+    file.addEventListener("change", () => {
+      openFile(file.files?.[0]);
+      file.value = "";
+    });
+    drop.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      drop.classList.add("border-sky-500", "bg-sky-50");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("border-sky-500", "bg-sky-50"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("border-sky-500", "bg-sky-50");
+      openFile(e.dataTransfer?.files[0]);
+    });
+    all<HTMLButtonElement>("[data-sample]").forEach((b) => b.addEventListener("click", () => sample(b.dataset.sample!)));
+
+    padding.addEventListener("input", later);
+    plate.addEventListener("change", later);
+    plateColor.addEventListener("input", later);
+    title.addEventListener("input", () => paint());
+    custom.addEventListener("input", () => paint());
+    all<HTMLButtonElement>("[data-density]").forEach((b) => b.addEventListener("click", () => ((density = Number(b.dataset.density)), paint())));
+    all<HTMLButtonElement>("[data-view]").forEach((b) => b.addEventListener("click", () => ((view = b.dataset.view!), paint())));
+    all<HTMLButtonElement>("[data-behind]").forEach((b) => b.addEventListener("click", () => ((behind = b.dataset.behind!), paint())));
+
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      padding.value = "0";
+      paddingLabel.textContent = "0%";
+      plate.value = "none";
+      plateColor.value = "#ffffff";
+      custom.value = "#7c3aed";
+      title.value = "My New Website";
+      density = 16;
+      view = "normal";
+      behind = "checker";
+      sample("detailed");
+    });
+
+    enable(false);
+    paint();
+    sample("detailed");
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-favicon-legibility-simulator-widget]").forEach(initFaviconLegibility);
+</script>

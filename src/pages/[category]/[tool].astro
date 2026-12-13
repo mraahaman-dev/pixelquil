@@ -119,6 +119,7 @@ import MultiExportColorVariantGeneratorWidget from '../../components/tools/Multi
 import MeshGradientCssFallbackGeneratorWidget from '../../components/tools/MeshGradientCssFallbackGeneratorWidget.astro';
 import IconExportKitWidget from '../../components/tools/IconExportKitWidget.astro';
 import IconGridAlignmentDebuggerWidget from '../../components/tools/IconGridAlignmentDebuggerWidget.astro';
+import FaviconLegibilitySimulatorWidget from '../../components/tools/FaviconLegibilitySimulatorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -249,6 +250,7 @@ const widgets: Record<string, any> = {
   "mesh-gradient-css-fallback-generator": MeshGradientCssFallbackGeneratorWidget,
   "icon-export-kit": IconExportKitWidget,
   "icon-grid-alignment-debugger": IconGridAlignmentDebuggerWidget,
+  "favicon-legibility-simulator": FaviconLegibilitySimulatorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

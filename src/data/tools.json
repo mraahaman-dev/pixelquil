@@ -3617,5 +3617,78 @@
         "answer": "No. The file is parsed and drawn locally in your browser, scripts inside it never run, and nothing is sent to a server."
       }
     ]
+  },
+  {
+    "slug": "favicon-legibility-simulator",
+    "category": "svg-tools",
+    "title": "Favicon Legibility Simulator: Test Your Icon at 16x16",
+    "description": "Run a favicon legibility test at 16px to 48px in light, dark and custom browser tabs, with contrast and detail checks.",
+    "badgeColor": "sky",
+    "iconPath": "M3 8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h10v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8M6 12h4v4H6z",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Your logo looks sharp on the design canvas, then turns into a grey smudge in a browser tab. This favicon legibility simulator shows your icon at 16, 24, 32 and 48 pixels inside light, dark and custom-colored tabs, and tells you what is likely to get lost before you publish it.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16v16H4zM4 12h16M12 4v16\"/></svg>Why does a favicon turn blurry at 16x16?</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">A 16x16 icon has only 256 pixels. A line thinner than one pixel cannot be drawn as a line, so the browser mixes its color with whatever sits next to it. Small lettering, hairlines and tight gaps all merge into mid-tones. The pixel inspector enlarges each size with hard edges so you can see exactly which parts merged.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">Vector files are drawn fresh at each size here. Bitmap files are reduced in halving steps, which avoids the jagged result of one large downscale.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/></svg>How the legibility report is worked out</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">Contrast uses the WCAG relative luminance formula. WCAG sets 3:1 as the minimum for meaningful graphics, so the report counts how much of your icon reaches that ratio against each tab color. The grades themselves are this tool's own guide, not an official standard.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Check</th><th class=\"py-2 pr-4 font-semibold\">Pass</th><th class=\"py-2 pr-4 font-semibold\">Check</th><th class=\"py-2 pr-4 font-semibold\">Fix</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Pixels reaching 3:1 on a tab</td><td class=\"py-2 pr-4\">60% or more</td><td class=\"py-2 pr-4\">25 to 59%</td><td class=\"py-2 pr-4\">Under 25%</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Pixels blending different colors</td><td class=\"py-2 pr-4\">30% or less</td><td class=\"py-2 pr-4\">31 to 50%</td><td class=\"py-2 pr-4\">Over 50%</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Width or height filled</td><td class=\"py-2 pr-4\">80% or more</td><td class=\"py-2 pr-4\">65 to 79%</td><td class=\"py-2 pr-4\">Under 65%</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-3-3z\"/></svg>What should you change when it fails?</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Drop the wordmark and keep one letter or one symbol.</li><li>Replace thin outlines with solid filled shapes.</li><li>Crop empty margin so the mark fills the square.</li><li>Add a background plate if a dark mark disappears on dark tabs.</li><li>Recheck at 16px in grayscale, so the shape works without color.</li></ol><p class=\"mt-3 text-slate-600 leading-relaxed\">For shapes that look smaller than their neighbours, the <a href=\"slug:icon-optical-size-comparator\" class=\"text-brand-600 hover:underline\">Icon Optical Size Comparator</a> compares how much ink each one covers. If an SVG is cut off or floats in empty space, repair it with the <a href=\"slug:viewbox-fixer\" class=\"text-brand-600 hover:underline\">SVG ViewBox Fixer</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m0 0 4-4m-4 4-4-4M4 21h16\"/></svg>From preview to finished favicon files</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">Once the icon reads well, build the full package with the <a href=\"slug:favicon-generator\" class=\"text-brand-600 hover:underline\">Favicon &amp; App Icon Generator</a>. For Google Search, the favicon must be square and at least 8x8 pixels, and Google recommends one larger than 48x48, so do not ship only the 16px file.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/></svg>Where the simulation differs from your browser</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">The tab colors and shapes are approximations. Real colors change with the browser, its version, the operating system and installed themes, and each engine smooths pixels a little differently. An SVG that switches colors with a prefers-color-scheme rule follows your own device setting here, not the simulated tab. Treat the report as an early warning, then test the deployed icon in real tabs.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4\"/></svg>Your artwork stays on your device</h3><p class=\"mt-3 text-slate-600 leading-relaxed\">Files are read and drawn entirely in your browser. Nothing is uploaded, so unreleased logos and client work are safe to test.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Add your icon",
+        "description": "Drop an SVG, PNG, ICO, JPG or WebP file, or load a sample."
+      },
+      {
+        "title": "Compare the tabs",
+        "description": "Switch screen density and try the grayscale and squint views."
+      },
+      {
+        "title": "Read the report",
+        "description": "Look for Fix and Check rows covering contrast, blended detail, spacing and shape."
+      },
+      {
+        "title": "Try a fix",
+        "description": "Adjust padding or add a background plate and watch the results update."
+      },
+      {
+        "title": "Export",
+        "description": "Download the preview sheet to share, or save 16, 32 or 48px PNG files."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What size should a favicon be?",
+        "answer": "Browser tabs usually show it at 16 CSS pixels, which becomes 32 device pixels on a 2x screen. For Google Search, use a square file, preferably larger than 48x48."
+      },
+      {
+        "question": "Why is my favicon invisible in dark mode?",
+        "answer": "A dark mark on a transparent background has almost no contrast against a dark tab. Add a light plate, use a mid-tone color, or serve a dark-mode variant."
+      },
+      {
+        "question": "Can I test a favicon before uploading it to my site?",
+        "answer": "Yes. Add the file here and it is previewed locally, with no live website needed."
+      },
+      {
+        "question": "Does this tool fix my favicon automatically?",
+        "answer": "No. It can add padding or a background plate to the PNG exports, but it cannot redraw or simplify your artwork."
+      },
+      {
+        "question": "Is the preview exactly what visitors will see?",
+        "answer": "No. It is a close approximation. Browsers, themes and screens vary, so confirm in real tabs after deploying."
+      },
+      {
+        "question": "Does a good favicon improve my search ranking?",
+        "answer": "Google does not list favicon design as a ranking factor. A clear icon helps people recognise your site in results and among open tabs."
+      },
+      {
+        "question": "Which file formats can I test?",
+        "answer": "SVG, PNG, ICO, JPG and WebP up to 5 MB. For ICO files the browser chooses which embedded size is decoded."
+      },
+      {
+        "question": "Are my files uploaded anywhere?",
+        "answer": "No. All processing happens in your browser."
+      }
+    ]
   }
 ]
