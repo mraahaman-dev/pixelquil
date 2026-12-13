@@ -114,6 +114,7 @@ import SvgAnimationTimelineBuilderWidget from '../../components/tools/SvgAnimati
 import SvgEffectRecipeLibraryWidget from '../../components/tools/SvgEffectRecipeLibraryWidget.astro';
 import MultiLayerParallaxSceneBuilderWidget from '../../components/tools/MultiLayerParallaxSceneBuilderWidget.astro';
 import FractalRecursivePatternGeneratorWidget from '../../components/tools/FractalRecursivePatternGeneratorWidget.astro';
+import ViewboxAspectRatioCropperWidget from '../../components/tools/ViewboxAspectRatioCropperWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -239,6 +240,7 @@ const widgets: Record<string, any> = {
   "svg-effect-recipe-library": SvgEffectRecipeLibraryWidget,
   "multi-layer-parallax-scene-builder": MultiLayerParallaxSceneBuilderWidget,
   "fractal-recursive-pattern-generator": FractalRecursivePatternGeneratorWidget,
+  "viewbox-aspect-ratio-cropper": ViewboxAspectRatioCropperWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

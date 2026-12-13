@@ -3261,5 +3261,77 @@
         "answer": "No. Generation and export are local."
       }
     ]
+  },
+  {
+    "slug": "viewbox-aspect-ratio-cropper",
+    "category": "svg-tools",
+    "title": "SVG ViewBox Aspect Ratio Cropper (Crop or Pad)",
+    "description": "Crop an SVG to any aspect ratio by rewriting its viewBox: drag the frame, pad instead of cutting, and download the result.",
+    "badgeColor": "amber",
+    "iconPath": "M6 2v16h16M2 6h16v16",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Your artwork is 4:3, the slot is square, and stretching it looks wrong. This tool lets you crop an SVG to a new aspect ratio by changing only the framing numbers, so the shapes themselves are never redrawn.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 18l6-6-6-6M8 6l-6 6 6 6\"/></svg>Before and after: one attribute does the work</h3><p class=\"text-slate-600 leading-relaxed\">A 400 by 300 drawing has <code>viewBox=\"0 0 400 300\"</code>. A centred square crop becomes <code>viewBox=\"50 0 300 300\"</code>: start 50 units in and show 300 by 300. The tool also sets a matching <code>width</code> and <code>height</code>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16v16H4zM9 9h6v6H9z\"/></svg>Crop, pad or trim?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Choice</th><th class=\"py-2 font-semibold\">What happens</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Crop</td><td class=\"py-2\">Edges fall outside the frame</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Pad</td><td class=\"py-2\">Empty space is added and everything stays</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Trim</td><td class=\"py-2\">The frame first shrinks to the shapes</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7h18v10H3zM8 7v10\"/></svg>Where preserveAspectRatio fits in</h3><p class=\"text-slate-600 leading-relaxed\"><code>preserveAspectRatio</code> decides what happens when the viewBox and the display box have different shapes. Its default, <code>xMidYMid meet</code>, shows the whole viewBox, while <code>slice</code> fills the box and cuts the overflow. The export matches both ratios, so neither rule has to step in. You can hand-edit the output in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>Cropping hides, it does not delete</h3><p class=\"text-slate-600 leading-relaxed\">Shapes outside the new viewBox remain in the file, so do not use cropping to remove private content, and do not expect a smaller file. Trim measures shape geometry and can miss thick strokes, shadows or blurs, so check the edges. Export is SVG only.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 11h12v10H6zM8 11V7a4 4 0 018 0v4\"/></svg>Your file never leaves the browser</h3><p class=\"text-slate-600 leading-relaxed\">Reading, framing and saving happen locally. Need artwork to frame? Try the <a href=\"slug:fractal-recursive-pattern-generator\" class=\"text-brand-600 hover:underline\">Fractal Pattern Generator</a>, or browse <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Load the SVG",
+        "description": "Paste code or choose a file."
+      },
+      {
+        "title": "Pick a ratio",
+        "description": "Use a preset or type your own, such as 21:9."
+      },
+      {
+        "title": "Choose crop or pad",
+        "description": "Cut the edges, or add space around the art."
+      },
+      {
+        "title": "Position the frame",
+        "description": "Drag the preview or use the sliders and zoom."
+      },
+      {
+        "title": "Download",
+        "description": "Set the pixel width, then copy or save."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I change the aspect ratio of an SVG without distortion?",
+        "answer": "Change the viewBox width or height to the new ratio. The shapes keep their proportions."
+      },
+      {
+        "question": "What do the four viewBox numbers mean?",
+        "answer": "Minimum x, minimum y, width and height of the visible area."
+      },
+      {
+        "question": "Does cropping reduce file size?",
+        "answer": "No. Hidden shapes stay in the file."
+      },
+      {
+        "question": "Can I add space instead of cutting?",
+        "answer": "Yes, use Pad mode. The added area is transparent unless your artwork has its own background."
+      },
+      {
+        "question": "What if my SVG has no viewBox?",
+        "answer": "The tool uses its pixel width and height. Percentage sizes alone are not enough."
+      },
+      {
+        "question": "Why did Trim cut my shadow?",
+        "answer": "Trim measures shapes, not filter effects or stroke thickness. Zoom or pad to restore space."
+      },
+      {
+        "question": "Can I export PNG?",
+        "answer": "Not from this tool."
+      },
+      {
+        "question": "Is my SVG uploaded?",
+        "answer": "No. Everything runs in your browser."
+      }
+    ]
   }
 ]

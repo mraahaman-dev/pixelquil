@@ -1,0 +1,165 @@
+<div data-viewbox-aspect-ratio-cropper-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. SVG</p>
+  <textarea data-src rows="4" spellcheck="false" aria-label="SVG code" class="mt-2 w-full rounded-lg border border-gray-200 p-3 font-mono text-xs focus:ring-2 focus:ring-amber-500"></textarea>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <button type="button" data-load class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white">Load SVG</button>
+    <input data-file type="file" accept=".svg,image/svg+xml" class="text-sm text-gray-500" />
+    <button type="button" data-sample class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset to sample</button>
+  </div>
+  <p data-msg class="mt-2 text-sm text-red-600" aria-live="polite"></p>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Frame</p>
+  <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+    <label>Ratio <select data-ratio class="rounded border border-gray-200 p-1"><option value="1:1">1:1 square</option><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="3:2">3:2</option><option value="9:16">9:16</option><option value="1.91:1">1.91:1 link card</option><option value="custom">Custom</option></select></label>
+    <input data-custom aria-label="Custom ratio" value="21:9" class="hidden w-20 rounded border border-gray-200 p-1" />
+    <label>Mode <select data-mode class="rounded border border-gray-200 p-1"><option value="crop">Crop</option><option value="pad">Pad (keep everything)</option></select></label>
+    <label>Zoom <input data-zoom type="range" min="1" max="4" step="0.05" value="1" class="accent-amber-600" /></label>
+    <button type="button" data-trim class="rounded-lg border border-gray-200 px-3 py-1 font-semibold">Trim empty space</button>
+  </div>
+  <p class="mt-2 text-xs text-gray-500">Drag on the preview to move the frame, or use the sliders.</p>
+  <label class="block text-sm">Left to right <input data-px type="range" min="0" max="1" step="0.01" value="0.5" class="w-full accent-amber-600" /></label>
+  <label class="block text-sm">Top to bottom <input data-py type="range" min="0" max="1" step="0.01" value="0.5" class="w-full accent-amber-600" /></label>
+  <div data-stage class="mt-3 h-72 cursor-move touch-none rounded-xl border border-gray-200 bg-gray-50"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Export</p>
+  <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+    <label>Width (px) <input data-width type="number" min="1" value="1200" class="w-24 rounded border border-gray-200 p-1" /></label>
+    <button type="button" data-copy class="rounded-lg border border-gray-200 px-4 py-2 font-semibold">Copy SVG</button>
+    <button type="button" data-download class="rounded-lg bg-amber-600 px-4 py-2 font-semibold text-white">Download SVG</button>
+    <span data-info class="font-mono text-xs text-gray-500"></span>
+  </div>
+  <textarea data-out readonly rows="6" aria-label="Cropped SVG" class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-xs"></textarea>
+</div>
+
+<script>
+  type Box = [number, number, number, number];
+  const NS = "http://www.w3.org/2000/svg";
+  const SAMPLE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect x="60" y="60" width="280" height="180" rx="20" fill="#fde68a"/><circle cx="150" cy="150" r="55" fill="#d97706"/><path d="M200 210L260 100L320 210Z" fill="#92400e"/></svg>';
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const input = (s: string) => q<HTMLInputElement>(s);
+    const src = q<HTMLTextAreaElement>("[data-src]"), out = q<HTMLTextAreaElement>("[data-out]"), msg = q("[data-msg]");
+    const ratio = q<HTMLSelectElement>("[data-ratio]"), mode = q<HTMLSelectElement>("[data-mode]"), stage = q<HTMLElement>("[data-stage]");
+    const zoom = input("[data-zoom]"), px = input("[data-px]"), py = input("[data-py]"), custom = input("[data-custom]"), width = input("[data-width]");
+    const shadow = stage.attachShadow({ mode: "open" });
+    let source: SVGSVGElement | null = null, view: SVGSVGElement;
+    let base: Box = [0, 0, 1, 1], crop: Box = [0, 0, 1, 1];
+
+    function load(code: string) {
+      const doc = new DOMParser().parseFromString(code, "image/svg+xml");
+      const el = doc.documentElement;
+      if (doc.querySelector("parsererror") || el.localName !== "svg") { msg.textContent = "That is not valid SVG."; return; }
+      doc.querySelectorAll("script, foreignObject, iframe").forEach((n) => n.remove());
+      doc.querySelectorAll("*").forEach((n) => [...n.attributes].forEach((a) => {
+        if (a.name.startsWith("on") || (a.localName === "href" && !/^(#|data:image\/)/.test(a.value))) n.removeAttributeNode(a);
+      }));
+      const vb = (el.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+      const size = (n: string) => (/^\s*[\d.]+(px)?\s*$/.test(el.getAttribute(n) || "") ? parseFloat(el.getAttribute(n)!) : 0);
+      if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0) base = vb as Box;
+      else if (size("width") && size("height")) base = [0, 0, size("width"), size("height")];
+      else { msg.textContent = "Add a viewBox, or a pixel width and height, to the svg tag."; return; }
+      msg.textContent = "";
+      source = document.importNode(el, true) as unknown as SVGSVGElement;
+      view = source.cloneNode(true) as SVGSVGElement;
+      view.setAttribute("width", "100%");
+      view.setAttribute("height", "100%");
+      view.removeAttribute("preserveAspectRatio");
+      const shade = document.createElementNS(NS, "path");
+      shade.setAttribute("data-shade", "");
+      shade.setAttribute("style", "fill:#000;fill-opacity:.5;fill-rule:evenodd;stroke:#f59e0b;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none");
+      view.appendChild(shade);
+      shadow.replaceChildren(view);
+      zoom.value = "1"; px.value = py.value = "0.5";
+      update();
+    }
+
+    function getRatio() {
+      const [a, b] = (ratio.value === "custom" ? custom.value : ratio.value).split(":").map(Number);
+      return a > 0 && b > 0 ? a / b : 1;
+    }
+
+    function update() {
+      custom.classList.toggle("hidden", ratio.value !== "custom");
+      if (!source) return;
+      const [x, y, w, h] = base, r = getRatio();
+      const widthLimited = mode.value === "crop" ? w / h <= r : w / h > r;
+      let cw = widthLimited ? w : h * r, ch = widthLimited ? w / r : h;
+      cw /= Number(zoom.value); ch /= Number(zoom.value);
+      crop = [x + (w - cw) * Number(px.value), y + (h - ch) * Number(py.value), cw, ch];
+
+      const x1 = Math.min(x, crop[0]), y1 = Math.min(y, crop[1]);
+      const all: Box = [x1, y1, Math.max(x + w, crop[0] + cw) - x1, Math.max(y + h, crop[1] + ch) - y1];
+      view.setAttribute("viewBox", all.join(" "));
+      const rect = ([a, b, c, d]: Box) => `M${a} ${b}h${c}v${d}h${-c}Z`;
+      const far = Math.max(all[2], all[3]) * 5;
+      view.querySelector("[data-shade]")!.setAttribute("d", rect([all[0] - far, all[1] - far, all[2] + far * 2, all[3] + far * 2]) + rect(crop));
+
+      const result = source.cloneNode(true) as SVGSVGElement;
+      const W = Math.max(1, Math.round(Number(width.value) || 1200)), H = Math.round(W / r);
+      const box = crop.map((n) => +n.toFixed(3)).join(" ");
+      result.setAttribute("viewBox", box);
+      result.setAttribute("width", String(W));
+      result.setAttribute("height", String(H));
+      result.removeAttribute("preserveAspectRatio");
+      out.value = new XMLSerializer().serializeToString(result);
+      q("[data-info]").textContent = `viewBox="${box}" \u00b7 ${W}\u00d7${H}`;
+    }
+
+    let last: DOMPoint | null = null;
+    const point = (e: PointerEvent) => new DOMPoint(e.clientX, e.clientY).matrixTransform(view.getScreenCTM()!.inverse());
+    stage.onpointerdown = (e) => { if (!source) return; stage.setPointerCapture(e.pointerId); last = point(e); };
+    stage.onpointermove = (e) => {
+      if (!last) return;
+      const now = point(e);
+      const move = (el: HTMLInputElement, delta: number, free: number) => {
+        if (Math.abs(free) > 0.001) el.value = String(Math.min(1, Math.max(0, Number(el.value) + delta / free)));
+      };
+      move(px, now.x - last.x, base[2] - crop[2]);
+      move(py, now.y - last.y, base[3] - crop[3]);
+      update();
+      last = point(e);
+    };
+    stage.onpointerup = stage.onpointercancel = () => (last = null);
+
+    q<HTMLButtonElement>("[data-trim]").onclick = () => {
+      if (!source) return;
+      const probe = view.cloneNode(true) as SVGSVGElement;
+      probe.querySelector("[data-shade]")?.remove();
+      const g = document.createElementNS(NS, "g");
+      [...probe.children].filter((c) => !["defs", "style", "title", "desc", "metadata"].includes(c.localName)).forEach((c) => g.appendChild(c));
+      probe.appendChild(g);
+      probe.style.visibility = "hidden";
+      shadow.appendChild(probe);
+      const b = g.getBBox();
+      probe.remove();
+      if (!b.width || !b.height) return;
+      base = [b.x, b.y, b.width, b.height];
+      zoom.value = "1";
+      update();
+    };
+    [ratio, mode, zoom, px, py, custom, width].forEach((el) => el.addEventListener("input", update));
+    q<HTMLButtonElement>("[data-load]").onclick = () => load(src.value);
+    q<HTMLButtonElement>("[data-sample]").onclick = () => { src.value = SAMPLE; load(SAMPLE); };
+    input("[data-file]").onchange = async (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0];
+      if (f) { src.value = await f.text(); load(src.value); }
+    };
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(out.value); copy.textContent = "\u2713 Copied"; }
+      catch { out.select(); copy.textContent = "Press Ctrl+C"; }
+      setTimeout(() => (copy.textContent = "Copy SVG"), 1500);
+    };
+    q<HTMLButtonElement>("[data-download]").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([out.value], { type: "image/svg+xml" }));
+      a.download = "cropped.svg";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    src.value = SAMPLE;
+    load(SAMPLE);
+  }
+  document.querySelectorAll<HTMLElement>("[data-viewbox-aspect-ratio-cropper-widget]").forEach(init);
+</script>
