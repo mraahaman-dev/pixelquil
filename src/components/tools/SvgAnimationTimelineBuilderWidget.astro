@@ -1,0 +1,226 @@
+<div data-svg-animation-timeline-builder-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. SVG</p>
+  <textarea data-src rows="5" spellcheck="false" aria-label="SVG code" class="mt-2 w-full rounded-lg border border-gray-200 p-3 font-mono text-xs focus:ring-2 focus:ring-violet-500"></textarea>
+  <div class="mt-2 flex flex-wrap gap-2">
+    <button type="button" data-load class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white">Load SVG</button>
+    <input data-file type="file" accept=".svg,image/svg+xml" class="text-sm text-gray-500" />
+    <button type="button" data-sample class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset to sample</button>
+  </div>
+  <p data-msg class="mt-2 text-sm text-red-600" aria-live="polite"></p>
+  <div data-stage class="mt-3 h-64 rounded-xl border border-gray-200 bg-gray-50 p-3"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Timeline</p>
+  <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+    <button type="button" data-play class="rounded-lg border border-gray-200 px-4 py-2 font-semibold">Play</button>
+    <label>Duration (s) <input data-dur type="number" min="0.1" step="0.1" value="2" class="w-20 rounded border border-gray-200 p-1" /></label>
+    <label><input data-loop type="checkbox" checked class="accent-violet-600" /> Loop</label>
+    <span data-time class="ml-auto font-mono">0%</span>
+  </div>
+  <input data-head type="range" min="0" max="100" value="0" aria-label="Playhead" class="mt-3 w-full accent-violet-600" />
+  <div data-tracks class="mt-2 space-y-1"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Keyframe at playhead (selected layer)</p>
+  <div class="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-6">
+    <label>Move X<input data-p="x" type="number" value="0" class="w-full rounded border border-gray-200 p-1" /></label>
+    <label>Move Y<input data-p="y" type="number" value="0" class="w-full rounded border border-gray-200 p-1" /></label>
+    <label>Rotate<input data-p="r" type="number" value="0" class="w-full rounded border border-gray-200 p-1" /></label>
+    <label>Scale<input data-p="s" type="number" step="0.1" value="1" class="w-full rounded border border-gray-200 p-1" /></label>
+    <label>Opacity<input data-p="o" type="number" step="0.1" min="0" max="1" value="1" class="w-full rounded border border-gray-200 p-1" /></label>
+    <label>Easing out<select data-p="e" class="w-full rounded border border-gray-200 p-1"><option>ease-in-out</option><option>linear</option><option>ease-in</option><option>ease-out</option><option>cubic-bezier(0.34,1.56,0.64,1)</option><option>steps(6, end)</option></select></label>
+  </div>
+  <div class="mt-3 flex gap-3">
+    <button type="button" data-add class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white">Add / update keyframe</button>
+    <button type="button" data-del class="text-sm text-gray-400 hover:text-red-600">Delete keyframe here</button>
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">4. Export</p>
+  <div class="mt-2 flex gap-2">
+    <button type="button" data-copy class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Copy SVG</button>
+    <button type="button" data-download class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white">Download SVG</button>
+  </div>
+  <textarea data-out readonly rows="7" aria-label="Exported SVG" class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-xs"></textarea>
+</div>
+
+<script>
+  type K = { t: number; x: number; y: number; r: number; s: number; o: number; e: string };
+  const SAMPLE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120"><rect id="box" x="30" y="40" width="40" height="40" rx="6" fill="#7c3aed"/><circle id="dot" cx="140" cy="60" r="20" fill="#f59e0b"/></svg>';
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const src = q<HTMLTextAreaElement>("[data-src]"), out = q<HTMLTextAreaElement>("[data-out]");
+    const head = q<HTMLInputElement>("[data-head]"), dur = q<HTMLInputElement>("[data-dur]"), loop = q<HTMLInputElement>("[data-loop]");
+    const msg = q("[data-msg]"), tracks = q("[data-tracks]"), play = q<HTMLButtonElement>("[data-play]");
+    const shadow = q("[data-stage]").attachShadow({ mode: "open" });
+    const field = (p: string) => q<HTMLInputElement>(`[data-p="${p}"]`);
+    let svg: SVGSVGElement | null = null;
+    let layers: { name: string; keys: K[] }[] = [];
+    let anims: Animation[] = [];
+    let sel = 0, raf = 0;
+
+    const seconds = () => Math.max(0.1, Number(dur.value) || 2);
+    const css = (k: K) => ({ transform: `translate(${k.x}px, ${k.y}px) rotate(${k.r}deg) scale(${k.s})`, opacity: String(k.o) });
+    // Hold the first and last pose so 0% and 100% always exist
+    const full = (keys: K[]) => {
+      const a = [...keys].sort((m, n) => m.t - n.t);
+      if (a[0].t > 0) a.unshift({ ...a[0], t: 0 });
+      if (a[a.length - 1].t < 100) a.push({ ...a[a.length - 1], t: 100 });
+      return a;
+    };
+
+    function load(code: string) {
+      const doc = new DOMParser().parseFromString(code, "image/svg+xml");
+      if (doc.querySelector("parsererror") || doc.documentElement.localName !== "svg") {
+        msg.textContent = "That is not valid SVG. Check for unclosed tags and the xmlns attribute.";
+        return;
+      }
+      doc.querySelectorAll("script, foreignObject, iframe, set, animate").forEach((n) => n.remove());
+      doc.querySelectorAll("*").forEach((n) => [...n.attributes].forEach((a) => {
+        if (a.name.startsWith("on") || (a.localName === "href" && !/^(#|data:image\/)/.test(a.value))) n.removeAttributeNode(a);
+      }));
+      let host: Element = doc.documentElement;
+      const visible = (el: Element) => [...el.children].filter((c) => !["defs", "style", "title", "desc", "metadata"].includes(c.localName));
+      while (visible(host).length === 1 && visible(host)[0].localName === "g") host = visible(host)[0];
+      // Wrap each layer in a <g> so existing transform attributes survive
+      layers = visible(host).slice(0, 30).map((el, i) => {
+        const g = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", `pqa-${i}`);
+        el.replaceWith(g);
+        g.appendChild(el);
+        return { name: el.id || `${el.localName} ${i + 1}`, keys: [] as K[] };
+      });
+      msg.textContent = layers.length ? "" : "No animatable shapes found.";
+      svg = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+      const view = svg.cloneNode(true) as SVGSVGElement;
+      view.setAttribute("width", "100%");
+      view.setAttribute("height", "100%");
+      shadow.replaceChildren(view);
+      sel = 0;
+      refresh();
+    }
+
+    function refresh() {
+      stop();
+      anims.forEach((a) => a.cancel());
+      anims = [];
+      layers.forEach((l, i) => {
+        const el = shadow.querySelector<SVGGElement>(`.pqa-${i}`);
+        if (!el || !l.keys.length) return;
+        el.style.transformBox = "fill-box";
+        el.style.transformOrigin = "center";
+        const a = el.animate(full(l.keys).map((k) => ({ offset: k.t / 100, easing: k.e, ...css(k) })), { duration: seconds() * 1000, fill: "both" });
+        a.pause();
+        anims.push(a);
+      });
+      seek();
+      drawTracks();
+      build();
+    }
+
+    function seek() {
+      q("[data-time]").textContent = `${head.value}% / ${(seconds() * Number(head.value) / 100).toFixed(2)}s`;
+      anims.forEach((a) => (a.currentTime = (seconds() * 1000 * Number(head.value)) / 100));
+    }
+
+    function drawTracks() {
+      tracks.replaceChildren(...layers.map((l, i) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2";
+        const name = document.createElement("button");
+        name.type = "button";
+        name.textContent = l.name;
+        name.className = "w-24 shrink-0 truncate text-left text-xs " + (i === sel ? "font-bold text-violet-600" : "text-gray-500");
+        name.onclick = () => { sel = i; drawTracks(); };
+        const lane = document.createElement("div");
+        lane.className = "relative h-6 flex-1 rounded bg-gray-100";
+        l.keys.forEach((k) => {
+          const d = document.createElement("button");
+          d.type = "button";
+          d.title = `${k.t}%`;
+          d.setAttribute("aria-label", `${l.name} keyframe at ${k.t}%`);
+          d.className = "absolute top-1.5 h-3 w-3 -translate-x-1/2 rotate-45 bg-violet-600";
+          d.style.left = `${k.t}%`;
+          d.onclick = () => {
+            sel = i;
+            head.value = String(k.t);
+            (["x", "y", "r", "s", "o", "e"] as const).forEach((p) => (field(p).value = String(k[p])));
+            stop(); seek(); drawTracks();
+          };
+          lane.appendChild(d);
+        });
+        row.append(name, lane);
+        return row;
+      }));
+    }
+
+    function build() {
+      if (!svg) return;
+      const copy = svg.cloneNode(true) as SVGSVGElement;
+      const rules = layers.map((l, i) => !l.keys.length ? "" :
+        `.pqa-${i}{transform-box:fill-box;transform-origin:center;animation:pqa-k${i} ${seconds()}s ${loop.checked ? "infinite" : "1"} both}\n@keyframes pqa-k${i}{\n` +
+        full(l.keys).map((k) => `  ${k.t}%{transform:${css(k).transform};opacity:${k.o};animation-timing-function:${k.e}}`).join("\n") + "\n}\n").join("");
+      const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+      style.textContent = rules + "@media (prefers-reduced-motion:reduce){[class^=pqa-]{animation:none!important}}";
+      copy.appendChild(style);
+      out.value = new XMLSerializer().serializeToString(copy);
+    }
+
+    function stop() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      play.textContent = "Play";
+    }
+    play.onclick = () => {
+      if (raf) return stop();
+      const start = performance.now() - (Number(head.value) % 100) / 100 * seconds() * 1000;
+      play.textContent = "Pause";
+      const tick = (now: number) => {
+        let p = ((now - start) / (seconds() * 1000)) * 100;
+        if (p >= 100) p = loop.checked ? p % 100 : 100;
+        head.value = String(Math.max(0, Math.round(p)));
+        seek();
+        if (!loop.checked && p === 100) return stop();
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+
+    q<HTMLButtonElement>("[data-add]").onclick = () => {
+      const l = layers[sel];
+      if (!l) return;
+      const n = (p: string, d: number) => (field(p).value === "" || isNaN(Number(field(p).value)) ? d : Number(field(p).value));
+      const t = Number(head.value);
+      l.keys = l.keys.filter((k) => k.t !== t).concat({ t, x: n("x", 0), y: n("y", 0), r: n("r", 0), s: n("s", 1), o: Math.min(1, Math.max(0, n("o", 1))), e: field("e").value });
+      refresh();
+    };
+    q<HTMLButtonElement>("[data-del]").onclick = () => {
+      const l = layers[sel];
+      if (!l) return;
+      l.keys = l.keys.filter((k) => k.t !== Number(head.value));
+      refresh();
+    };
+    head.oninput = () => { stop(); seek(); };
+    dur.onchange = loop.onchange = refresh;
+    q<HTMLButtonElement>("[data-load]").onclick = () => load(src.value);
+    q<HTMLButtonElement>("[data-sample]").onclick = () => { src.value = SAMPLE; load(SAMPLE); };
+    q<HTMLInputElement>("[data-file]").onchange = async (ev) => {
+      const f = (ev.target as HTMLInputElement).files?.[0];
+      if (f) { src.value = await f.text(); load(src.value); }
+    };
+    const copyBtn = q<HTMLButtonElement>("[data-copy]");
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(out.value); copyBtn.textContent = "\u2713 Copied"; }
+      catch { out.select(); copyBtn.textContent = "Press Ctrl+C"; }
+      setTimeout(() => (copyBtn.textContent = "Copy SVG"), 1500);
+    };
+    q<HTMLButtonElement>("[data-download]").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([out.value], { type: "image/svg+xml" }));
+      a.download = "animation.svg";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    src.value = SAMPLE;
+    load(SAMPLE);
+  }
+  document.querySelectorAll<HTMLElement>("[data-svg-animation-timeline-builder-widget]").forEach(init);
+</script>

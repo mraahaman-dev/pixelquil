@@ -2980,5 +2980,77 @@
         "answer": "No. The poster is drawn and exported inside your browser. Nothing is sent to a server, and nothing is kept after you close the page."
       }
     ]
+  },
+  {
+    "slug": "svg-animation-timeline-builder",
+    "category": "svg-tools",
+    "title": "SVG Animation Timeline Builder With CSS Keyframes Export",
+    "description": "SVG animation timeline builder: set keyframes per shape, scrub the preview and export one animated SVG that uses plain CSS.",
+    "badgeColor": "violet",
+    "iconPath": "M3 6h18M3 12h18M3 18h18M8 4v4M15 10v4M11 16v4",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Getting two shapes to move at the right moment usually means working out keyframe percentages by hand, saving, refreshing and guessing again. This SVG animation timeline builder gives each shape its own track: drag the playhead, set a pose, and the CSS is written for you.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h7\"/></svg>What each keyframe control changes</h3><p class=\"text-slate-600 leading-relaxed\">Move X and Move Y shift a layer in SVG units, Rotate and Scale work around the center of the shape, and Opacity runs from 0 to 1. Easing out controls the journey from this keyframe to the next one, which is how CSS treats <code>animation-timing-function</code> inside <code>@keyframes</code>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v4M12 18v4M2 12h4M18 12h4\"/></svg>Why shapes spin around the wrong point</h3><p class=\"text-slate-600 leading-relaxed\">By default an SVG transform pivots around the canvas, not the shape, so a rotating icon can swing off screen. The export sets <code>transform-box: fill-box</code> with <code>transform-origin: center</code>. It also wraps each shape in its own group, so an existing <code>transform</code> attribute is not overwritten.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h18v14H3zM3 9h18\"/></svg>Where the exported SVG works</h3><p class=\"text-slate-600 leading-relaxed\">The file carries its CSS inside a <code>&lt;style&gt;</code> tag and needs no JavaScript. You can paste it inline into HTML or load it with <code>&lt;img&gt;</code>. Inline styles apply to the whole page, so if you paste two exports into one page, rename the <code>pqa-</code> prefix in one. To tidy the source first, use the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>What this timeline cannot do</h3><p class=\"text-slate-600 leading-relaxed\">It animates position, rotation, scale and opacity only. There is no path morphing, stroke drawing, motion path, GIF or video export. It lists up to 30 top-level shapes, and SMIL <code>animate</code> tags and scripts in your file are removed. An exported file cannot be re-opened as a timeline, so keep it open until you are happy.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 11h12v10H6zM8 11V7a4 4 0 018 0v4\"/></svg>Your artwork stays on your device</h3><p class=\"text-slate-600 leading-relaxed\">Parsing, preview and export all run in your browser. Nothing is uploaded. Find more in <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Load your SVG",
+        "description": "Paste the code or choose a file, then press Load SVG."
+      },
+      {
+        "title": "Pick a layer",
+        "description": "Click a shape name beside the timeline."
+      },
+      {
+        "title": "Set keyframes",
+        "description": "Move the playhead, enter values and press Add / update keyframe."
+      },
+      {
+        "title": "Preview",
+        "description": "Press Play or drag the playhead, and adjust duration and looping."
+      },
+      {
+        "title": "Export",
+        "description": "Copy the code or download the animated SVG."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I animate an SVG without writing code?",
+        "answer": "Yes. You set poses on a timeline and the tool writes the CSS keyframes."
+      },
+      {
+        "question": "Does the exported animation need JavaScript?",
+        "answer": "No. It is CSS inside the SVG file."
+      },
+      {
+        "question": "Why is only one layer listed for my SVG?",
+        "answer": "Your shapes are probably combined into a single path or nested in groups. Separate them in your design tool and export again."
+      },
+      {
+        "question": "Can each shape start at a different time?",
+        "answer": "Yes. Give a layer two keyframes with the same pose, one at 0% and one where it should start moving."
+      },
+      {
+        "question": "Will it work in an img tag?",
+        "answer": "CSS animation inside an SVG plays in modern browsers when loaded as an image, but it cannot react to page hover or clicks there."
+      },
+      {
+        "question": "Can it morph paths or draw lines?",
+        "answer": "No. It handles move, rotate, scale and opacity."
+      },
+      {
+        "question": "Is my file uploaded?",
+        "answer": "No. Everything runs locally in your browser."
+      },
+      {
+        "question": "Is my work saved if I close the tab?",
+        "answer": "No. Download the SVG before leaving."
+      }
+    ]
   }
 ]
