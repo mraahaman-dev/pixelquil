@@ -3333,5 +3333,77 @@
         "answer": "No. Everything runs in your browser."
       }
     ]
+  },
+  {
+    "slug": "multi-export-color-variant-generator",
+    "category": "svg-tools",
+    "title": "SVG Color Variant Generator With ZIP Export",
+    "description": "SVG color variant generator: make mono, grayscale, brand and custom versions of one file and download SVG and PNG in a ZIP.",
+    "badgeColor": "orange",
+    "iconPath": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">A logo is rarely needed in one colour. Someone wants it white, someone wants it black, and the next request is a PNG. This SVG color variant generator builds those versions from one file and packs them into a single download.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg>Which variant goes where</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Variant</th><th class=\"py-2 font-semibold\">Use it for</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">original</td><td class=\"py-2\">The untouched reference</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">brand</td><td class=\"py-2\">Moving coloured parts to your hue</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">grayscale</td><td class=\"py-2\">Single-ink or muted layouts</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">flipped-lightness</td><td class=\"py-2\">A first draft for dark mode</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">mono-black</td><td class=\"py-2\">Light backgrounds and stamps</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">mono-white</td><td class=\"py-2\">Dark backgrounds and photos</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5\"/></svg>Which colours get detected</h3><p class=\"text-slate-600 leading-relaxed\">The tool reads <code>fill</code>, <code>stroke</code>, gradient <code>stop-color</code> and filter light colours from attributes, inline styles and <code>style</code> blocks. A shape with no fill is black by default in SVG, so that black is included too. CSS variables, <code>currentColor</code> and colours inside embedded bitmaps are not swapped.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h18v14H3zM3 15l5-4 4 3 3-2 6 4\"/></svg>Flat art versus detailed art</h3><p class=\"text-slate-600 leading-relaxed\">Mono versions turn each colour into one ink, so shapes that relied on contrast can merge into a blob. Check the preview, then use the custom swatches to keep a highlight. To fit a variant into a square avatar or wide banner, run it through the <a href=\"slug:viewbox-aspect-ratio-cropper\" class=\"text-brand-600 hover:underline\">ViewBox Aspect Ratio Cropper</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>Automatic is not approved</h3><p class=\"text-slate-600 leading-relaxed\">Flipped lightness and hue shifts are starting points, not brand-checked colours, and no contrast test is run. Many brands restrict how their marks may be recoloured. PNG text uses fonts available on your device, so convert text to paths for consistent results. Fine-tune files in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 11h12v10H6zM8 11V7a4 4 0 018 0v4\"/></svg>Zipped inside your browser</h3><p class=\"text-slate-600 leading-relaxed\">Recolouring, PNG rendering and ZIP packing all happen on your device. More in <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Load your SVG",
+        "description": "Paste code or choose a file."
+      },
+      {
+        "title": "Set colours",
+        "description": "Pick a brand colour and swap any individual swatches."
+      },
+      {
+        "title": "Choose variants",
+        "description": "Untick the ones you do not need."
+      },
+      {
+        "title": "Choose formats",
+        "description": "Select SVG, PNG or both and set the PNG width."
+      },
+      {
+        "title": "Download",
+        "description": "Save everything as one ZIP."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I make a white version of an SVG logo?",
+        "answer": "Load it and include the mono-white variant in the download."
+      },
+      {
+        "question": "Can I export SVG and PNG together?",
+        "answer": "Yes. The ZIP has one folder for each format."
+      },
+      {
+        "question": "Are PNG backgrounds transparent?",
+        "answer": "Yes, unless your artwork contains its own background shape."
+      },
+      {
+        "question": "Why did one colour not change?",
+        "answer": "It may come from a CSS variable, currentColor, an external stylesheet or an embedded image."
+      },
+      {
+        "question": "Do gradients survive?",
+        "answer": "Yes. Each gradient stop is recoloured separately."
+      },
+      {
+        "question": "Why does the brand variant leave white and gray alone?",
+        "answer": "Near-neutral colours carry no real hue, so they are kept as they are."
+      },
+      {
+        "question": "Is the ZIP compressed?",
+        "answer": "No. Files are stored uncompressed."
+      },
+      {
+        "question": "Is my logo uploaded?",
+        "answer": "No. Everything runs locally."
+      }
+    ]
   }
 ]

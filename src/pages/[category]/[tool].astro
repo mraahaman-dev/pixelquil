@@ -115,6 +115,7 @@ import SvgEffectRecipeLibraryWidget from '../../components/tools/SvgEffectRecipe
 import MultiLayerParallaxSceneBuilderWidget from '../../components/tools/MultiLayerParallaxSceneBuilderWidget.astro';
 import FractalRecursivePatternGeneratorWidget from '../../components/tools/FractalRecursivePatternGeneratorWidget.astro';
 import ViewboxAspectRatioCropperWidget from '../../components/tools/ViewboxAspectRatioCropperWidget.astro';
+import MultiExportColorVariantGeneratorWidget from '../../components/tools/MultiExportColorVariantGeneratorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -241,6 +242,7 @@ const widgets: Record<string, any> = {
   "multi-layer-parallax-scene-builder": MultiLayerParallaxSceneBuilderWidget,
   "fractal-recursive-pattern-generator": FractalRecursivePatternGeneratorWidget,
   "viewbox-aspect-ratio-cropper": ViewboxAspectRatioCropperWidget,
+  "multi-export-color-variant-generator": MultiExportColorVariantGeneratorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

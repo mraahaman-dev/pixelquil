@@ -1,0 +1,217 @@
+<div data-multi-export-color-variant-generator-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. SVG</p>
+  <textarea data-src rows="4" spellcheck="false" aria-label="SVG code" class="mt-2 w-full rounded-lg border border-gray-200 p-3 font-mono text-xs focus:ring-2 focus:ring-orange-500"></textarea>
+  <div class="mt-2 flex flex-wrap items-center gap-2">
+    <button type="button" data-load class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white">Load SVG</button>
+    <input data-file type="file" accept=".svg,image/svg+xml" class="text-sm text-gray-500" />
+    <button type="button" data-sample class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset to sample</button>
+  </div>
+  <p data-msg class="mt-2 text-sm text-red-600" aria-live="polite"></p>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Colours</p>
+  <label class="mt-2 block text-sm">Brand colour for the "brand" variant <input data-brand type="color" value="#0ea5e9" /></label>
+  <p class="mt-2 text-sm">Swap individual colours for the "custom" variant:</p>
+  <div data-swatches class="mt-1 flex flex-wrap gap-2"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Variants (untick to skip)</p>
+  <div data-grid class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">4. Export</p>
+  <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+    <label><input data-svg type="checkbox" checked class="accent-orange-600" /> SVG</label>
+    <label><input data-png type="checkbox" checked class="accent-orange-600" /> PNG</label>
+    <label>PNG width <input data-width type="number" min="16" max="4096" value="1024" class="w-24 rounded border border-gray-200 p-1" /></label>
+    <button type="button" data-zip class="rounded-lg bg-orange-600 px-4 py-2 font-semibold text-white">Download ZIP</button>
+  </div>
+</div>
+
+<script>
+  type RGBA = [number, number, number, number];
+  const SAMPLE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="#4f46e5"/><path d="M55 135L100 45L145 135Z" fill="#fbbf24"/><rect x="70" y="145" width="60" height="12" rx="6" fill="#ffffff"/></svg>';
+  const PROPS = ["fill", "stroke", "stop-color", "flood-color", "lighting-color"];
+  const COLOR_RE = /#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\)/gi;
+
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  function parse(v: string): RGBA | null {
+    ctx.fillStyle = "#010203"; ctx.fillStyle = v; const a = String(ctx.fillStyle);
+    ctx.fillStyle = "#040506"; ctx.fillStyle = v;
+    if (a !== String(ctx.fillStyle) || v === "transparent") return null;
+    if (a[0] === "#") return [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)).concat(1) as RGBA;
+    const n = a.match(/[\d.]+/g);
+    return n ? (n.map(Number) as RGBA) : null;
+  }
+  function toHsl([r, g, b]: RGBA) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+    const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, s, l];
+  }
+  const hsl = (h: number, s: number, l: number, a: number) => `hsla(${Math.round(h % 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%, ${a})`;
+  const key = (c: RGBA) => c.join(",");
+  const hex = (c: RGBA) => "#" + c.slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("");
+
+  // Minimal ZIP writer (stored, no compression) so no library is needed
+  function crc32(d: Uint8Array) {
+    let c = -1;
+    for (const b of d) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
+    return (c ^ -1) >>> 0;
+  }
+  function zip(files: { name: string; data: Uint8Array }[]) {
+    const parts: Uint8Array[] = [], central: Uint8Array[] = [];
+    let offset = 0;
+    const rec = (size: number, fields: [number, number, number][]) => {
+      const u = new Uint8Array(size), v = new DataView(u.buffer);
+      fields.forEach(([at, val, len]) => (len === 4 ? v.setUint32(at, val, true) : v.setUint16(at, val, true)));
+      return u;
+    };
+    for (const f of files) {
+      const name = new TextEncoder().encode(f.name), crc = crc32(f.data), n = f.data.length;
+      const local = rec(30, [[0, 0x04034b50, 4], [4, 20, 2], [12, 33, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2]]);
+      central.push(rec(46, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [14, 33, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [42, offset, 4]]), name);
+      parts.push(local, name, f.data);
+      offset += 30 + name.length + n;
+    }
+    const size = central.reduce((s, p) => s + p.length, 0);
+    const end = rec(22, [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, offset, 4]]);
+    return new Blob([...parts, ...central, end] as BlobPart[], { type: "application/zip" });
+  }
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const input = (s: string) => q<HTMLInputElement>(s);
+    const src = q<HTMLTextAreaElement>("[data-src]"), msg = q("[data-msg]"), grid = q("[data-grid]"), brand = input("[data-brand]");
+    let base: Element | null = null;
+    let custom = new Map<string, string>();
+    const skipped = new Set<string>();
+
+    const variants: Record<string, (c: RGBA) => string> = {
+      original: (c) => `rgba(${c})`,
+      custom: (c) => custom.get(key(c)) ?? `rgba(${c})`,
+      brand: (c) => { const [, s, l] = toHsl(c), [h, bs] = toHsl(parse(brand.value)!); return s < 0.1 ? `rgba(${c})` : hsl(h, bs, l, c[3]); },
+      "hue-90": (c) => { const [h, s, l] = toHsl(c); return hsl(h + 90, s, l, c[3]); },
+      "hue-180": (c) => { const [h, s, l] = toHsl(c); return hsl(h + 180, s, l, c[3]); },
+      grayscale: (c) => { const g = Math.round(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]); return `rgba(${g},${g},${g},${c[3]})`; },
+      "flipped-lightness": (c) => { const [h, s, l] = toHsl(c); return hsl(h, s, 1 - l, c[3]); },
+      "mono-black": (c) => `rgba(17,17,17,${c[3]})`,
+      "mono-white": (c) => `rgba(255,255,255,${c[3]})`,
+    };
+
+    // Runs fn over every colour in the SVG and writes back the result
+    function recolor(svg: Element, fn: (c: RGBA) => string) {
+      const swap = (v: string) => { const c = parse(v.trim()); return c ? fn(c) : v; };
+      [svg, ...svg.querySelectorAll("*")].forEach((el) => {
+        PROPS.forEach((p) => {
+          const v = el.getAttribute(p);
+          if (v) el.setAttribute(p, swap(v));
+          const style = (el as SVGElement).style;
+          const inline = style?.getPropertyValue(p);
+          if (inline) style.setProperty(p, swap(inline), style.getPropertyPriority(p));
+        });
+        if (el.localName === "style") el.textContent = (el.textContent || "").replace(/\{[^}]*\}/g, (block) => block.replace(COLOR_RE, swap));
+      });
+      return svg;
+    }
+    const make = (name: string) => new XMLSerializer().serializeToString(recolor(base!.cloneNode(true) as Element, variants[name]));
+
+    function draw() {
+      if (!base) return;
+      grid.replaceChildren(...Object.keys(variants).map((name) => {
+        const card = document.createElement("label");
+        card.className = "block rounded-xl border border-gray-200 p-2 text-sm";
+        const img = document.createElement("img");
+        img.alt = `${name} variant`;
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(make(name));
+        img.className = "h-28 w-full rounded-lg object-contain p-1 " + (name === "mono-white" ? "bg-slate-800" : "bg-gray-50");
+        const tick = document.createElement("input");
+        tick.type = "checkbox";
+        tick.checked = !skipped.has(name);
+        tick.className = "accent-orange-600 mr-2";
+        tick.onchange = () => (tick.checked ? skipped.delete(name) : skipped.add(name));
+        card.append(img, tick, name);
+        return card;
+      }));
+    }
+
+    function load(code: string) {
+      const doc = new DOMParser().parseFromString(code, "image/svg+xml");
+      const el = doc.documentElement;
+      if (doc.querySelector("parsererror") || el.localName !== "svg") { msg.textContent = "That is not valid SVG."; return; }
+      doc.querySelectorAll("script, foreignObject, iframe").forEach((n) => n.remove());
+      // Shapes with no fill are black by default, so make that explicit
+      if (!el.hasAttribute("fill")) el.setAttribute("fill", "#000000");
+      if (!el.getAttribute("viewBox") && parseFloat(el.getAttribute("width") || "") && parseFloat(el.getAttribute("height") || ""))
+        el.setAttribute("viewBox", `0 0 ${parseFloat(el.getAttribute("width")!)} ${parseFloat(el.getAttribute("height")!)}`);
+      base = el;
+      msg.textContent = "";
+      custom = new Map();
+      const found = new Map<string, RGBA>();
+      recolor(el.cloneNode(true) as Element, (c) => { found.set(key(c), c); return `rgba(${c})`; });
+      q("[data-swatches]").replaceChildren(...[...found.values()].slice(0, 24).map((c) => {
+        const pick = document.createElement("input");
+        pick.type = "color";
+        pick.value = hex(c);
+        pick.title = `Replace ${hex(c)}`;
+        pick.setAttribute("aria-label", pick.title);
+        pick.oninput = () => { custom.set(key(c), pick.value); draw(); };
+        return pick;
+      }));
+      draw();
+    }
+
+    const toPng = (code: string, w: number) => new Promise<Uint8Array>((done, fail) => {
+      const svg = new DOMParser().parseFromString(code, "image/svg+xml").documentElement;
+      const vb = (svg.getAttribute("viewBox") || "0 0 1 1").trim().split(/[\s,]+/).map(Number);
+      const h = Math.max(1, Math.round((w * vb[3]) / vb[2]));
+      svg.setAttribute("width", String(w));
+      svg.setAttribute("height", String(h));
+      const img = new Image();
+      img.onerror = fail;
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d")!.drawImage(img, 0, 0, w, h);
+        c.toBlob(async (b) => (b ? done(new Uint8Array(await b.arrayBuffer())) : fail()));
+      };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    });
+
+    const button = q<HTMLButtonElement>("[data-zip]");
+    button.onclick = async () => {
+      const names = Object.keys(variants).filter((n) => !skipped.has(n));
+      const wantSvg = input("[data-svg]").checked, wantPng = input("[data-png]").checked;
+      if (!base || !names.length || (!wantSvg && !wantPng)) { msg.textContent = "Tick at least one variant and one format."; return; }
+      button.disabled = true;
+      button.textContent = "Packing\u2026";
+      try {
+        const files: { name: string; data: Uint8Array }[] = [];
+        const w = Math.min(4096, Math.max(16, Number(input("[data-width]").value) || 1024));
+        for (const n of names) {
+          const code = make(n);
+          if (wantSvg) files.push({ name: `svg/${n}.svg`, data: new TextEncoder().encode(code) });
+          if (wantPng) files.push({ name: `png/${n}.png`, data: await toPng(code, w) });
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(zip(files));
+        a.download = "color-variants.zip";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        msg.textContent = "";
+      } catch {
+        msg.textContent = "PNG export failed. Untick PNG and try again.";
+      }
+      button.disabled = false;
+      button.textContent = "Download ZIP";
+    };
+    brand.oninput = draw;
+    q<HTMLButtonElement>("[data-load]").onclick = () => load(src.value);
+    q<HTMLButtonElement>("[data-sample]").onclick = () => { src.value = SAMPLE; load(SAMPLE); };
+    input("[data-file]").onchange = async (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0];
+      if (f) { src.value = await f.text(); load(src.value); }
+    };
+    src.value = SAMPLE;
+    load(SAMPLE);
+  }
+  document.querySelectorAll<HTMLElement>("[data-multi-export-color-variant-generator-widget]").forEach(init);
+</script>
