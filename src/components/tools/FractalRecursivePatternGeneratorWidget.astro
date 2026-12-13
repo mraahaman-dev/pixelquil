@@ -1,0 +1,151 @@
+<div data-fractal-recursive-pattern-generator-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Pattern</p>
+  <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+    <select data-type aria-label="Pattern" class="rounded-lg border border-gray-200 p-2">
+      <option value="tree">Fractal tree</option><option value="triangle">Sierpinski triangle</option><option value="carpet">Sierpinski carpet</option><option value="koch">Koch snowflake</option><option value="dragon">Dragon curve</option><option value="hilbert">Hilbert curve</option>
+    </select>
+    <label>Depth <input data-depth type="range" min="0" max="12" value="8" class="accent-indigo-600" /></label>
+    <span data-info class="font-mono text-xs text-gray-500" aria-live="polite"></span>
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Style</p>
+  <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+    <label data-tree-only>Angle <input data-angle type="range" min="5" max="90" value="28" class="accent-indigo-600" /></label>
+    <label data-tree-only>Branch ratio <input data-ratio type="range" min="0.55" max="0.8" step="0.01" value="0.72" class="accent-indigo-600" /></label>
+    <label>Line width <input data-width type="range" min="0.5" max="6" step="0.5" value="2" class="accent-indigo-600" /></label>
+    <label>Ink <input data-ink type="color" value="#4f46e5" /></label>
+    <label>Background <input data-bg type="color" value="#ffffff" /></label>
+  </div>
+  <div data-stage class="mt-3 overflow-hidden rounded-xl border border-gray-200"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Export</p>
+  <div class="mt-2 flex flex-wrap gap-2">
+    <button type="button" data-svg class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Download SVG</button>
+    <button type="button" data-png class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Download PNG</button>
+    <button type="button" data-copy class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Copy SVG</button>
+  </div>
+</div>
+
+<script>
+  type Pt = [number, number];
+  const MAX: Record<string, number> = { tree: 12, triangle: 8, carpet: 5, koch: 6, dragon: 14, hilbert: 7 };
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const input = (s: string) => q<HTMLInputElement>(s);
+    const type = q<HTMLSelectElement>("[data-type]"), depth = input("[data-depth]"), angle = input("[data-angle]"), ratio = input("[data-ratio]");
+    const width = input("[data-width]"), ink = input("[data-ink]"), bg = input("[data-bg]");
+    let svg = "";
+
+    // Returns a list of polylines (or polygons for the filled patterns)
+    function shapes(kind: string, n: number): Pt[][] {
+      const list: Pt[][] = [];
+      if (kind === "tree") {
+        const turn = (Number(angle.value) * Math.PI) / 180, k = Number(ratio.value);
+        const grow = (x: number, y: number, a: number, len: number, d: number) => {
+          const end: Pt = [x + len * Math.sin(a), y - len * Math.cos(a)];
+          list.push([[x, y], end]);
+          if (d > 0) { grow(...end, a - turn, len * k, d - 1); grow(...end, a + turn, len * k, d - 1); }
+        };
+        grow(0, 0, 0, 100, n);
+      } else if (kind === "triangle") {
+        const split = (x: number, y: number, s: number, d: number) => {
+          const h = (s * Math.sqrt(3)) / 2;
+          if (!d) { list.push([[x, y], [x + s, y], [x + s / 2, y - h]]); return; }
+          split(x, y, s / 2, d - 1); split(x + s / 2, y, s / 2, d - 1); split(x + s / 4, y - h / 2, s / 2, d - 1);
+        };
+        split(0, 0, 600, n);
+      } else if (kind === "carpet") {
+        const split = (x: number, y: number, s: number, d: number) => {
+          if (!d) { list.push([[x, y], [x + s, y], [x + s, y + s], [x, y + s]]); return; }
+          for (let i = 0; i < 9; i++) if (i !== 4) split(x + (i % 3) * (s / 3), y + Math.floor(i / 3) * (s / 3), s / 3, d - 1);
+        };
+        split(0, 0, 600, n);
+      } else if (kind === "koch") {
+        let pts: Pt[] = [[0, 0], [300, -519.6], [600, 0], [0, 0]];
+        for (let d = 0; d < n; d++) {
+          const next: Pt[] = [pts[0]];
+          for (let i = 1; i < pts.length; i++) {
+            const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+            const dx = (bx - ax) / 3, dy = (by - ay) / 3, c = 0.5, s = -Math.sqrt(3) / 2;
+            next.push([ax + dx, ay + dy], [ax + dx + dx * c - dy * s, ay + dy + dx * s + dy * c], [ax + 2 * dx, ay + 2 * dy], [bx, by]);
+          }
+          pts = next;
+        }
+        list.push(pts);
+      } else {
+        // Turtle walk on a grid for the dragon and Hilbert curves
+        const turns: number[] = [];
+        if (kind === "dragon") {
+          for (let d = 0; d < n; d++) turns.push(1, ...turns.slice().reverse().map((t) => -t));
+        }
+        let x = 0, y = 0, dir = 0;
+        const pts: Pt[] = [[0, 0]];
+        const step = () => { x += [10, 0, -10, 0][dir]; y += [0, 10, 0, -10][dir]; pts.push([x, y]); };
+        const rot = (t: number) => (dir = (dir + t + 4) % 4);
+        if (kind === "dragon") {
+          step();
+          turns.forEach((t) => { rot(t); step(); });
+        } else {
+          const h = (d: number, s: number) => {
+            if (!d) return;
+            rot(s); h(d - 1, -s); step(); rot(-s); h(d - 1, s); step(); h(d - 1, s); rot(-s); step(); h(d - 1, -s); rot(s);
+          };
+          h(Math.max(1, n), 1);
+        }
+        list.push(pts);
+      }
+      return list;
+    }
+
+    function draw() {
+      const kind = type.value;
+      depth.max = String(MAX[kind]);
+      const n = Math.min(Number(depth.value), MAX[kind]);
+      root.querySelectorAll("[data-tree-only]").forEach((el) => el.classList.toggle("hidden", kind !== "tree"));
+      const list = shapes(kind, n);
+      let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+      for (const line of list) for (const [x, y] of line) {
+        x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x); y2 = Math.max(y2, y);
+      }
+      const size = Math.max(x2 - x1, y2 - y1, 1), pad = size * 0.04;
+      const filled = kind === "triangle" || kind === "carpet";
+      const d = list.map((l) => "M" + l.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join("L") + (filled ? "Z" : "")).join("");
+      const box = [x1 - pad, y1 - pad, x2 - x1 + pad * 2, y2 - y1 + pad * 2];
+      const paint = filled ? `fill="${ink.value}"` : `fill="none" stroke="${ink.value}" stroke-width="${(Number(width.value) * size) / 800}" stroke-linecap="round" stroke-linejoin="round"`;
+      const w = 2000, h = Math.round((w * box[3]) / box[2]);
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}" width="${w}" height="${h}"><rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="${bg.value}"/><path ${paint} d="${d}"/></svg>`;
+      q("[data-stage]").innerHTML = svg.replace(`width="${w}" height="${h}"`, 'width="100%" style="display:block;max-height:28rem"');
+      q("[data-info]").textContent = `depth ${n} \u00b7 ${list.reduce((s, l) => s + (filled ? 1 : l.length - 1), 0).toLocaleString()} ${filled ? "shapes" : "segments"}`;
+    }
+
+    function save(blob: Blob, ext: string) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${type.value}-fractal.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    q<HTMLButtonElement>("[data-svg]").onclick = () => save(new Blob([svg], { type: "image/svg+xml" }), "svg");
+    q<HTMLButtonElement>("[data-png]").onclick = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.width; c.height = img.height;
+        c.getContext("2d")!.drawImage(img, 0, 0);
+        c.toBlob((b) => b && save(b, "png"));
+      };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    };
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(svg); copy.textContent = "\u2713 Copied"; }
+      catch { copy.textContent = "Copy blocked"; }
+      setTimeout(() => (copy.textContent = "Copy SVG"), 1500);
+    };
+    type.onchange = () => { depth.value = String({ tree: 8, triangle: 5, carpet: 3, koch: 4, dragon: 11, hilbert: 5 }[type.value]); depth.max = String(MAX[type.value]); depth.value = String({ tree: 8, triangle: 5, carpet: 3, koch: 4, dragon: 11, hilbert: 5 }[type.value]); draw(); };
+    [depth, angle, ratio, width, ink, bg].forEach((el) => el.addEventListener("input", draw));
+    draw();
+  }
+  document.querySelectorAll<HTMLElement>("[data-fractal-recursive-pattern-generator-widget]").forEach(init);
+</script>

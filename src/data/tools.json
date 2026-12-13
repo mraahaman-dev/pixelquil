@@ -3193,5 +3193,73 @@
         "answer": "No. Scenes are not saved, so keep the exported code."
       }
     ]
+  },
+  {
+    "slug": "fractal-recursive-pattern-generator",
+    "category": "svg-tools",
+    "title": "Fractal and Recursive Pattern Generator (SVG and PNG)",
+    "description": "Fractal pattern generator for trees, Sierpinski shapes, Koch snowflakes, dragon and Hilbert curves, with SVG and PNG download.",
+    "badgeColor": "indigo",
+    "iconPath": "M12 21v-7M12 14L6 8M12 14l6-6M6 8L3 7M6 8V3M18 8l3-1M18 8V3",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Drawing a shape that repeats inside itself by hand is slow, and one more level multiplies the work. This fractal pattern generator builds six classic recursive patterns as clean vectors: choose one, raise the depth and download it.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h16M4 12h16M4 19h16M10 5v14\"/></svg>The six rules behind the patterns</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Pattern</th><th class=\"py-2 pr-4 font-semibold\">Rule</th><th class=\"py-2 font-semibold\">Max depth</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Fractal tree</td><td class=\"py-2 pr-4\">Each branch splits in two</td><td class=\"py-2\">12</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Sierpinski triangle</td><td class=\"py-2 pr-4\">Each triangle becomes 3</td><td class=\"py-2\">8</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Sierpinski carpet</td><td class=\"py-2 pr-4\">Each square becomes 8</td><td class=\"py-2\">5</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Koch snowflake</td><td class=\"py-2 pr-4\">Each segment becomes 4</td><td class=\"py-2\">6</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Dragon curve</td><td class=\"py-2 pr-4\">The path folds onto a turned copy</td><td class=\"py-2\">14</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Hilbert curve</td><td class=\"py-2 pr-4\">Each square is visited as 4 smaller ones</td><td class=\"py-2\">7</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 17l6-6 4 4 8-8M15 7h6v6\"/></svg>Why depth has a ceiling</h3><p class=\"text-slate-600 leading-relaxed\">Growth is exponential. A Koch snowflake has <code>3 × 4^depth</code> segments, so depth 6 already means 12,288. A carpet has <code>8^depth</code> squares. Past a certain point the detail is smaller than a pixel while the file keeps growing, so the sliders stop there.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4h18v12H3zM8 21h8M12 16v5\"/></svg>Posters, plotters and teaching slides</h3><p class=\"text-slate-600 leading-relaxed\">SVG stays sharp at any size, which suits prints, and line patterns can be tried on pen plotters. Refine the file in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>, or add a glow with the <a href=\"slug:svg-effect-recipe-library\" class=\"text-brand-600 hover:underline\">SVG Effect Recipe Library</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>What it does not generate</h3><p class=\"text-slate-600 leading-relaxed\">There are no Mandelbrot or Julia sets, which are pixel images calculated point by point, and no custom L-system rules. Real fractals repeat forever, so every picture here is a finite step towards one. Laser and plotter software may need the background rectangle removed.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 11h12v10H6zM8 11V7a4 4 0 018 0v4\"/></svg>Drawn on your own machine</h3><p class=\"text-slate-600 leading-relaxed\">The maths and both exports run in your browser. See more <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Choose a pattern",
+        "description": "Pick one of the six from the list."
+      },
+      {
+        "title": "Set the depth",
+        "description": "Raise it one step at a time to watch the rule repeat."
+      },
+      {
+        "title": "Style it",
+        "description": "Change colours and line width; trees also have angle and branch ratio."
+      },
+      {
+        "title": "Download",
+        "description": "Save as SVG or PNG, or copy the markup."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a recursive pattern?",
+        "answer": "A pattern made by applying the same rule again to the results of the previous step."
+      },
+      {
+        "question": "Can I download the fractal as SVG?",
+        "answer": "Yes, as SVG, or as a PNG 2000 pixels wide."
+      },
+      {
+        "question": "Why can I not go deeper?",
+        "answer": "The shape count grows exponentially and would slow or freeze the page."
+      },
+      {
+        "question": "Can I make the background transparent?",
+        "answer": "Not with a control. Delete the rect element from the downloaded SVG."
+      },
+      {
+        "question": "Does it make Mandelbrot sets?",
+        "answer": "No. It covers geometric recursive patterns only."
+      },
+      {
+        "question": "Is a Sierpinski triangle really infinite?",
+        "answer": "The mathematical object is defined by repeating forever. A drawing stops at a chosen depth."
+      },
+      {
+        "question": "Can I write my own rules?",
+        "answer": "Not in this version."
+      },
+      {
+        "question": "Is anything sent to a server?",
+        "answer": "No. Generation and export are local."
+      }
+    ]
   }
 ]

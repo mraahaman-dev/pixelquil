@@ -113,6 +113,7 @@ import GamePosterMakerWidget from '../../components/tools/GamePosterMakerWidget.
 import SvgAnimationTimelineBuilderWidget from '../../components/tools/SvgAnimationTimelineBuilderWidget.astro';
 import SvgEffectRecipeLibraryWidget from '../../components/tools/SvgEffectRecipeLibraryWidget.astro';
 import MultiLayerParallaxSceneBuilderWidget from '../../components/tools/MultiLayerParallaxSceneBuilderWidget.astro';
+import FractalRecursivePatternGeneratorWidget from '../../components/tools/FractalRecursivePatternGeneratorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -237,6 +238,7 @@ const widgets: Record<string, any> = {
   "svg-animation-timeline-builder": SvgAnimationTimelineBuilderWidget,
   "svg-effect-recipe-library": SvgEffectRecipeLibraryWidget,
   "multi-layer-parallax-scene-builder": MultiLayerParallaxSceneBuilderWidget,
+  "fractal-recursive-pattern-generator": FractalRecursivePatternGeneratorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
