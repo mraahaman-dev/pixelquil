@@ -1,0 +1,151 @@
+<div data-mesh-gradient-css-fallback-generator-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Canvas (drag the dots)</p>
+  <div data-stage class="relative mt-2 h-72 touch-none overflow-hidden rounded-xl border border-gray-200"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Colours</p>
+  <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+    <label>Fallback base <input data-base type="color" value="#6d5bd0" /></label>
+    <button type="button" data-auto class="rounded-lg border border-gray-200 px-3 py-1 font-semibold">Base = average colour</button>
+    <label><input data-fallback type="checkbox" class="accent-purple-600" /> Preview fallback only</label>
+  </div>
+  <div data-rows class="mt-2 space-y-2"></div>
+  <div class="mt-3 flex flex-wrap gap-3">
+    <button type="button" data-add class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Add point</button>
+    <button type="button" data-random class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Shuffle</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-contrast class="mt-3 text-sm text-gray-600" aria-live="polite"></p>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Export</p>
+  <div class="mt-2 flex flex-wrap gap-2">
+    <button type="button" data-copy class="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white">Copy CSS</button>
+    <button type="button" data-png class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Download PNG fallback</button>
+  </div>
+  <textarea data-out readonly rows="9" aria-label="CSS output" class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-xs"></textarea>
+</div>
+
+<script>
+  type P = { x: number; y: number; c: string; r: number };
+  const start = (): P[] => [
+    { x: 15, y: 20, c: "#7c3aed", r: 60 }, { x: 85, y: 15, c: "#ec4899", r: 55 },
+    { x: 75, y: 85, c: "#06b6d4", r: 60 }, { x: 20, y: 80, c: "#f59e0b", r: 50 },
+  ];
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lum = (h: string) => {
+    const [r, g, b] = rgb(h).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const input = (s: string) => q<HTMLInputElement>(s);
+    const stage = q<HTMLElement>("[data-stage]"), rows = q("[data-rows]"), out = q<HTMLTextAreaElement>("[data-out]");
+    const base = input("[data-base]"), fallback = input("[data-fallback]");
+    let pts = start(), drag = -1;
+
+    const layers = () => pts.map((p) => `radial-gradient(at ${p.x}% ${p.y}%, ${p.c} 0px, ${p.c}00 ${p.r}%)`);
+    const code = () => `.mesh {\n  /* Fallback: shown if the gradients are not applied */\n  background-color: ${base.value};\n  background-image:\n    ${layers().join(",\n    ")};\n}`;
+
+    function paint() {
+      stage.style.backgroundColor = base.value;
+      stage.style.backgroundImage = fallback.checked ? "none" : layers().join(",");
+      stage.querySelectorAll<HTMLElement>("button").forEach((b, i) => { b.style.left = `${pts[i].x}%`; b.style.top = `${pts[i].y}%`; b.style.backgroundColor = pts[i].c; });
+      out.value = code();
+      const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      const colours = [base.value, ...pts.map((p) => p.c)].map(lum);
+      const white = Math.min(...colours.map((l) => ratio(1, l))), black = Math.min(...colours.map((l) => ratio(0, l)));
+      const best = white > black ? ["White", white] as const : ["Black", black] as const;
+      q("[data-contrast]").textContent = `${best[0]} text: lowest contrast against your picked colours is ${best[1].toFixed(2)}:1 ${best[1] >= 4.5 ? "(passes 4.5:1)" : "(below 4.5:1, add an overlay)"}`;
+    }
+
+    function build() {
+      stage.replaceChildren(...pts.map((_, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Point ${i + 1}, use arrow keys to move`);
+        dot.className = "absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-move rounded-full border-2 border-white shadow";
+        dot.onpointerdown = (e) => { drag = i; stage.setPointerCapture(e.pointerId); };
+        dot.onkeydown = (e) => {
+          const step: Record<string, number[]> = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] };
+          if (!step[e.key]) return;
+          e.preventDefault();
+          move(i, pts[i].x + step[e.key][0], pts[i].y + step[e.key][1]);
+        };
+        return dot;
+      }));
+      rows.replaceChildren(...pts.map((p, i) => {
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center gap-3 text-sm";
+        row.innerHTML = `<input type="color" aria-label="Point ${i + 1} colour" value="${p.c}" /><label>Spread <input type="range" min="20" max="100" value="${p.r}" class="accent-purple-600" /></label><button type="button" class="ml-auto text-gray-400 hover:text-red-600">Remove</button>`;
+        const [color, range] = row.querySelectorAll("input");
+        color.oninput = () => { p.c = color.value; paint(); };
+        range.oninput = () => { p.r = Number(range.value); paint(); };
+        row.querySelector("button")!.onclick = () => { if (pts.length > 2) { pts.splice(i, 1); build(); } };
+        return row;
+      }));
+      paint();
+    }
+
+    function move(i: number, x: number, y: number) {
+      pts[i].x = Math.round(Math.min(100, Math.max(0, x)));
+      pts[i].y = Math.round(Math.min(100, Math.max(0, y)));
+      paint();
+    }
+    stage.onpointermove = (e) => {
+      if (drag < 0) return;
+      const b = stage.getBoundingClientRect();
+      move(drag, ((e.clientX - b.left) / b.width) * 100, ((e.clientY - b.top) / b.height) * 100);
+    };
+    stage.onpointerup = stage.onpointercancel = () => (drag = -1);
+
+    const randomHex = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+    q<HTMLButtonElement>("[data-add]").onclick = () => { if (pts.length < 8) { pts.push({ x: 50, y: 50, c: randomHex(), r: 50 }); build(); } };
+    q<HTMLButtonElement>("[data-random]").onclick = () => { pts.forEach((p) => { p.x = Math.round(Math.random() * 100); p.y = Math.round(Math.random() * 100); p.c = randomHex(); }); build(); };
+    q<HTMLButtonElement>("[data-reset]").onclick = () => { pts = start(); base.value = "#6d5bd0"; build(); };
+    q<HTMLButtonElement>("[data-auto]").onclick = () => {
+      base.value = "#" + [0, 1, 2].map((k) => Math.round(pts.reduce((s, p) => s + rgb(p.c)[k], 0) / pts.length).toString(16).padStart(2, "0")).join("");
+      paint();
+    };
+    base.oninput = fallback.onchange = paint;
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(code()); copy.textContent = "\u2713 Copied"; }
+      catch { out.select(); copy.textContent = "Press Ctrl+C"; }
+      setTimeout(() => (copy.textContent = "Copy CSS"), 1500);
+    };
+    q<HTMLButtonElement>("[data-png]").onclick = () => {
+      const c = document.createElement("canvas"), w = 1600, h = 900;
+      c.width = w; c.height = h;
+      const g = c.getContext("2d")!;
+      g.fillStyle = base.value;
+      g.fillRect(0, 0, w, h);
+      // CSS paints the first layer on top, so draw in reverse
+      [...pts].reverse().forEach((p) => {
+        const x = (p.x / 100) * w, y = (p.y / 100) * h;
+        const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+        // Same ellipse shape as CSS: farthest-corner
+        const rx = Math.max(x, w - x, 1) * Math.SQRT2, ry = Math.max(y, h - y, 1) * Math.SQRT2;
+        const grad = g.createRadialGradient(0, 0, 0, 0, 0, p.r / 100);
+        grad.addColorStop(0, p.c);
+        grad.addColorStop(1, `${p.c}00`);
+        g.save();
+        g.translate(x, y);
+        g.scale(rx, ry);
+        g.fillStyle = grad;
+        const reach = far / Math.min(rx, ry) + 2;
+        g.fillRect(-reach, -reach, reach * 2, reach * 2);
+        g.restore();
+      });
+      c.toBlob((b) => {
+        if (!b) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = "mesh-fallback.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+    };
+    build();
+  }
+  document.querySelectorAll<HTMLElement>("[data-mesh-gradient-css-fallback-generator-widget]").forEach(init);
+</script>

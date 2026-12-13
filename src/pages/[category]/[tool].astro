@@ -116,6 +116,7 @@ import MultiLayerParallaxSceneBuilderWidget from '../../components/tools/MultiLa
 import FractalRecursivePatternGeneratorWidget from '../../components/tools/FractalRecursivePatternGeneratorWidget.astro';
 import ViewboxAspectRatioCropperWidget from '../../components/tools/ViewboxAspectRatioCropperWidget.astro';
 import MultiExportColorVariantGeneratorWidget from '../../components/tools/MultiExportColorVariantGeneratorWidget.astro';
+import MeshGradientCssFallbackGeneratorWidget from '../../components/tools/MeshGradientCssFallbackGeneratorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -243,6 +244,7 @@ const widgets: Record<string, any> = {
   "fractal-recursive-pattern-generator": FractalRecursivePatternGeneratorWidget,
   "viewbox-aspect-ratio-cropper": ViewboxAspectRatioCropperWidget,
   "multi-export-color-variant-generator": MultiExportColorVariantGeneratorWidget,
+  "mesh-gradient-css-fallback-generator": MeshGradientCssFallbackGeneratorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
