@@ -111,6 +111,7 @@ import PixelArtConverterWidget from "../../components/tools/PixelArtConverterWid
 import PixelArtMiamiSceneGeneratorWidget from '../../components/tools/PixelArtMiamiSceneGeneratorWidget.astro';
 import GamePosterMakerWidget from '../../components/tools/GamePosterMakerWidget.astro';
 import SvgAnimationTimelineBuilderWidget from '../../components/tools/SvgAnimationTimelineBuilderWidget.astro';
+import SvgEffectRecipeLibraryWidget from '../../components/tools/SvgEffectRecipeLibraryWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -233,6 +234,7 @@ const widgets: Record<string, any> = {
   "pixel-art-miami-scene-generator": PixelArtMiamiSceneGeneratorWidget,
   "game-poster-maker": GamePosterMakerWidget,
   "svg-animation-timeline-builder": SvgAnimationTimelineBuilderWidget,
+  "svg-effect-recipe-library": SvgEffectRecipeLibraryWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

@@ -3052,5 +3052,73 @@
         "answer": "No. Download the SVG before leaving."
       }
     ]
+  },
+  {
+    "slug": "svg-effect-recipe-library",
+    "category": "svg-tools",
+    "title": "SVG Effect Recipe Library: Copy-Paste Filter Effects",
+    "description": "SVG effect library with copy-paste filter recipes for shadows, glow, outlines, grain and more, each with a live preview.",
+    "badgeColor": "rose",
+    "iconPath": "M5 3v4M3 5h4M13 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM6 17v4M4 19h4",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You know the look you want, but not which chain of <code>fe</code> primitives produces it. This SVG effect library holds ten ready filter recipes: pick one, adjust the strength and colour, and copy the code.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h16M4 18h16M9 4v16\"/></svg>Which recipe matches the look</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">You want</th><th class=\"py-2 font-semibold\">Recipe</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">A shadow under a card or icon</td><td class=\"py-2\">Soft shadow</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Lettering that looks lit</td><td class=\"py-2\">Neon glow</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">A cut-out sticker edge</td><td class=\"py-2\">Sticker outline</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Blobs that join like liquid</td><td class=\"py-2\">Gooey merge</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">A sketched, uneven line</td><td class=\"py-2\">Hand-drawn wobble</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Surface texture</td><td class=\"py-2\">Film grain</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 18l6-6-6-6M8 6l-6 6 6 6\"/></svg>How to apply a recipe to your own artwork</h3><p class=\"text-slate-600 leading-relaxed\">Paste the <code>&lt;filter&gt;</code> block inside <code>&lt;defs&gt;</code>, then add <code>filter=\"url(#pq-neon)\"</code> (using the id of your recipe) to a shape or group. You can edit the result in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>, or add movement with the <a href=\"slug:svg-animation-timeline-builder\" class=\"text-brand-600 hover:underline\">SVG Animation Timeline Builder</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>Two defaults that cause most surprises</h3><p class=\"text-slate-600 leading-relaxed\">A filter only paints inside its filter region. The default adds a 10% margin around the element, so wide shadows and glows get cut off with a hard edge. Filters also calculate colour in <code>linearRGB</code> by default, which can make blurs look lighter than expected. These recipes set a larger region and <code>sRGB</code>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 8v4M12 16h.01M12 22a10 10 0 100-20 10 10 0 000 20z\"/></svg>Limits of these recipes</h3><p class=\"text-slate-600 leading-relaxed\">The values suit artwork a few hundred units wide. A tiny icon or a huge illustration needs smaller or larger numbers. A very thin horizontal or vertical line has a zero-size bounding box, so the filter may hide it. Heavy noise and lighting filters can slow down scrolling, so test on a phone.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 11h12v10H6zM8 11V7a4 4 0 018 0v4\"/></svg>Local previews, nothing sent anywhere</h3><p class=\"text-slate-600 leading-relaxed\">Every preview is drawn by your browser from code on this page. Browse more <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Choose an effect",
+        "description": "Click a recipe or search by a word such as glow."
+      },
+      {
+        "title": "Tune the preview",
+        "description": "Change strength, colour, sample artwork and background."
+      },
+      {
+        "title": "Copy the code",
+        "description": "Copy the filter block, or the full demo SVG."
+      },
+      {
+        "title": "Apply it",
+        "description": "Put the filter in defs and reference its id on your element."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I add a filter to an SVG element?",
+        "answer": "Define the filter inside defs with an id, then set filter=\"url(#that-id)\" on the element or group."
+      },
+      {
+        "question": "Why is my glow or shadow cut off?",
+        "answer": "The filter region is too small. Increase the x, y, width and height values on the filter."
+      },
+      {
+        "question": "Can I use these filters on HTML elements?",
+        "answer": "Many browsers accept filter: url(#id) in CSS, but results differ, so test your target browsers."
+      },
+      {
+        "question": "Can I stack two recipes?",
+        "answer": "Yes, but primitives need their result and in names joined by hand. Nesting two groups, each with one filter, is easier."
+      },
+      {
+        "question": "Do SVG filters affect performance?",
+        "answer": "They can. Noise, lighting and large blurs over big areas cost the most."
+      },
+      {
+        "question": "Will the effect survive PNG export?",
+        "answer": "It depends on the exporting app. Some design tools ignore or flatten filters, so check the result."
+      },
+      {
+        "question": "Can I preview my own SVG here?",
+        "answer": "Not yet. Copy the filter and paste it into your file."
+      },
+      {
+        "question": "Is anything uploaded?",
+        "answer": "No. The previews are generated locally."
+      }
+    ]
   }
 ]

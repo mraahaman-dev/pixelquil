@@ -1,0 +1,114 @@
+<div data-svg-effect-recipe-library-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Pick a recipe</p>
+  <input data-search type="search" placeholder="Search: shadow, glow, texture..." aria-label="Search recipes" class="mt-2 w-full rounded-lg border border-gray-200 p-2 text-sm focus:ring-2 focus:ring-rose-500" />
+  <div data-list class="mt-3 flex flex-wrap gap-2"></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Tune it</p>
+  <div class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+    <label>Strength <input data-strength type="range" min="1" max="10" value="5" class="accent-rose-600" /></label>
+    <label>Effect colour <input data-color type="color" value="#e11d48" /></label>
+    <label>Sample <select data-shape class="rounded border border-gray-200 p-1"><option value="text">Text</option><option value="shapes">Shapes</option></select></label>
+    <label><input data-dark type="checkbox" class="accent-rose-600" /> Dark background</label>
+  </div>
+  <div data-stage class="mt-3 rounded-xl border border-gray-200 p-3"></div>
+  <p data-note class="mt-2 text-sm text-gray-500" aria-live="polite"></p>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Take the code</p>
+  <div class="mt-2 flex flex-wrap gap-2">
+    <button type="button" data-copy-filter class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white">Copy filter only</button>
+    <button type="button" data-copy-svg class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Copy full SVG</button>
+    <button type="button" data-download class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold">Download</button>
+  </div>
+  <textarea data-out readonly rows="9" aria-label="Filter code" class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-xs"></textarea>
+</div>
+
+<script>
+  type Recipe = { id: string; name: string; tags: string; note: string; body: (v: number, c: string) => string };
+  const R: Recipe[] = [
+    { id: "shadow", name: "Soft shadow", tags: "shadow depth", note: "Cheapest recipe here: a single primitive.",
+      body: (v, c) => `<feDropShadow dx="${v / 2}" dy="${v}" stdDeviation="${v}" flood-color="${c}" flood-opacity="0.5"/>` },
+    { id: "neon", name: "Neon glow", tags: "glow light", note: "Reads best on a dark background.",
+      body: (v, c) => `<feDropShadow dx="0" dy="0" stdDeviation="${v / 2}" flood-color="${c}" result="a"/>\n<feDropShadow in="SourceGraphic" dx="0" dy="0" stdDeviation="${v * 2}" flood-color="${c}" result="b"/>\n<feMerge><feMergeNode in="b"/><feMergeNode in="a"/></feMerge>` },
+    { id: "outline", name: "Sticker outline", tags: "border stroke", note: "Follows the outer edge of the whole group. Large radii look blocky.",
+      body: (v, c) => `<feMorphology in="SourceAlpha" operator="dilate" radius="${v}" result="d"/>\n<feFlood flood-color="${c}"/>\n<feComposite in2="d" operator="in" result="o"/>\n<feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge>` },
+    { id: "inner", name: "Inner shadow", tags: "shadow inset", note: "Flips the alpha, blurs it, then clips it back inside the shape.",
+      body: (v, c) => `<feComponentTransfer in="SourceAlpha"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>\n<feGaussianBlur stdDeviation="${v}"/>\n<feOffset dx="${v / 2}" dy="${v / 2}" result="s"/>\n<feFlood flood-color="${c}"/>\n<feComposite in2="s" operator="in"/>\n<feComposite in2="SourceAlpha" operator="in" result="i"/>\n<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="i"/></feMerge>` },
+    { id: "goo", name: "Gooey merge", tags: "blob liquid", note: "Use the Shapes sample: nearby shapes melt together.",
+      body: (v) => `<feGaussianBlur stdDeviation="${v + 3}"/>\n<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>` },
+    { id: "wavy", name: "Hand-drawn wobble", tags: "distortion sketch", note: "Change the seed value for a different wobble.",
+      body: (v) => `<feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/>\n<feDisplacementMap in="SourceGraphic" in2="n" scale="${v * 3}" xChannelSelector="R" yChannelSelector="G"/>` },
+    { id: "grain", name: "Film grain", tags: "texture noise", note: "Can be slow on large areas or animated elements.",
+      body: (v) => `<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>\n<feColorMatrix type="saturate" values="0"/>\n<feComponentTransfer><feFuncA type="linear" slope="${v / 10}"/></feComponentTransfer>\n<feComposite in2="SourceAlpha" operator="in" result="g"/>\n<feBlend in="g" in2="SourceGraphic" mode="multiply"/>` },
+    { id: "emboss", name: "Bevel light", tags: "3d emboss", note: "Lighting is calculated from the alpha channel, so edges catch the light.",
+      body: (v) => `<feGaussianBlur in="SourceAlpha" stdDeviation="${v / 2}" result="b"/>\n<feSpecularLighting in="b" surfaceScale="${v}" specularConstant="1" specularExponent="20" lighting-color="#ffffff" result="l"><feDistantLight azimuth="225" elevation="45"/></feSpecularLighting>\n<feComposite in="l" in2="SourceAlpha" operator="in" result="c"/>\n<feComposite in="SourceGraphic" in2="c" operator="arithmetic" k2="1" k3="1"/>` },
+    { id: "split", name: "RGB split", tags: "glitch retro", note: "Separates red from green and blue, then screens them together.",
+      body: (v) => `<feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>\n<feOffset dx="${v}" result="r"/>\n<feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>\n<feOffset dx="-${v}" result="gb"/>\n<feBlend in="r" in2="gb" mode="screen"/>` },
+    { id: "duotone", name: "Duotone", tags: "colour photo", note: "Maps dark areas to near black and light areas to your colour.",
+      body: (v, c) => {
+        const ch = [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255).toFixed(3));
+        const f = ["R", "G", "B"].map((n, i) => `<feFunc${n} type="table" tableValues="0.1 ${ch[i]}"/>`).join("");
+        return `<feColorMatrix type="saturate" values="${(10 - v) / 10}"/>\n<feComponentTransfer>${f}</feComponentTransfer>`;
+      } },
+  ];
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const strength = q<HTMLInputElement>("[data-strength]"), color = q<HTMLInputElement>("[data-color]");
+    const shape = q<HTMLSelectElement>("[data-shape]"), dark = q<HTMLInputElement>("[data-dark]");
+    const search = q<HTMLInputElement>("[data-search]"), out = q<HTMLTextAreaElement>("[data-out]");
+    let cur = R[0];
+
+    const filter = () => `<filter id="pq-${cur.id}" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">\n  ${cur.body(Number(strength.value), color.value).replace(/\n/g, "\n  ")}\n</filter>`;
+    const full = () => {
+      const art = shape.value === "text"
+        ? `<text x="200" y="125" text-anchor="middle" font-family="system-ui, sans-serif" font-size="80" font-weight="800" fill="#6366f1">Effect</text>`
+        : `<circle cx="160" cy="100" r="50" fill="#6366f1"/><circle cx="250" cy="100" r="35" fill="#14b8a6"/>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="100%">\n<defs>\n${filter()}\n</defs>\n<g filter="url(#pq-${cur.id})">${art}</g>\n</svg>`;
+    };
+
+    function render() {
+      q("[data-stage]").innerHTML = full();
+      q<HTMLElement>("[data-stage]").style.backgroundColor = dark.checked ? "#0f172a" : "#ffffff";
+      q("[data-note]").textContent = cur.note;
+      out.value = filter();
+    }
+
+    function list() {
+      const term = search.value.trim().toLowerCase();
+      const found = R.filter((r) => `${r.name} ${r.tags}`.toLowerCase().includes(term));
+      const box = q("[data-list]");
+      box.replaceChildren(...found.map((r) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = r.name;
+        b.setAttribute("aria-pressed", String(r === cur));
+        b.className = "rounded-full border px-3 py-1 text-sm " + (r === cur ? "border-rose-600 bg-rose-600 text-white" : "border-gray-200 text-gray-600");
+        b.onclick = () => { cur = r; list(); render(); };
+        return b;
+      }));
+      if (!found.length) box.textContent = "No recipe matches that word.";
+    }
+
+    async function copy(btn: HTMLButtonElement, text: string) {
+      const label = btn.textContent;
+      try { await navigator.clipboard.writeText(text); btn.textContent = "\u2713 Copied"; }
+      catch { out.value = text; out.select(); btn.textContent = "Press Ctrl+C"; }
+      setTimeout(() => (btn.textContent = label), 1500);
+    }
+    const cf = q<HTMLButtonElement>("[data-copy-filter]"), cs = q<HTMLButtonElement>("[data-copy-svg]");
+    cf.onclick = () => copy(cf, filter());
+    cs.onclick = () => copy(cs, full());
+    q<HTMLButtonElement>("[data-download]").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([full()], { type: "image/svg+xml" }));
+      a.download = `${cur.id}-effect.svg`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    search.oninput = list;
+    [strength, color, shape, dark].forEach((el) => el.addEventListener("input", render));
+    list();
+    render();
+  }
+  document.querySelectorAll<HTMLElement>("[data-svg-effect-recipe-library-widget]").forEach(init);
+</script>
