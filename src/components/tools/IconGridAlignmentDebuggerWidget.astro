@@ -1,0 +1,950 @@
+<div data-icon-grid-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+
+  <!-- 1. SVG code -->
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Your icon SVG</p>
+  <textarea data-ig-code rows="8" spellcheck="false" class="mt-2 w-full rounded-xl border border-gray-300 bg-gray-50 p-3 font-mono text-xs text-gray-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Paste SVG code here, drop an .svg file on this box, or try a sample."></textarea>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <label class="cursor-pointer rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:border-indigo-400 hover:text-indigo-700 focus-within:ring-2 focus-within:ring-indigo-500">
+      Open .svg file
+      <input data-ig-file type="file" accept=".svg,image/svg+xml" class="hidden" />
+    </label>
+    <button type="button" data-ig-sample-clean class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:border-indigo-400 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">Sample: clean icon</button>
+    <button type="button" data-ig-sample-bad class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:border-indigo-400 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">Sample: misaligned icon</button>
+    <span data-ig-status class="text-xs text-gray-400"></span>
+    <button type="button" data-ig-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-ig-error class="mt-3 hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"></p>
+
+  <!-- 2. Settings -->
+  <p class="mt-8 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Check settings</p>
+  <div class="mt-2 grid gap-4 sm:grid-cols-3">
+    <div>
+      <label class="text-sm font-medium text-gray-700">Display size to test</label>
+      <select data-ig-size class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="auto" selected>Auto (viewBox size)</option>
+        <option value="16">16 px</option>
+        <option value="20">20 px</option>
+        <option value="24">24 px</option>
+        <option value="32">32 px</option>
+        <option value="48">48 px</option>
+        <option value="64">64 px</option>
+      </select>
+    </div>
+    <div>
+      <label class="text-sm font-medium text-gray-700">Edge padding (px)</label>
+      <input data-ig-pad type="number" min="0" max="8" step="0.5" placeholder="auto" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <p class="mt-1 text-xs text-gray-400">Blank means 1/12 of the size (2 px at 24).</p>
+    </div>
+    <div>
+      <label class="text-sm font-medium text-gray-700">Zoom</label>
+      <select data-ig-zoom class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="8">8x</option>
+        <option value="12">12x</option>
+        <option value="16" selected>16x</option>
+        <option value="20">20x</option>
+        <option value="24">24x</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div>
+      <p class="text-sm font-medium text-gray-700">Preview as</p>
+      <div class="mt-2 space-y-1.5 text-sm text-gray-700">
+        <label class="flex items-center gap-2"><input type="radio" name="ig-view" data-ig-view="vector" checked class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500" />Smooth vector</label>
+        <label class="flex items-center gap-2"><input type="radio" name="ig-view" data-ig-view="px1" class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500" />Real pixels at 1x (standard screen)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="ig-view" data-ig-view="px2" class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500" />Real pixels at 2x (retina screen)</label>
+      </div>
+    </div>
+    <div>
+      <p class="text-sm font-medium text-gray-700">Overlays</p>
+      <div class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm text-gray-700">
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="grid" checked class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />Pixel grid</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="live" checked class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />Live area</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="keysq" checked class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />Square keyline</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="keycir" checked class="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500" />Circle keyline</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="keyport" class="h-4 w-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500" />Tall keyline</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="keyland" class="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500" />Wide keyline</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="center" checked class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />Center lines</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="ink" checked class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500" />Artwork bounds</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-ig-ov="marks" checked class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500" />Problem marks</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Result -->
+  <p class="mt-8 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Result</p>
+  <div class="mt-2 rounded-xl border border-gray-200 bg-gray-50 p-4">
+    <p data-ig-empty class="py-8 text-center text-sm text-gray-400">Paste an SVG above to see it on the grid.</p>
+    <div data-ig-stage class="hidden">
+      <div class="flex justify-center overflow-x-auto">
+        <canvas data-ig-canvas class="max-w-full border border-gray-300 bg-white" width="384" height="384"></canvas>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-500">
+        <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-indigo-500"></span>Live area</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-blue-500"></span>Square</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-green-500"></span>Circle</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500"></span>Tall</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-purple-500"></span>Wide</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-red-500"></span>Artwork bounds and problems</span>
+      </div>
+    </div>
+  </div>
+
+  <div data-ig-cards class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+
+  <div data-ig-findings-wrap class="mt-6 hidden">
+    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Findings</p>
+    <ul data-ig-findings class="mt-2 space-y-2"></ul>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <button type="button" data-ig-copy class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-400 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <svg data-ig-ci class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 2h6v4H9z"/></svg>
+        <svg data-ig-ck class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        <span data-ig-cl>Copy report</span>
+      </button>
+      <button type="button" data-ig-png class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v4h16v-4M12 4v12m0 0-4-4m4 4 4-4"/></svg>
+        Download preview PNG
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Sev = "error" | "warn" | "note" | "ok";
+  type Pt = { x: number; y: number };
+  type Anchor = { p: Pt; label: string };
+  type Seg = { a: Pt; b: Pt; stroke: number | null; label: string };
+  type Finding = { sev: Sev; title: string; detail: string };
+  type Inh = { fill: string; stroke: string; sw: number };
+  type Model = {
+    svg: Element;
+    vb: { x: number; y: number; w: number; h: number };
+    hasViewBox: boolean;
+    anchors: Anchor[];
+    segs: Seg[];
+    strokeWidths: number[];
+    skippedTransform: number;
+    useCount: number;
+    hasStyleTag: boolean;
+    crispEdges: boolean;
+  };
+  type Ink = { x0: number; y0: number; x1: number; y1: number };
+  type Blur = { a: Pt; b: Pt; label: string; fix: string };
+  type Analysis = {
+    N: number;
+    k: number;
+    ox: number;
+    oy: number;
+    pad: number;
+    whole: number;
+    half: number;
+    off: number;
+    edges: number;
+    crisp: number;
+    halfEdges: number;
+    blurry: number;
+    fracStroke: number;
+    offPts: { p: Pt; label: string; fix: string }[];
+    outPts: { p: Pt; label: string }[];
+    blur: Blur[];
+    strokesPx: number[];
+  };
+
+  const SAMPLE_CLEAN =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n' +
+    '  <path d="M3 11l9-7 9 7"/>\n' +
+    '  <path d="M5 10v10h14V10"/>\n' +
+    '  <path d="M10 20v-6h4v6"/>\n' +
+    "</svg>";
+
+  const SAMPLE_BAD =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\n' +
+    '  <path d="M2.7 11.4l9.3-7.6 9.3 7.6"/>\n' +
+    '  <path d="M5.3 10v10.2h13.4V10"/>\n' +
+    '  <path d="M10.2 20.2v-6h3.6v6"/>\n' +
+    '  <path d="M16 6h3" stroke-width="1"/>\n' +
+    "</svg>";
+
+  const SKIP = new Set(["defs", "clippath", "mask", "symbol", "style", "title", "desc", "metadata", "lineargradient", "radialgradient", "pattern", "filter", "marker", "script", "foreignobject"]);
+  const SHAPES = new Set(["rect", "line", "polyline", "polygon", "circle", "ellipse", "path"]);
+  const EPS = 0.02;
+
+  const KEY = {
+    square: "#3b82f6",
+    circle: "#22c55e",
+    port: "#f59e0b",
+    land: "#a855f7",
+    live: "#6366f1",
+    red: "#ef4444",
+  };
+
+  function qual(v: number): "int" | "half" | "off" {
+    const f = Math.abs(v - Math.round(v));
+    if (f < EPS) return "int";
+    if (Math.abs(f - 0.5) < EPS) return "half";
+    return "off";
+  }
+
+  const fmt = (v: number) => String(Math.round(v * 100) / 100);
+
+  // ---------- SVG reading ----------
+  function prop(el: Element, key: string): string | null {
+    const st = el.getAttribute("style");
+    if (st) {
+      for (const part of st.split(";")) {
+        const i = part.indexOf(":");
+        if (i > 0 && part.slice(0, i).trim() === key) return part.slice(i + 1).trim();
+      }
+    }
+    const a = el.getAttribute(key);
+    return a === null ? null : a.trim();
+  }
+
+  function num(el: Element, name: string, def = 0): number {
+    const v = parseFloat(el.getAttribute(name) || "");
+    return Number.isFinite(v) ? v : def;
+  }
+
+  function parsePath(d: string): { anchors: Pt[]; segs: [Pt, Pt][] } {
+    const anchors: Pt[] = [];
+    const segs: [Pt, Pt][] = [];
+    const n = d.length;
+    const numRe = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
+    let i = 0;
+    let cmd = "";
+    let x = 0;
+    let y = 0;
+    let sx = 0;
+    let sy = 0;
+    const skip = () => {
+      while (i < n && (d[i] === " " || d[i] === "," || d[i] === "\n" || d[i] === "\t" || d[i] === "\r")) i++;
+    };
+    const readNum = (): number | null => {
+      skip();
+      numRe.lastIndex = i;
+      const m = numRe.exec(d);
+      if (!m) return null;
+      i += m[0].length;
+      return parseFloat(m[0]);
+    };
+    const readFlag = (): number | null => {
+      skip();
+      if (d[i] === "0" || d[i] === "1") {
+        const v = d[i] === "1" ? 1 : 0;
+        i++;
+        return v;
+      }
+      return null;
+    };
+    const counts: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7 };
+    while (true) {
+      skip();
+      if (i >= n) break;
+      const c = d[i];
+      if (/[a-zA-Z]/.test(c)) {
+        cmd = c;
+        i++;
+        if (cmd === "Z" || cmd === "z") {
+          if (x !== sx || y !== sy) segs.push([{ x, y }, { x: sx, y: sy }]);
+          x = sx;
+          y = sy;
+          continue;
+        }
+      } else if (!cmd) {
+        break;
+      }
+      const up = cmd.toUpperCase();
+      const rel = cmd !== up;
+      const need = counts[up];
+      if (!need) break;
+      const a: number[] = [];
+      let bad = false;
+      for (let j = 0; j < need; j++) {
+        const v = up === "A" && (j === 3 || j === 4) ? readFlag() : readNum();
+        if (v === null) {
+          bad = true;
+          break;
+        }
+        a.push(v);
+      }
+      if (bad) break;
+      let nx = x;
+      let ny = y;
+      if (up === "H") nx = rel ? x + a[0] : a[0];
+      else if (up === "V") ny = rel ? y + a[0] : a[0];
+      else {
+        const ex = a[need - 2];
+        const ey = a[need - 1];
+        nx = rel ? x + ex : ex;
+        ny = rel ? y + ey : ey;
+      }
+      if (up === "M") {
+        sx = nx;
+        sy = ny;
+        cmd = rel ? "l" : "L";
+      } else if (up === "L" || up === "H" || up === "V") {
+        segs.push([{ x, y }, { x: nx, y: ny }]);
+      }
+      x = nx;
+      y = ny;
+      anchors.push({ x, y });
+    }
+    return { anchors, segs };
+  }
+
+  function describe(el: Element, tag: string): string {
+    const id = el.getAttribute("id");
+    let body = "";
+    if (tag === "path") body = el.getAttribute("d") || "";
+    else if (tag === "polyline" || tag === "polygon") body = el.getAttribute("points") || "";
+    else if (tag === "rect") body = "x=" + (el.getAttribute("x") || 0) + " y=" + (el.getAttribute("y") || 0);
+    else if (tag === "circle") body = "cx=" + (el.getAttribute("cx") || 0) + " cy=" + (el.getAttribute("cy") || 0);
+    else if (tag === "ellipse") body = "cx=" + (el.getAttribute("cx") || 0) + " cy=" + (el.getAttribute("cy") || 0);
+    else if (tag === "line") body = el.getAttribute("x1") + "," + el.getAttribute("y1") + " to " + el.getAttribute("x2") + "," + el.getAttribute("y2");
+    body = body.replace(/\s+/g, " ").trim();
+    if (body.length > 30) body = body.slice(0, 30) + "...";
+    return tag + (id ? "#" + id : "") + (body ? ' "' + body + '"' : "");
+  }
+
+  function addShape(m: Model, el: Element, tag: string, inh: Inh) {
+    const stroked = inh.stroke !== "none" && inh.stroke !== "transparent" && inh.sw > 0;
+    const filled = inh.fill !== "none" && inh.fill !== "transparent";
+    if (!stroked && !filled) return;
+    const sw = stroked ? inh.sw : null;
+    if (stroked) m.strokeWidths.push(inh.sw);
+    const label = describe(el, tag);
+    const addA = (x: number, y: number) => m.anchors.push({ p: { x, y }, label });
+    const addS = (a: Pt, b: Pt) => m.segs.push({ a, b, stroke: sw, label });
+    if (tag === "rect") {
+      const x = num(el, "x");
+      const y = num(el, "y");
+      const w = num(el, "width");
+      const h = num(el, "height");
+      const c = [
+        { x, y },
+        { x: x + w, y },
+        { x: x + w, y: y + h },
+        { x, y: y + h },
+      ];
+      c.forEach((p) => addA(p.x, p.y));
+      for (let i = 0; i < 4; i++) addS(c[i], c[(i + 1) % 4]);
+    } else if (tag === "line") {
+      const a = { x: num(el, "x1"), y: num(el, "y1") };
+      const b = { x: num(el, "x2"), y: num(el, "y2") };
+      addA(a.x, a.y);
+      addA(b.x, b.y);
+      addS(a, b);
+    } else if (tag === "polyline" || tag === "polygon") {
+      const v = (el.getAttribute("points") || "").match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
+      const pts: Pt[] = [];
+      for (let i = 0; i + 1 < v.length; i += 2) pts.push({ x: parseFloat(v[i]), y: parseFloat(v[i + 1]) });
+      pts.forEach((p) => addA(p.x, p.y));
+      for (let i = 0; i + 1 < pts.length; i++) addS(pts[i], pts[i + 1]);
+      if (tag === "polygon" && pts.length > 2) addS(pts[pts.length - 1], pts[0]);
+    } else if (tag === "circle" || tag === "ellipse") {
+      const cx = num(el, "cx");
+      const cy = num(el, "cy");
+      const rx = tag === "circle" ? num(el, "r") : num(el, "rx");
+      const ry = tag === "circle" ? num(el, "r") : num(el, "ry");
+      addA(cx - rx, cy);
+      addA(cx + rx, cy);
+      addA(cx, cy - ry);
+      addA(cx, cy + ry);
+    } else if (tag === "path") {
+      const r = parsePath(el.getAttribute("d") || "");
+      r.anchors.forEach((p) => addA(p.x, p.y));
+      r.segs.forEach((s) => addS(s[0], s[1]));
+    }
+  }
+
+  function collect(m: Model, node: Element, inh: Inh, xf: boolean) {
+    for (const el of Array.from(node.children)) {
+      const tag = el.tagName.toLowerCase().replace(/^.*:/, "");
+      if (SKIP.has(tag)) {
+        if (tag === "style") m.hasStyleTag = true;
+        continue;
+      }
+      const sw = parseFloat(prop(el, "stroke-width") || "");
+      const next: Inh = {
+        fill: prop(el, "fill") ?? inh.fill,
+        stroke: prop(el, "stroke") ?? inh.stroke,
+        sw: Number.isFinite(sw) ? sw : inh.sw,
+      };
+      if (el.getAttribute("shape-rendering") === "crispEdges") m.crispEdges = true;
+      const xfNow = xf || (el.getAttribute("transform") || "").trim() !== "";
+      if (tag === "g" || tag === "a" || tag === "svg") {
+        collect(m, el, next, xfNow);
+        continue;
+      }
+      if (tag === "use") {
+        m.useCount++;
+        continue;
+      }
+      if (!SHAPES.has(tag)) continue;
+      if (xfNow) {
+        m.skippedTransform++;
+        continue;
+      }
+      addShape(m, el, tag, next);
+    }
+  }
+
+  function readModel(text: string): Model | string {
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    const svg = doc.documentElement;
+    if (!svg || doc.querySelector("parsererror") || svg.tagName.toLowerCase().replace(/^.*:/, "") !== "svg") {
+      return "That text is not valid SVG. It must be one complete svg element with matching tags.";
+    }
+    const vbAttr = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+    let hasViewBox = vbAttr.length === 4 && vbAttr.every((v) => Number.isFinite(v)) && vbAttr[2] > 0 && vbAttr[3] > 0;
+    let vb = { x: 0, y: 0, w: 24, h: 24 };
+    if (hasViewBox) vb = { x: vbAttr[0], y: vbAttr[1], w: vbAttr[2], h: vbAttr[3] };
+    else {
+      const w = parseFloat(svg.getAttribute("width") || "");
+      const h = parseFloat(svg.getAttribute("height") || "");
+      if (w > 0 && h > 0) vb = { x: 0, y: 0, w, h };
+    }
+    const m: Model = {
+      svg,
+      vb,
+      hasViewBox,
+      anchors: [],
+      segs: [],
+      strokeWidths: [],
+      skippedTransform: 0,
+      useCount: 0,
+      hasStyleTag: false,
+      crispEdges: svg.getAttribute("shape-rendering") === "crispEdges",
+    };
+    const sw = parseFloat(prop(svg, "stroke-width") || "");
+    collect(m, svg, { fill: prop(svg, "fill") ?? "#000", stroke: prop(svg, "stroke") ?? "none", sw: Number.isFinite(sw) ? sw : 1 }, false);
+    return m;
+  }
+
+  // ---------- analysis ----------
+  function analyze(m: Model, N: number, padIn: number | null): Analysis {
+    const mx = Math.max(m.vb.w, m.vb.h);
+    const k = N / mx;
+    const ox = (N - m.vb.w * k) / 2;
+    const oy = (N - m.vb.h * k) / 2;
+    const toPx = (p: Pt): Pt => ({ x: (p.x - m.vb.x) * k + ox, y: (p.y - m.vb.y) * k + oy });
+    const an: Analysis = {
+      N, k, ox, oy,
+      pad: padIn === null ? N / 12 : padIn,
+      whole: 0, half: 0, off: 0,
+      edges: 0, crisp: 0, halfEdges: 0, blurry: 0, fracStroke: 0,
+      offPts: [], outPts: [], blur: [],
+      strokesPx: m.strokeWidths.map((w) => w * k),
+    };
+    for (const a of m.anchors) {
+      const p = toPx(a.p);
+      if (p.x < -0.05 || p.y < -0.05 || p.x > N + 0.05 || p.y > N + 0.05) an.outPts.push({ p, label: a.label });
+      const qx = qual(p.x);
+      const qy = qual(p.y);
+      if (qx === "off" || qy === "off") {
+        an.off++;
+        an.offPts.push({ p, label: a.label, fix: "(" + fmt(Math.round(p.x * 2) / 2) + ", " + fmt(Math.round(p.y * 2) / 2) + ")" });
+      } else if (qx === "half" || qy === "half") an.half++;
+      else an.whole++;
+    }
+    for (const s of m.segs) {
+      const a = toPx(s.a);
+      const b = toPx(s.b);
+      const horiz = Math.abs(a.y - b.y) < 1e-4 && Math.abs(a.x - b.x) > 1e-4;
+      const vert = Math.abs(a.x - b.x) < 1e-4 && Math.abs(a.y - b.y) > 1e-4;
+      if (!horiz && !vert) continue;
+      const c = horiz ? a.y : a.x;
+      const axis = horiz ? "y" : "x";
+      if (s.stroke !== null) {
+        const sw = s.stroke * k;
+        if (Math.abs(sw - Math.round(sw)) > EPS || sw < 0.5) {
+          an.fracStroke++;
+          continue;
+        }
+        const lower = c - sw / 2;
+        an.edges++;
+        if (Math.abs(lower - Math.round(lower)) < EPS) an.crisp++;
+        else {
+          an.blurry++;
+          an.blur.push({ a, b, label: s.label, fix: axis + " " + fmt(c) + " should be " + fmt(Math.round(lower) + sw / 2) + " (" + fmt(sw) + " px stroke)" });
+        }
+      } else {
+        an.edges++;
+        const qq = qual(c);
+        if (qq === "int") an.crisp++;
+        else if (qq === "half") an.halfEdges++;
+        else {
+          an.blurry++;
+          an.blur.push({ a, b, label: s.label, fix: axis + " " + fmt(c) + " should be " + fmt(Math.round(c)) });
+        }
+      }
+    }
+    return an;
+  }
+
+  function keylines(N: number) {
+    const f = N / 24;
+    return [
+      { id: "square", name: "Square", w: 18 * f, h: 18 * f, color: KEY.square, circle: false },
+      { id: "circle", name: "Circle", w: 20 * f, h: 20 * f, color: KEY.circle, circle: true },
+      { id: "port", name: "Tall rectangle", w: 16 * f, h: 20 * f, color: KEY.port, circle: false },
+      { id: "land", name: "Wide rectangle", w: 20 * f, h: 16 * f, color: KEY.land, circle: false },
+    ];
+  }
+
+  function closestKeyline(N: number, w: number, h: number) {
+    const tol = 0.75 * (N / 24);
+    const rows = keylines(N).map((kl) => ({ kl, over: Math.max(w - kl.w, h - kl.h), dist: Math.abs(w - kl.w) + Math.abs(h - kl.h) }));
+    const fits = rows.filter((r) => r.over <= tol).sort((a, b) => a.dist - b.dist);
+    if (fits.length) return { kl: fits[0].kl, over: Math.max(0, fits[0].over), fits: true };
+    const best = rows.sort((a, b) => a.over - b.over)[0];
+    return { kl: best.kl, over: best.over, fits: false };
+  }
+
+  function buildFindings(m: Model, an: Analysis, ink: Ink | null, inkFailed: boolean): Finding[] {
+    const f: Finding[] = [];
+    const N = an.N;
+    const u = N / 24;
+    if (!m.hasViewBox) f.push({ sev: "error", title: "No viewBox", detail: "Without a viewBox the icon cannot scale cleanly. A size of " + fmt(m.vb.w) + " x " + fmt(m.vb.h) + " was assumed from width and height (or 24 x 24). Add viewBox=\"0 0 " + fmt(m.vb.w) + " " + fmt(m.vb.h) + "\"." });
+    if (Math.abs(m.vb.w - m.vb.h) > 0.01) f.push({ sev: "warn", title: "viewBox is not square", detail: "The viewBox is " + fmt(m.vb.w) + " x " + fmt(m.vb.h) + ". Icon sets use square canvases; this one is centered on a square grid for the check." });
+    if (Math.abs(an.k - 1) > 0.001) f.push({ sev: "note", title: "Scaled to " + N + " px", detail: "One viewBox unit equals " + fmt(an.k) + " px here, so every coordinate is multiplied by " + fmt(an.k) + ". An icon that is on-grid in its own units usually is not on-grid after scaling." });
+    if (an.outPts.length) f.push({ sev: "error", title: an.outPts.length + " point(s) outside the canvas", detail: "These anchor points lie beyond the edge and will be clipped: " + an.outPts.slice(0, 4).map((o) => o.label).join("; ") + "." });
+    if (inkFailed) f.push({ sev: "note", title: "Artwork bounds unavailable", detail: "The browser would not let this page read the rendered pixels, so bounds, centering and keyline checks were skipped." });
+    if (ink) {
+      const w = ink.x1 - ink.x0;
+      const h = ink.y1 - ink.y0;
+      const touch = ink.x0 < 0.2 || ink.y0 < 0.2 || ink.x1 > N - 0.2 || ink.y1 > N - 0.2;
+      if (touch) f.push({ sev: "error", title: "Artwork touches the canvas edge", detail: "Painted pixels reach the outer edge, so strokes or shapes are probably being clipped. Move the artwork in or enlarge the viewBox." });
+      const lo = an.pad;
+      const hi = N - an.pad;
+      const bleed = Math.max(lo - ink.x0, lo - ink.y0, ink.x1 - hi, ink.y1 - hi);
+      if (!touch && bleed > 0.25 * u) f.push({ sev: "note", title: "Artwork enters the padding (" + fmt(bleed) + " px)", detail: "Design systems usually keep content inside the live area, but allow tall, wide or round shapes to bleed a little into the padding for optical balance. It must never pass the canvas edge." });
+      const dx = (ink.x0 + ink.x1) / 2 - N / 2;
+      const dy = (ink.y0 + ink.y1) / 2 - N / 2;
+      if (Math.abs(dx) > 0.5 * u || Math.abs(dy) > 0.5 * u) f.push({ sev: "warn", title: "Off-center by " + fmt(dx) + " px across, " + fmt(dy) + " px down", detail: "The artwork's bounding box is not centered on the canvas. Lopsided shapes such as arrows are sometimes nudged on purpose for optical balance; otherwise re-center." });
+      const cl = closestKeyline(N, w, h);
+      const best = cl.kl;
+      const under = Math.min(w / best.w, h / best.h);
+      if (!cl.fits) f.push({ sev: "warn", title: "Larger than every keyline", detail: "Artwork is " + fmt(w) + " x " + fmt(h) + " px. Even the closest keyline (" + best.name.toLowerCase() + ", " + fmt(best.w) + " x " + fmt(best.h) + ") is smaller by " + fmt(cl.over) + " px, so this icon will look heavier than neighbors drawn to the keylines." });
+      else if (under < 0.7) f.push({ sev: "note", title: "Small for its closest keyline", detail: "Artwork is " + fmt(w) + " x " + fmt(h) + " px against a " + best.name.toLowerCase() + " keyline of " + fmt(best.w) + " x " + fmt(best.h) + ". It may look lighter than its neighbors." });
+    }
+    const sw = an.strokesPx;
+    if (sw.length) {
+      const uniq = Array.from(new Set(sw.map((v) => Math.round(v * 20) / 20)));
+      if (uniq.length > 1) f.push({ sev: "warn", title: "Mixed stroke widths", detail: "Strokes of " + uniq.map((v) => fmt(v) + " px").join(", ") + " are used together. One icon should normally use a single stroke width." });
+    }
+    if (an.fracStroke) f.push({ sev: "note", title: "Fractional stroke width", detail: "At " + N + " px, some strokes are not a whole number of pixels wide (" + sw.filter((v) => Math.abs(v - Math.round(v)) > EPS).map(fmt).filter((v, i, a) => a.indexOf(v) === i).join(", ") + " px), so their edges cannot both land on pixel boundaries. Those straight edges were not graded." });
+    if (an.blurry) {
+      const ex = an.blur.slice(0, 6).map((b) => b.label + ": " + b.fix).join(" | ");
+      f.push({ sev: "warn", title: an.blurry + " straight edge(s) will render soft at 1x", detail: "Horizontal and vertical edges should start on a pixel boundary. " + ex + (an.blur.length > 6 ? " | and " + (an.blur.length - 6) + " more." : ".") });
+    }
+    if (an.halfEdges) f.push({ sev: "note", title: an.halfEdges + " filled edge(s) sit on half pixels", detail: "They are sharp on 2x screens but soft on 1x screens. Move them to whole units if 1x matters." });
+    if (an.off) {
+      const ex = an.offPts.slice(0, 5).map((o) => o.label + " near " + o.fix).join(" | ");
+      f.push({ sev: "warn", title: an.off + " anchor point(s) are off the half-unit grid", detail: "Points not on whole or half units are the usual source of wobbly corners. Nearest snaps: " + ex + (an.offPts.length > 5 ? " | and " + (an.offPts.length - 5) + " more." : ".") });
+    }
+    if (m.skippedTransform) f.push({ sev: "note", title: m.skippedTransform + " transformed shape(s) skipped", detail: "Shapes inside a transform attribute are drawn in the preview but their coordinates are not graded. Bake the transform into the paths first." });
+    if (m.useCount) f.push({ sev: "note", title: m.useCount + " use element(s) not analyzed", detail: "Referenced shapes are drawn but not graded. Inline them to check their coordinates." });
+    if (m.hasStyleTag) f.push({ sev: "note", title: "Style block ignored", detail: "CSS inside a style element is applied when drawing but not read by the coordinate checks. Stroke widths set only in CSS are not graded." });
+    if (m.crispEdges) f.push({ sev: "note", title: "shape-rendering is crispEdges", detail: "This turns anti-aliasing off everywhere, which keeps straight edges hard but makes circles and diagonals jagged. Fix the coordinates instead." });
+    if (!f.some((x) => x.sev === "error" || x.sev === "warn")) f.unshift({ sev: "ok", title: "No alignment problems found at " + N + " px", detail: "Straight edges, anchor points and bounds passed. Check the pixel preview too, since curves are not graded." });
+    return f;
+  }
+
+  // ---------- widget ----------
+  function initIconGrid(root: HTMLElement) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const code = q<HTMLTextAreaElement>("[data-ig-code]");
+    const fileIn = q<HTMLInputElement>("[data-ig-file]");
+    const status = q<HTMLElement>("[data-ig-status]");
+    const errBox = q<HTMLElement>("[data-ig-error]");
+    const sizeSel = q<HTMLSelectElement>("[data-ig-size]");
+    const padIn = q<HTMLInputElement>("[data-ig-pad]");
+    const zoomSel = q<HTMLSelectElement>("[data-ig-zoom]");
+    const empty = q<HTMLElement>("[data-ig-empty]");
+    const stage = q<HTMLElement>("[data-ig-stage]");
+    const canvas = q<HTMLCanvasElement>("[data-ig-canvas]");
+    const cards = q<HTMLElement>("[data-ig-cards]");
+    const fWrap = q<HTMLElement>("[data-ig-findings-wrap]");
+    const fList = q<HTMLElement>("[data-ig-findings]");
+    const views = Array.from(root.querySelectorAll<HTMLInputElement>("[data-ig-view]"));
+    const overlays = Array.from(root.querySelectorAll<HTMLInputElement>("[data-ig-ov]"));
+    const ctx = canvas.getContext("2d")!;
+
+    let model: Model | null = null;
+    let an: Analysis | null = null;
+    let ink: Ink | null = null;
+    let findings: Finding[] = [];
+    let imgCache = new Map<string, HTMLImageElement>();
+    let runToken = 0;
+    let drawToken = 0;
+    let timer = 0;
+
+    const ov = (id: string) => !!overlays.find((o) => o.dataset.igOv === id)?.checked;
+    const viewMode = () => views.find((v) => v.checked)?.dataset.igView || "vector";
+    const effZoom = () => (an ? Math.max(4, Math.min(Number(zoomSel.value), Math.floor(560 / an.N))) : 16);
+
+    function showError(msg: string) {
+      errBox.textContent = msg;
+      errBox.classList.toggle("hidden", !msg);
+    }
+
+    function renderSvgImage(px: number): Promise<HTMLImageElement> {
+      const key = String(px);
+      const hit = imgCache.get(key);
+      if (hit) return Promise.resolve(hit);
+      const clone = model!.svg.cloneNode(true) as Element;
+      clone.setAttribute("width", String(px));
+      clone.setAttribute("height", String(px));
+      if (!model!.hasViewBox) clone.setAttribute("viewBox", model!.vb.x + " " + model!.vb.y + " " + model!.vb.w + " " + model!.vb.h);
+      if (!clone.getAttribute("xmlns")) clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(blob);
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => {
+          URL.revokeObjectURL(url);
+          imgCache.set(key, im);
+          res(im);
+        };
+        im.onerror = () => {
+          URL.revokeObjectURL(url);
+          rej(new Error("image load failed"));
+        };
+        im.src = url;
+      });
+    }
+
+    async function measureInk(N: number): Promise<Ink | null> {
+      const S = 8;
+      const W = N * S;
+      const im = await renderSvgImage(W);
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = W;
+      const cx = c.getContext("2d", { willReadFrequently: true })!;
+      cx.drawImage(im, 0, 0, W, W);
+      const d = cx.getImageData(0, 0, W, W).data;
+      let x0 = W;
+      let y0 = W;
+      let x1 = -1;
+      let y1 = -1;
+      for (let y = 0; y < W; y++) {
+        for (let x = 0; x < W; x++) {
+          if (d[(y * W + x) * 4 + 3] > 24) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+      }
+      if (x1 < 0) return null;
+      return { x0: x0 / S, y0: y0 / S, x1: (x1 + 1) / S, y1: (y1 + 1) / S };
+    }
+
+    function renderCards() {
+      if (!an) return;
+      const list: [string, string][] = [["Test size", an.N + " px (scale " + fmt(an.k) + ")"]];
+      if (ink) {
+        const w = ink.x1 - ink.x0;
+        const h = ink.y1 - ink.y0;
+        list.push(["Artwork size", fmt(w) + " x " + fmt(h) + " px"]);
+        list.push(["Offset from center", fmt((ink.x0 + ink.x1) / 2 - an.N / 2) + ", " + fmt((ink.y0 + ink.y1) / 2 - an.N / 2) + " px"]);
+        const cl = closestKeyline(an.N, w, h);
+        list.push([cl.fits ? "Fits keyline" : "Closest keyline", cl.kl.name + " " + fmt(cl.kl.w) + " x " + fmt(cl.kl.h)]);
+      }
+      list.push(["Crisp straight edges", an.edges ? an.crisp + " of " + an.edges : "none to grade"]);
+      const tot = an.whole + an.half + an.off;
+      list.push(["Anchor points", tot ? an.whole + " whole, " + an.half + " half, " + an.off + " off" : "none"]);
+      cards.replaceChildren();
+      for (const [label, value] of list) {
+        const box = document.createElement("div");
+        box.className = "rounded-lg border border-gray-200 bg-white p-3";
+        const l = document.createElement("p");
+        l.className = "text-xs text-gray-400";
+        l.textContent = label;
+        const v = document.createElement("p");
+        v.className = "mt-0.5 text-sm font-semibold text-gray-800";
+        v.textContent = value;
+        box.appendChild(l);
+        box.appendChild(v);
+        cards.appendChild(box);
+      }
+    }
+
+    const CHIP: Record<Sev, string> = {
+      error: "bg-red-100 text-red-800",
+      warn: "bg-amber-100 text-amber-800",
+      note: "bg-slate-100 text-slate-700",
+      ok: "bg-green-100 text-green-800",
+    };
+    const CHIP_LABEL: Record<Sev, string> = { error: "Error", warn: "Warning", note: "Note", ok: "Pass" };
+
+    function renderFindings() {
+      fList.replaceChildren();
+      for (const f of findings) {
+        const li = document.createElement("li");
+        li.className = "rounded-lg border border-gray-200 p-3";
+        const top = document.createElement("div");
+        top.className = "flex items-center gap-2";
+        const chip = document.createElement("span");
+        chip.className = "rounded px-1.5 py-0.5 text-xs font-semibold " + CHIP[f.sev];
+        chip.textContent = CHIP_LABEL[f.sev];
+        const t = document.createElement("span");
+        t.className = "text-sm font-semibold text-gray-800";
+        t.textContent = f.title;
+        top.appendChild(chip);
+        top.appendChild(t);
+        const p = document.createElement("p");
+        p.className = "mt-1 text-sm text-gray-600";
+        p.textContent = f.detail;
+        li.appendChild(top);
+        li.appendChild(p);
+        fList.appendChild(li);
+      }
+      fWrap.classList.remove("hidden");
+    }
+
+    // ----- drawing -----
+    async function redraw() {
+      if (!model || !an) return;
+      const my = ++drawToken;
+      const N = an.N;
+      const Z = effZoom();
+      const W = N * Z;
+      const mode = viewMode();
+      let im: HTMLImageElement;
+      try {
+        im = await renderSvgImage(mode === "vector" ? W : mode === "px1" ? N : N * 2);
+      } catch {
+        showError("The browser could not draw this SVG, so only the text checks ran.");
+        return;
+      }
+      if (my !== drawToken) return;
+      canvas.width = W;
+      canvas.height = W;
+      canvas.style.width = W + "px";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, W);
+      if (mode === "vector") {
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(im, 0, 0, W, W);
+      } else {
+        const s = mode === "px1" ? N : N * 2;
+        const t = document.createElement("canvas");
+        t.width = s;
+        t.height = s;
+        t.getContext("2d")!.drawImage(im, 0, 0, s, s);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(t, 0, 0, W, W);
+      }
+      const pad = an.pad;
+      if (ov("live")) {
+        ctx.fillStyle = "rgba(99,102,241,0.07)";
+        ctx.fillRect(0, 0, W, pad * Z);
+        ctx.fillRect(0, W - pad * Z, W, pad * Z);
+        ctx.fillRect(0, pad * Z, pad * Z, W - 2 * pad * Z);
+        ctx.fillRect(W - pad * Z, pad * Z, pad * Z, W - 2 * pad * Z);
+      }
+      if (ov("grid")) {
+        ctx.strokeStyle = "rgba(100,116,139,0.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const p = Math.round(i * Z) + 0.5;
+          ctx.moveTo(p, 0);
+          ctx.lineTo(p, W);
+          ctx.moveTo(0, p);
+          ctx.lineTo(W, p);
+        }
+        ctx.stroke();
+      }
+      if (ov("live")) {
+        ctx.strokeStyle = KEY.live;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(pad * Z, pad * Z, W - 2 * pad * Z, W - 2 * pad * Z);
+      }
+      for (const kl of keylines(N)) {
+        if (!ov("key" + (kl.id === "port" ? "port" : kl.id === "land" ? "land" : kl.id === "square" ? "sq" : "cir"))) continue;
+        ctx.strokeStyle = kl.color;
+        ctx.lineWidth = 1.5;
+        const cx = W / 2;
+        const cy = W / 2;
+        if (kl.circle) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, (kl.w * Z) / 2, 0, Math.PI * 2);
+          ctx.stroke();
+        } else ctx.strokeRect(cx - (kl.w * Z) / 2, cy - (kl.h * Z) / 2, kl.w * Z, kl.h * Z);
+      }
+      if (ov("center")) {
+        ctx.strokeStyle = "rgba(99,102,241,0.55)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 0);
+        ctx.lineTo(W / 2, W);
+        ctx.moveTo(0, W / 2);
+        ctx.lineTo(W, W / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (ov("ink") && ink) {
+        ctx.strokeStyle = KEY.red;
+        ctx.setLineDash([6, 3]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ink.x0 * Z, ink.y0 * Z, (ink.x1 - ink.x0) * Z, (ink.y1 - ink.y0) * Z);
+        ctx.setLineDash([]);
+      }
+      if (ov("marks")) {
+        ctx.strokeStyle = "rgba(220,38,38,0.75)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (const b of an.blur) {
+          ctx.moveTo(b.a.x * Z, b.a.y * Z);
+          ctx.lineTo(b.b.x * Z, b.b.y * Z);
+        }
+        ctx.stroke();
+        ctx.fillStyle = KEY.red;
+        for (const o of an.offPts) {
+          ctx.beginPath();
+          ctx.arc(o.p.x * Z, o.p.y * Z, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // ----- run -----
+    async function run() {
+      const text = code.value.trim();
+      const my = ++runToken;
+      showError("");
+      if (!text) {
+        model = null;
+        an = null;
+        ink = null;
+        stage.classList.add("hidden");
+        empty.classList.remove("hidden");
+        cards.replaceChildren();
+        fWrap.classList.add("hidden");
+        status.textContent = "";
+        return;
+      }
+      status.textContent = "Analyzing...";
+      const parsed = readModel(text);
+      if (typeof parsed === "string") {
+        showError(parsed);
+        status.textContent = "";
+        return;
+      }
+      model = parsed;
+      imgCache = new Map();
+      const mx = Math.max(model.vb.w, model.vb.h);
+      const N = sizeSel.value === "auto" ? (mx <= 64 ? Math.max(8, Math.round(mx)) : 24) : Number(sizeSel.value);
+      const padV = padIn.value.trim() === "" ? null : Number(padIn.value);
+      an = analyze(model, N, padV !== null && Number.isFinite(padV) ? padV : null);
+      let inkFailed = false;
+      try {
+        ink = await measureInk(N);
+        if (!ink) {
+          findings = [{ sev: "error", title: "Nothing is drawn", detail: "The SVG renders as fully transparent. Check fill and stroke colors and that the shapes sit inside the viewBox." }];
+        }
+      } catch {
+        ink = null;
+        inkFailed = true;
+      }
+      if (my !== runToken) return;
+      if (!(ink === null && !inkFailed)) findings = buildFindings(model, an, ink, inkFailed);
+      empty.classList.add("hidden");
+      stage.classList.remove("hidden");
+      renderCards();
+      renderFindings();
+      status.textContent = "";
+      await redraw();
+    }
+
+    function schedule() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(run, 250);
+    }
+
+    function setCode(v: string) {
+      code.value = v;
+      run();
+    }
+
+    function readFile(f: File) {
+      const r = new FileReader();
+      r.onload = () => setCode(String(r.result || ""));
+      r.readAsText(f);
+    }
+
+    // ----- wiring -----
+    code.addEventListener("input", schedule);
+    sizeSel.addEventListener("change", run);
+    padIn.addEventListener("input", schedule);
+    zoomSel.addEventListener("change", redraw);
+    views.forEach((v) => v.addEventListener("change", redraw));
+    overlays.forEach((o) => o.addEventListener("change", redraw));
+    fileIn.addEventListener("change", () => {
+      const f = fileIn.files && fileIn.files[0];
+      if (f) readFile(f);
+      fileIn.value = "";
+    });
+    code.addEventListener("dragover", (e) => e.preventDefault());
+    code.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer?.files?.[0];
+      if (f) readFile(f);
+    });
+    q<HTMLButtonElement>("[data-ig-sample-clean]").addEventListener("click", () => setCode(SAMPLE_CLEAN));
+    q<HTMLButtonElement>("[data-ig-sample-bad]").addEventListener("click", () => setCode(SAMPLE_BAD));
+    q<HTMLButtonElement>("[data-ig-reset]").addEventListener("click", () => {
+      sizeSel.value = "auto";
+      padIn.value = "";
+      zoomSel.value = "16";
+      views.forEach((v) => (v.checked = v.dataset.igView === "vector"));
+      const on = ["grid", "live", "keysq", "keycir", "center", "ink", "marks"];
+      overlays.forEach((o) => (o.checked = on.includes(o.dataset.igOv || "")));
+      setCode("");
+    });
+
+    const copyBtn = q<HTMLElement>("[data-ig-copy]");
+    const ci = copyBtn.querySelector<SVGElement>("[data-ig-ci]")!;
+    const ck = copyBtn.querySelector<SVGElement>("[data-ig-ck]")!;
+    const cl = copyBtn.querySelector<HTMLElement>("[data-ig-cl]")!;
+    copyBtn.addEventListener("click", async () => {
+      const lines = findings.map((f) => "[" + CHIP_LABEL[f.sev] + "] " + f.title + " - " + f.detail);
+      try {
+        await navigator.clipboard.writeText("Icon grid report (" + (an ? an.N : "?") + " px)\n" + lines.join("\n"));
+      } catch {
+        return;
+      }
+      ci.classList.add("hidden");
+      ck.classList.remove("hidden");
+      cl.textContent = "Copied";
+      setTimeout(() => {
+        ci.classList.remove("hidden");
+        ck.classList.add("hidden");
+        cl.textContent = "Copy report";
+      }, 1500);
+    });
+
+    q<HTMLButtonElement>("[data-ig-png]").addEventListener("click", () => {
+      canvas.toBlob((b) => {
+        if (!b) return;
+        const a = document.createElement("a");
+        const u = URL.createObjectURL(b);
+        a.href = u;
+        a.download = "icon-grid-preview.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 2000);
+      }, "image/png");
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-icon-grid-widget]").forEach(initIconGrid);
+</script>

@@ -118,6 +118,7 @@ import ViewboxAspectRatioCropperWidget from '../../components/tools/ViewboxAspec
 import MultiExportColorVariantGeneratorWidget from '../../components/tools/MultiExportColorVariantGeneratorWidget.astro';
 import MeshGradientCssFallbackGeneratorWidget from '../../components/tools/MeshGradientCssFallbackGeneratorWidget.astro';
 import IconExportKitWidget from '../../components/tools/IconExportKitWidget.astro';
+import IconGridAlignmentDebuggerWidget from '../../components/tools/IconGridAlignmentDebuggerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -247,6 +248,7 @@ const widgets: Record<string, any> = {
   "multi-export-color-variant-generator": MultiExportColorVariantGeneratorWidget,
   "mesh-gradient-css-fallback-generator": MeshGradientCssFallbackGeneratorWidget,
   "icon-export-kit": IconExportKitWidget,
+  "icon-grid-alignment-debugger": IconGridAlignmentDebuggerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

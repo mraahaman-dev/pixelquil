@@ -3547,5 +3547,75 @@
         "answer": "No. The kit is built for websites and installable web apps. macOS .icns files, native app store icon sets, iOS splash screens and Windows tiles are outside its scope."
       }
     ]
+  },
+  {
+    "slug": "icon-grid-alignment-debugger",
+    "category": "svg-tools",
+    "title": "Icon Grid Alignment Debugger: Pixel Grid, Keylines and Blurry Edge Checker",
+    "description": "Debug icon grid alignment: overlay a pixel grid, keylines and live area on your SVG, view real 1x and 2x pixels, and find coordinates that blur.",
+    "badgeColor": "indigo",
+    "iconPath": "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">The icon looks perfect in your editor, then in the interface it is soft on one edge, a little off-center, or visibly heavier than the icons next to it. The Icon Grid Alignment Debugger lays a pixel grid, the live area and keyline shapes over your SVG, shows it as real 1x and 2x pixels, and lists the exact coordinates that cause the trouble. Paste the code, read the pixels, fix the numbers.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h16v16H4zM4 12h16M12 4v16\"/></svg>Why a crisp-looking stroke renders blurry</h3><p class=\"text-slate-600 leading-relaxed\">SVG treats whole-number coordinates as lying between pixels, the same way canvas does. A 1 px stroke centred on <code>y=\"5\"</code> therefore covers half of the pixel row above and half of the row below, and anti-aliasing turns it into a two-pixel gray smear. Centre the same stroke on <code>y=\"5.5\"</code> and it fills exactly one pixel row.</p><p class=\"text-slate-600 leading-relaxed\">The rule that the debugger tests is simple: the edge of the stroke, <code>coordinate - width / 2</code>, must be a whole number. Even widths therefore want whole coordinates and odd widths want half coordinates.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Stroke width</th><th class=\"py-2 pr-4 font-semibold\">Centre line should sit on</th><th class=\"py-2 font-semibold\">Example</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">1 px</td><td class=\"py-2 pr-4\">Half coordinates</td><td class=\"py-2 \"><code>y=\"5.5\"</code> fills row 5</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">2 px</td><td class=\"py-2 pr-4\">Whole coordinates</td><td class=\"py-2 \"><code>y=\"5\"</code> fills rows 4 and 5</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">3 px</td><td class=\"py-2 pr-4\">Half coordinates</td><td class=\"py-2 \"><code>y=\"5.5\"</code> fills rows 4 to 6</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">1.5 px</td><td class=\"py-2 pr-4\">Neither</td><td class=\"py-2 \">Both edges cannot land on pixel boundaries</td></tr></tbody></table></div><p class=\"text-slate-600 leading-relaxed\">Switching on <code>shape-rendering=\"crispEdges\"</code> hides the symptom by turning anti-aliasing off, but it makes circles and diagonals jagged. Moving the coordinates is the better fix, and the red marks on the preview show you which ones.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3zM6 6h12v12H6zM12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z\"/></svg>Keylines, live area and padding: the numbers drawn on the grid</h3><p class=\"text-slate-600 leading-relaxed\">The overlays follow the Material system-icon grid, scaled to the size you choose. At 24 px the live area is 20 x 20 with 2 px of padding, and the keyline shapes are a square of 18 x 18, a circle 20 across, a tall rectangle of 16 x 20 and a wide rectangle of 20 x 16. Icons drawn to the same keylines carry the same visual weight, which is why a round icon is allowed to be wider than a square one.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">System</th><th class=\"py-2 pr-4 font-semibold\">Grid</th><th class=\"py-2 font-semibold\">Live area and keylines</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Material system icons</td><td class=\"py-2 pr-4\">24 px</td><td class=\"py-2 \">20 px live area, 2 px padding; square 18, circle 20, rectangles 16 x 20 and 20 x 16</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Singapore Government Design System</td><td class=\"py-2 pr-4\">24 px</td><td class=\"py-2 \">2 px padding around a 20 x 20 live area; square, circle and rectangle keylines</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Shopify Polaris (admin)</td><td class=\"py-2 pr-4\">20 px</td><td class=\"py-2 \">16 px icon; square 13, circle 14, rectangles 14 x 12</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Meta Horizon OS</td><td class=\"py-2 pr-4\">24 dp, built on 192 px</td><td class=\"py-2 \">Content inside a 20 x 20 live area, small bleed into the padding allowed</td></tr></tbody></table></div><p class=\"text-slate-600 leading-relaxed\">Systems differ, so treat keylines as guidelines. To approximate another system, set the test size and padding yourself: size 20 with padding 2 gives Shopify's 16 px live area, although the keyline outlines keep Material's proportions. When the artwork needs reshaping first, use the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v2m0 14v2M3 12h2m14 0h2M7.05 7.05l1.41 1.41m7.08 7.08 1.41 1.41M16.95 7.05l-1.41 1.41m-7.08 7.08-1.41 1.41\"/></svg>Sharp on a phone, soft on a monitor: 1x against 2x</h3><p class=\"text-slate-600 leading-relaxed\">A half-unit coordinate is half a device pixel on a standard screen but a whole device pixel on a 2x screen. That is why the preview has both modes: an edge on a half coordinate fails at 1x yet looks perfect on retina. If your icons are only ever shown on high-density screens, half units are fine; if desktop monitors matter, aim for whole units wherever the stroke rule allows.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h16M7 16V8m5 8V4m5 12v-6\"/></svg>Testing at 16, 20, 32 and 48 px</h3><p class=\"text-slate-600 leading-relaxed\">Pick a display size and every coordinate is multiplied by size / viewBox width. A 24-unit icon shown at 16 px has a scale of 0.67, so its 2-unit stroke becomes 1.33 px and nothing lines up any more. Some systems draw one 24 px master and scale it down linearly, so soft results at 16 px are expected unless a separate small version is drawn. Use the size selector to see which sizes your icon is actually safe at, and consider a dedicated 16 px redraw when it is not.</p><p class=\"text-slate-600 leading-relaxed\">Preview the result with the pixel modes at 1x and 2x, then compare it against neighbouring icons. For favicon and app-icon exports, continue with the <a href=\"slug:icon-export-kit\" class=\"text-brand-600 hover:underline\">All in One Icon Export Kit</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/></svg>Fixing a failed report, in the right order</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Clear the errors first: a missing viewBox, points outside the canvas, artwork touching the edge.</li><li>Choose one stroke width for the whole icon.</li><li>Snap anchor points to whole units, or to half units when the stroke width is odd. The report prints the nearest snap for each point.</li><li>Fix straight edges using the suggested coordinate shown beside each one.</li><li>Re-center the artwork. Nudge it off-center only when the shape is lopsided and you mean to.</li><li>Return to the 1x pixel view and look at the result, then repeat at your other sizes.</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/></svg>What a clean report does not prove</h3><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\">The coordinate checks grade anchor points and straight horizontal and vertical edges. Curves and arcs are drawn and measured in the bounds, but their control points are not graded. Shapes inside a <code>transform</code>, content pulled in with <code>use</code>, and widths set only in a CSS style block are previewed but not checked, and the report says when that happened. Artwork bounds come from rendering the icon at 8 times size, so very faint anti-aliased pixels are ignored. Keylines are guidelines: a lopsided icon may be nudged on purpose, and the page around the icon can still shift it onto a half pixel. For more tools in this area see <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 11c0-1.1.9-2 2-2s2 .9 2 2v3H8v-3c0-1.1.9-2 2-2s2 .9 2 2zM6 14h12v7H6z\"/></svg>Your SVG stays in this tab</h3><p class=\"text-slate-600 leading-relaxed\">The code is read with the browser's own XML parser and drawn through an image element, which means scripts inside the SVG do not run. Nothing is uploaded, stored or sent to a server, so unreleased icon sets are safe to paste.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Add your icon",
+        "description": "Paste the SVG code, drop an .svg file on the code box, or press one of the two samples to see a clean icon and a misaligned one."
+      },
+      {
+        "title": "Set the test size",
+        "description": "Leave it on Auto to check at the viewBox size, or choose 16, 20, 32, 48 or 64 px to see how the icon behaves when scaled. Change the padding if your system uses something other than one twelfth of the size."
+      },
+      {
+        "title": "Switch to real pixels",
+        "description": "Use the Preview as options to see the icon at 1x and 2x, with the pixel grid on. Soft edges show up as gray smears across two rows or columns."
+      },
+      {
+        "title": "Read the findings",
+        "description": "Errors and warnings come first. Each straight edge or anchor point is named with the value it should have, and the same points are marked in red on the preview."
+      },
+      {
+        "title": "Edit and re-check",
+        "description": "Change the coordinates in the code box and the report updates after a moment. Repeat until the 1x view looks crisp, then copy the report or download the preview PNG."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Why are my SVG icon lines blurry?",
+        "answer": "Whole-number coordinates sit between pixels, so a stroke centred on one covers two half pixels and is anti-aliased into a soft line. The stroke edge, which is the coordinate minus half the width, has to land on a whole number: put 1 px strokes on half coordinates and 2 px strokes on whole coordinates."
+      },
+      {
+        "question": "What are the Material icon keyline sizes?",
+        "answer": "On the 24 px grid the live area is 20 x 20 with 2 px of padding. The keyline shapes are a square of 18 x 18, a circle 20 across, a tall rectangle of 16 x 20 and a wide rectangle of 20 x 16. The debugger scales these to the test size you pick."
+      },
+      {
+        "question": "Should icon coordinates be whole numbers or halves?",
+        "answer": "It depends on the stroke width. Filled shapes want whole numbers on their straight edges. Strokes want whole numbers when the width is even and half numbers when it is odd. Half coordinates also look sharp on 2x screens, but not on 1x screens."
+      },
+      {
+        "question": "Why is my icon blurry only at 16 px?",
+        "answer": "Scaling multiplies every coordinate. A 24-unit icon at 16 px has a scale of 0.67, which turns a 2 px stroke into 1.33 px and moves most points off the pixel grid. Draw a dedicated 16 px version or choose stroke widths that survive the scale."
+      },
+      {
+        "question": "Does it check curves and arcs?",
+        "answer": "Only partly. Curve and arc end points count as anchor points, and the rendered bounds include the full curve, but control points and curved edges are not graded. Straight horizontal and vertical edges get the full stroke and pixel check."
+      },
+      {
+        "question": "Do I have to use these keylines for my own icon set?",
+        "answer": "No. They are guidelines, and design systems differ: Shopify, for example, uses a 20 px grid with 16 px icons. Pick one system, use it for every icon in the set, and set the test size and padding to match."
+      },
+      {
+        "question": "Is my SVG uploaded anywhere?",
+        "answer": "No. The file is parsed and drawn locally in your browser, scripts inside it never run, and nothing is sent to a server."
+      }
+    ]
   }
 ]
