@@ -3477,5 +3477,75 @@
         "answer": "Neither. Copy the CSS before leaving the page."
       }
     ]
+  },
+  {
+    "slug": "icon-export-kit",
+    "category": "svg-tools",
+    "title": "All in One Icon Export Kit: Favicon, Apple Touch and PWA Icons in One ZIP",
+    "description": "Export favicon.ico, Apple touch icon, Android and maskable PWA icons, a manifest and head tags from one SVG or PNG, in one ZIP.",
+    "badgeColor": "sky",
+    "iconPath": "M12 3v12m0 0-4-4m4 4 4-4M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You have one logo and a site that wants a <code>favicon.ico</code>, an Apple touch icon, two Android icons, a maskable icon and a manifest to tie them together. The All in One Icon Export Kit takes a single SVG or PNG, renders every one of those files in your browser, and gives them back as one ZIP with the <code>&lt;link&gt;</code> tags and <code>site.webmanifest</code> already written. Set the padding, background and corner radius once and every size follows.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h16M4 18h10\"/></svg>What lands in the ZIP, file by file</h3><p class=\"text-slate-600 leading-relaxed\">Every file has a different reader, which is why one &quot;favicon&quot; is never enough. The kit ticks the useful set by default and leaves the optional PNG tab icons off.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">File</th><th class=\"py-2 pr-4 font-semibold\">Size</th><th class=\"py-2 font-semibold\">Who reads it</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>favicon.ico</code></td><td class=\"py-2 pr-4\">16, 32, 48 px</td><td class=\"py-2\">Older browsers, RSS readers and any tool that requests <code>/favicon.ico</code> directly</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>icon.svg</code></td><td class=\"py-2 pr-4\">Vector</td><td class=\"py-2\">Modern browsers; your original file, copied unchanged</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>apple-touch-icon.png</code></td><td class=\"py-2 pr-4\">180 x 180</td><td class=\"py-2\">iPhone and iPad when someone adds the page to the home screen</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>icon-192.png</code>, <code>icon-512.png</code></td><td class=\"py-2 pr-4\">192, 512</td><td class=\"py-2\">Chrome and Android: install prompt, home screen, splash screen</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>icon-maskable-512.png</code></td><td class=\"py-2 pr-4\">512 (192 optional)</td><td class=\"py-2\">Android launchers that crop icons to a circle or rounded shape</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>favicon-16x16.png</code> and friends</td><td class=\"py-2 pr-4\">16, 32, 48</td><td class=\"py-2\">Optional PNG tab icons for desktop browsers</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>site.webmanifest</code>, <code>head-tags.html</code></td><td class=\"py-2 pr-4\">Text</td><td class=\"py-2\">The glue: icon list for installs, and the tags to paste into your page head</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z\"/></svg>Maskable icons and the 80% safe zone</h3><p class=\"text-slate-600 leading-relaxed\">Android launchers crop app icons to their own shape. A normal transparent icon ends up as a small square floating inside the shape. A maskable icon fills the whole canvas, and the platform trims it. MDN defines the safe zone as a circle whose diameter is 80% of the icon's smaller side: anything important must sit inside it, and the icon needs an opaque background so no transparent corners show.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">The kit fills the background with your chosen color and scales your artwork with the <em>Artwork size</em> slider. The arithmetic behind the default: a square logo of side <code>s</code> has its corners <code>0.707 x s</code> from the centre, and the safe radius is 40% of the canvas, so a full-square logo needs <code>s</code> of about 57% or less. Round or irregular logos can go bigger, and the preview shows the circular crop so you can judge by eye. If the artwork itself needs adjusting first, open it in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 13l4 4L19 7\"/></svg>Do you really need every size? The short list</h3><p class=\"text-slate-600 leading-relaxed\">No. A widely used minimal setup is <code>favicon.ico</code> at 32 px, one SVG icon, a 180 px Apple icon, and 192 and 512 px icons plus a maskable 512 px version in the manifest. Untick everything else and you have it. Put <code>sizes=&quot;32x32&quot;</code> on the ICO link so Chrome picks the SVG over the ICO when both exist.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 21l-4.35-4.35M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z\"/></svg>Favicon size for Google Search: what the rules say now</h3><p class=\"text-slate-600 leading-relaxed\">Older guides still repeat that a favicon must be a multiple of 48 px. Google's current documentation asks for a square (1:1) image of at least 8 x 8 px, recommends going larger than 48 x 48, accepts any valid favicon format, and wants a stable URL that Googlebot-Image can crawl. Google shows one favicon per hostname, so <code>example.com</code> and <code>shop.example.com</code> can differ but <code>example.com/blog</code> cannot. Changes show up after Google recrawls the home page, which can take days. More search tooling lives in <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO Tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12h6m-6 4h6M7 4h7l5 5v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z\"/></svg>Where to put the files: Astro, plain HTML and site builders</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Unzip the download.</li><li>Copy every file except <code>head-tags.html</code> into your site's root. In Astro that is the <code>public/</code> folder, which is served as-is from the top of the site. Keep <code>favicon.ico</code> at the root, because some tools request it there without reading your HTML.</li><li>Paste the contents of <code>head-tags.html</code> inside the <code>&lt;head&gt;</code> of your base layout so every page gets them.</li><li>Hosted builders such as Webflow ask for a single square image instead; upload your 512 px icon there.</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/></svg>What this kit does not do</h3><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\">It builds web icons. It does not make macOS <code>.icns</code> files, App Store or Play Store artwork, iOS splash screens or Windows tile images. The ICO stores PNG-compressed images, which modern Windows and browsers read; very old software may not. Your SVG is copied unchanged, so a dark-mode rule inside it works in the browser but the PNG files always show the light version. A raster source under 512 px is enlarged and looks soft, and detailed logos lose their fine lines at 16 px, so check the tab previews and simplify the artwork if needed. For more graphics tools see <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 11c0-1.1.9-2 2-2s2 .9 2 2v3H8v-3c0-1.1.9-2 2-2s2 .9 2 2zM6 14h12v7H6z\"/></svg>Local rendering, no upload</h3><p class=\"text-slate-600 leading-relaxed\">Your image is drawn with the browser's canvas, the ICO and the ZIP are assembled in JavaScript on your device, and the download is a local file. No server receives the logo, which matters if the artwork is unreleased branding.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Add your logo",
+        "description": "Drop an SVG (best) or a PNG, JPG or WebP of at least 512 x 512 px onto the box, or press Try a sample to see how it works."
+      },
+      {
+        "title": "Set the look",
+        "description": "Choose padding, an optional corner radius and a background color. The background is always used for the Apple and maskable icons, because those must be opaque."
+      },
+      {
+        "title": "Fit the maskable icon",
+        "description": "Use the Artwork size slider until your logo sits comfortably inside the circular crop shown in the preview."
+      },
+      {
+        "title": "Pick the files",
+        "description": "The defaults cover most sites. Tick the optional PNG tab icons or the 192 px maskable only if you want them, and fill in the name and theme color for the manifest."
+      },
+      {
+        "title": "Download and install",
+        "description": "Press Download ZIP, copy the icon files and manifest into your site root (public/ in Astro), and paste the head tags into your page head."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What favicon sizes do I actually need?",
+        "answer": "A small set covers nearly everything: a 32 px favicon.ico, an SVG icon, a 180 px Apple touch icon, and 192 px and 512 px PNG icons listed in the web app manifest, plus a 512 px maskable icon for Android. The kit includes these by default and lets you add 16, 32 and 48 px PNGs if you prefer."
+      },
+      {
+        "question": "What is a maskable icon and do I need one?",
+        "answer": "A maskable icon fills the entire canvas with an opaque background so Android can crop it to a circle or rounded shape without leaving a small square inside. It matters only if people install your site as an app. Keep the important artwork inside the central circle whose diameter is 80% of the icon."
+      },
+      {
+        "question": "Why is the Apple touch icon background filled in?",
+        "answer": "iOS applies its own rounded corners to the icon, so the kit leaves the image square and fills it with your background color. Transparent areas in a touch icon can end up as a solid color you did not choose, so an opaque icon is the safer choice."
+      },
+      {
+        "question": "What favicon size does Google Search want?",
+        "answer": "Google's current guidelines call for a square image of at least 8 x 8 px and recommend something larger than 48 x 48 px. The old rule of exact multiples of 48 px is no longer in that documentation. The file must be crawlable and the URL stable, and Google decides when to refresh it."
+      },
+      {
+        "question": "Why does my browser still show the old favicon?",
+        "answer": "Browsers cache favicons aggressively. Close and reopen the tab, do a hard refresh, or open the favicon URL directly and reload it. Google Search can take days to pick up a change even after you request indexing of the home page."
+      },
+      {
+        "question": "Are my images uploaded to a server?",
+        "answer": "No. The image is processed in your browser with the canvas API and the ZIP is built locally, so your logo never leaves your device."
+      },
+      {
+        "question": "Can it create .icns files or App Store icons?",
+        "answer": "No. The kit is built for websites and installable web apps. macOS .icns files, native app store icon sets, iOS splash screens and Windows tiles are outside its scope."
+      }
+    ]
   }
 ]

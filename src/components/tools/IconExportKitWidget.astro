@@ -1,0 +1,701 @@
+<div data-icon-kit-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+
+  <!-- 1. Source -->
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Source image</p>
+  <label data-ik-drop class="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 px-4 py-8 text-center transition hover:border-sky-400 hover:bg-sky-50">
+    <svg class="h-8 w-8 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M12 12v9m0-9-3 3m3-3 3 3"/></svg>
+    <span class="mt-2 text-sm font-medium text-gray-700">Drop an SVG or PNG here, or click to browse</span>
+    <span class="mt-1 text-xs text-gray-500">SVG is best. For PNG, JPG or WebP use at least 512 x 512 pixels.</span>
+    <input data-ik-file type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" class="hidden" />
+  </label>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" data-ik-sample class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:border-sky-400 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500">Try a sample</button>
+    <span data-ik-fileinfo class="text-sm text-gray-500"></span>
+    <button type="button" data-ik-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-ik-warn class="mt-3 hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"></p>
+
+  <!-- 2. Look -->
+  <p class="mt-8 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Look</p>
+  <div class="mt-2 grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="flex justify-between text-sm font-medium text-gray-700"><span>Padding</span><span data-ik-pad-val class="text-gray-400">8%</span></label>
+      <input data-ik-pad type="range" min="0" max="30" value="8" class="mt-1 w-full accent-sky-600" />
+    </div>
+    <div>
+      <label class="flex justify-between text-sm font-medium text-gray-700"><span>Corner radius (standard icons)</span><span data-ik-radius-val class="text-gray-400">0%</span></label>
+      <input data-ik-radius type="range" min="0" max="50" value="0" class="mt-1 w-full accent-sky-600" />
+    </div>
+    <div>
+      <label class="flex justify-between text-sm font-medium text-gray-700"><span>Artwork size in maskable icons</span><span data-ik-mask-val class="text-gray-400">60%</span></label>
+      <input data-ik-mask type="range" min="40" max="80" value="60" class="mt-1 w-full accent-sky-600" />
+      <p class="mt-1 text-xs text-gray-400">About 57% keeps even a full square inside the circular safe zone. Round logos can go higher.</p>
+    </div>
+    <div class="space-y-3">
+      <div class="flex items-center gap-3">
+        <input data-ik-bg type="color" value="#ffffff" class="h-9 w-12 cursor-pointer rounded border border-gray-300 bg-white p-0.5" />
+        <span class="text-sm text-gray-700">Background color<span class="block text-xs text-gray-400">Always used for the Apple and maskable icons</span></span>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-gray-700">
+        <input data-ik-fill type="checkbox" class="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" />
+        Also fill the background on standard icons
+      </label>
+    </div>
+  </div>
+
+  <!-- 3. Manifest -->
+  <p class="mt-8 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Manifest details</p>
+  <div class="mt-2 grid gap-4 sm:grid-cols-3">
+    <div>
+      <label class="text-sm font-medium text-gray-700">App or site name</label>
+      <input data-ik-name type="text" value="My App" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+    </div>
+    <div>
+      <label class="text-sm font-medium text-gray-700">Short name</label>
+      <input data-ik-short type="text" value="App" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+    </div>
+    <div class="flex items-end gap-3">
+      <input data-ik-theme type="color" value="#0ea5e9" class="h-9 w-12 cursor-pointer rounded border border-gray-300 bg-white p-0.5" />
+      <span class="pb-1 text-sm text-gray-700">Theme color</span>
+    </div>
+  </div>
+
+  <!-- 4. Files -->
+  <p class="mt-8 text-xs font-semibold uppercase tracking-wide text-gray-400">4. Files to include</p>
+  <div class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="ico" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">favicon.ico</span><span class="block text-xs text-gray-400">16, 32 and 48 px in one file</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="svg" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">icon.svg</span><span class="block text-xs text-gray-400">Your SVG, unchanged (SVG source only)</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="apple" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">apple-touch-icon.png</span><span class="block text-xs text-gray-400">180 x 180, opaque</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="a192" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">icon-192.png</span><span class="block text-xs text-gray-400">Android and PWA home screen</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="a512" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">icon-512.png</span><span class="block text-xs text-gray-400">PWA install and splash</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="m512" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">icon-maskable-512.png</span><span class="block text-xs text-gray-400">Android adaptive shapes</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="m192" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">icon-maskable-192.png</span><span class="block text-xs text-gray-400">Optional smaller maskable</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="png16" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">favicon-16x16.png</span><span class="block text-xs text-gray-400">Optional PNG tab icon</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="png32" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">favicon-32x32.png</span><span class="block text-xs text-gray-400">Optional PNG tab icon</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="png48" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">favicon-48x48.png</span><span class="block text-xs text-gray-400">Optional PNG tab icon</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="manifest" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">site.webmanifest</span><span class="block text-xs text-gray-400">Lists the icons above</span></span></label>
+    <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" data-ik-opt="snippet" checked class="mt-0.5 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500" /><span><span class="font-medium">head-tags.html</span><span class="block text-xs text-gray-400">Link tags to paste in your head</span></span></label>
+  </div>
+
+  <!-- 5. Preview and download -->
+  <div class="mt-8 flex flex-wrap items-center gap-3">
+    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">5. Preview and download</p>
+    <span data-ik-status class="text-xs text-gray-400"></span>
+  </div>
+  <div class="relative mt-2 rounded-xl border border-gray-200 bg-gray-50 p-4">
+    <p data-ik-empty class="py-6 text-center text-sm text-gray-400">Your icons appear here once you add an image.</p>
+    <div data-ik-tabs class="mb-4 hidden flex-wrap gap-3"></div>
+    <div data-ik-grid class="flex flex-wrap items-end gap-5"></div>
+  </div>
+  <p class="mt-2 text-xs text-gray-400">Click any preview to download that single PNG. Maskable icons are shown cropped to a circle, the harshest common mask.</p>
+
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <button type="button" data-ik-zip disabled class="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v4h16v-4M12 4v12m0 0-4-4m4 4 4-4"/></svg>
+      Download ZIP
+    </button>
+    <button type="button" data-ik-copy-head class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-sky-400 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      <svg data-ik-ci class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 2h6v4H9z"/></svg>
+      <svg data-ik-ck class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      <span data-ik-cl>Copy head tags</span>
+    </button>
+    <button type="button" data-ik-copy-manifest class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-sky-400 hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      <svg data-ik-ci class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 2h6v4H9z"/></svg>
+      <svg data-ik-ck class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      <span data-ik-cl>Copy manifest</span>
+    </button>
+  </div>
+
+  <details class="mt-4 rounded-lg border border-gray-200 p-3">
+    <summary class="cursor-pointer text-sm font-medium text-gray-700">Preview head tags</summary>
+    <pre class="mt-2 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-100"><code data-ik-head-code></code></pre>
+  </details>
+  <details class="mt-2 rounded-lg border border-gray-200 p-3">
+    <summary class="cursor-pointer text-sm font-medium text-gray-700">Preview site.webmanifest</summary>
+    <pre class="mt-2 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-100"><code data-ik-manifest-code></code></pre>
+  </details>
+</div>
+
+<script>
+  type Kind = "any" | "apple" | "mask";
+  type Spec = { id: string; file: string; size: number; kind: Kind; label: string };
+
+  const SPECS: Spec[] = [
+    { id: "png16", file: "favicon-16x16.png", size: 16, kind: "any", label: "16 px" },
+    { id: "png32", file: "favicon-32x32.png", size: 32, kind: "any", label: "32 px" },
+    { id: "png48", file: "favicon-48x48.png", size: 48, kind: "any", label: "48 px" },
+    { id: "apple", file: "apple-touch-icon.png", size: 180, kind: "apple", label: "Apple 180" },
+    { id: "a192", file: "icon-192.png", size: 192, kind: "any", label: "Android 192" },
+    { id: "a512", file: "icon-512.png", size: 512, kind: "any", label: "PWA 512" },
+    { id: "m192", file: "icon-maskable-192.png", size: 192, kind: "mask", label: "Maskable 192" },
+    { id: "m512", file: "icon-maskable-512.png", size: 512, kind: "mask", label: "Maskable 512" },
+  ];
+
+  const SAMPLE_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>' +
+    '<circle cx="256" cy="256" r="236" fill="url(#g)"/>' +
+    '<path d="M288 96 168 290h82l-26 126 120-196h-82z" fill="#ffffff"/></svg>';
+
+  // ---------- binary helpers ----------
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(d: Uint8Array): number {
+    let c = 0xffffffff;
+    for (let i = 0; i < d.length; i++) c = CRC_TABLE[(c ^ d[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZip(files: { name: string; data: Uint8Array }[]): Blob {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const parts: Uint8Array[] = [];
+    const central: Uint8Array[] = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name);
+      const len = f.data.length;
+      const crc = crc32(f.data);
+      const lh = new Uint8Array(30 + name.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, len, true);
+      lv.setUint32(22, len, true);
+      lv.setUint16(26, name.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, f.data);
+      const ch = new Uint8Array(46 + name.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, len, true);
+      cv.setUint32(24, len, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint32(42, offset, true);
+      ch.set(name, 46);
+      central.push(ch);
+      offset += lh.length + len;
+    }
+    const cdSize = central.reduce((a, c) => a + c.length, 0);
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, end] as BlobPart[], { type: "application/zip" });
+  }
+
+  function buildIco(images: { size: number; data: Uint8Array }[]): Uint8Array {
+    const n = images.length;
+    let offset = 6 + 16 * n;
+    const total = offset + images.reduce((a, i) => a + i.data.length, 0);
+    const out = new Uint8Array(total);
+    const dv = new DataView(out.buffer);
+    dv.setUint16(0, 0, true);
+    dv.setUint16(2, 1, true);
+    dv.setUint16(4, n, true);
+    images.forEach((im, i) => {
+      const p = 6 + 16 * i;
+      out[p] = im.size >= 256 ? 0 : im.size;
+      out[p + 1] = im.size >= 256 ? 0 : im.size;
+      dv.setUint16(p + 4, 1, true);
+      dv.setUint16(p + 6, 32, true);
+      dv.setUint32(p + 8, im.data.length, true);
+      dv.setUint32(p + 12, offset, true);
+      out.set(im.data, offset);
+      offset += im.data.length;
+    });
+    return out;
+  }
+
+  function download(blob: Blob, name: string) {
+    const a = document.createElement("a");
+    const u = URL.createObjectURL(blob);
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+  }
+
+  function toPngBlob(c: HTMLCanvasElement): Promise<Blob> {
+    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"));
+  }
+
+  async function pngBytes(c: HTMLCanvasElement): Promise<Uint8Array> {
+    return new Uint8Array(await (await toPngBlob(c)).arrayBuffer());
+  }
+
+  function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  // Halve a large raster step by step so tiny icons do not turn into noise.
+  function stepDown(src: CanvasImageSource, sw: number, sh: number, tw: number, th: number) {
+    let cur: CanvasImageSource = src;
+    let cw = sw;
+    let ch = sh;
+    while (cw / 2 >= tw && ch / 2 >= th) {
+      const t = document.createElement("canvas");
+      t.width = Math.max(1, Math.floor(cw / 2));
+      t.height = Math.max(1, Math.floor(ch / 2));
+      const tc = t.getContext("2d")!;
+      tc.imageSmoothingQuality = "high";
+      tc.drawImage(cur, 0, 0, t.width, t.height);
+      cur = t;
+      cw = t.width;
+      ch = t.height;
+    }
+    return { el: cur, w: cw, h: ch };
+  }
+
+  // ---------- widget ----------
+  function initIconKit(root: HTMLElement) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const drop = q<HTMLElement>("[data-ik-drop]");
+    const fileInput = q<HTMLInputElement>("[data-ik-file]");
+    const sampleBtn = q<HTMLButtonElement>("[data-ik-sample]");
+    const resetBtn = q<HTMLButtonElement>("[data-ik-reset]");
+    const fileInfo = q<HTMLElement>("[data-ik-fileinfo]");
+    const warn = q<HTMLElement>("[data-ik-warn]");
+    const padIn = q<HTMLInputElement>("[data-ik-pad]");
+    const radiusIn = q<HTMLInputElement>("[data-ik-radius]");
+    const maskIn = q<HTMLInputElement>("[data-ik-mask]");
+    const bgIn = q<HTMLInputElement>("[data-ik-bg]");
+    const fillIn = q<HTMLInputElement>("[data-ik-fill]");
+    const nameIn = q<HTMLInputElement>("[data-ik-name]");
+    const shortIn = q<HTMLInputElement>("[data-ik-short]");
+    const themeIn = q<HTMLInputElement>("[data-ik-theme]");
+    const padVal = q<HTMLElement>("[data-ik-pad-val]");
+    const radiusVal = q<HTMLElement>("[data-ik-radius-val]");
+    const maskVal = q<HTMLElement>("[data-ik-mask-val]");
+    const status = q<HTMLElement>("[data-ik-status]");
+    const empty = q<HTMLElement>("[data-ik-empty]");
+    const tabs = q<HTMLElement>("[data-ik-tabs]");
+    const grid = q<HTMLElement>("[data-ik-grid]");
+    const zipBtn = q<HTMLButtonElement>("[data-ik-zip]");
+    const headCode = q<HTMLElement>("[data-ik-head-code]");
+    const manifestCode = q<HTMLElement>("[data-ik-manifest-code]");
+    const opts = Array.from(root.querySelectorAll<HTMLInputElement>("[data-ik-opt]"));
+    const svgOpt = opts.find((o) => o.dataset.ikOpt === "svg")!;
+
+    let img: HTMLImageElement | null = null;
+    let svgText: string | null = null;
+    let timer = 0;
+    let token = 0;
+    let canvases = new Map<string, HTMLCanvasElement>();
+
+    const on = (id: string) => !!opts.find((o) => o.dataset.ikOpt === id && o.checked && !o.disabled);
+
+    function showWarn(msg: string) {
+      warn.textContent = msg;
+      warn.classList.toggle("hidden", !msg);
+    }
+
+    function updateLabels() {
+      padVal.textContent = padIn.value + "%";
+      radiusVal.textContent = radiusIn.value + "%";
+      maskVal.textContent = maskIn.value + "%";
+    }
+
+    // ----- loading the source -----
+    function loadImage(url: string): Promise<HTMLImageElement> {
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => rej(new Error("load failed"));
+        im.src = url;
+      });
+    }
+
+    async function useSvg(text: string, name: string) {
+      const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+      const svg = doc.documentElement;
+      if (!svg || svg.nodeName.toLowerCase() !== "svg" || doc.querySelector("parsererror")) {
+        showWarn("That file could not be read as an SVG. Check that it starts with an svg tag.");
+        return;
+      }
+      const vb = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+      let w = parseFloat(svg.getAttribute("width") || "");
+      let h = parseFloat(svg.getAttribute("height") || "");
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+        w = vb[2];
+        h = vb[3];
+      } else {
+        if (!(w > 0) || !(h > 0)) {
+          w = 512;
+          h = 512;
+        }
+        svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      }
+      svg.setAttribute("width", String(w));
+      svg.setAttribute("height", String(h));
+      const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(blob);
+      try {
+        img = await loadImage(url);
+      } catch {
+        showWarn("The browser could not draw that SVG. It may use features that are blocked when an SVG is loaded as an image.");
+        return;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      svgText = text;
+      svgOpt.disabled = false;
+      fileInfo.textContent = name + " (SVG, " + Math.round(w) + " x " + Math.round(h) + " viewBox)";
+      showWarn(Math.abs(w - h) > 0.5 ? "This image is not square. It will be centered and never stretched." : "");
+    }
+
+    async function useRaster(file: File) {
+      const url = URL.createObjectURL(file);
+      try {
+        img = await loadImage(url);
+      } catch {
+        showWarn("The browser could not open that image.");
+        return;
+      }
+      svgText = null;
+      svgOpt.disabled = true;
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      fileInfo.textContent = file.name + " (" + w + " x " + h + ")";
+      const msgs: string[] = [];
+      if (Math.min(w, h) < 512) msgs.push("The image is smaller than 512 px, so the large icons will look soft. Use a bigger source or an SVG.");
+      if (Math.abs(w - h) > 1) msgs.push("It is not square, so it will be centered and never stretched.");
+      showWarn(msgs.join(" "));
+    }
+
+    async function handleFile(file: File) {
+      img = null;
+      const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+      if (isSvg) await useSvg(await file.text(), file.name);
+      else await useRaster(file);
+      if (img) render();
+    }
+
+    // ----- drawing -----
+    function draw(size: number, kind: Kind): HTMLCanvasElement {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d")!;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      const bg = bgIn.value;
+      if (kind === "any") {
+        const r = (Number(radiusIn.value) / 100) * size;
+        roundRectPath(ctx, 0, 0, size, size, r);
+        if (fillIn.checked) {
+          ctx.fillStyle = bg;
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.clip();
+      } else {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, size, size);
+      }
+      const box = kind === "mask" ? (size * Number(maskIn.value)) / 100 : size * (1 - (2 * Number(padIn.value)) / 100);
+      const iw = img!.naturalWidth;
+      const ih = img!.naturalHeight;
+      const s = Math.min(box / iw, box / ih);
+      const w = iw * s;
+      const h = ih * s;
+      let src: CanvasImageSource = img!;
+      if (!svgText) src = stepDown(img!, iw, ih, w, h).el;
+      ctx.drawImage(src, (size - w) / 2, (size - h) / 2, w, h);
+      if (kind === "any") ctx.restore();
+      return c;
+    }
+
+    // ----- text outputs -----
+    function manifestText(): string {
+      const icons: object[] = [];
+      const add = (id: string, file: string, size: number, purpose: string) => {
+        if (on(id)) icons.push({ src: "/" + file, type: "image/png", sizes: size + "x" + size, purpose });
+      };
+      add("a192", "icon-192.png", 192, "any");
+      add("a512", "icon-512.png", 512, "any");
+      add("m192", "icon-maskable-192.png", 192, "maskable");
+      add("m512", "icon-maskable-512.png", 512, "maskable");
+      const name = nameIn.value.trim() || "My App";
+      return JSON.stringify(
+        {
+          name,
+          short_name: shortIn.value.trim() || name,
+          icons,
+          theme_color: themeIn.value,
+          background_color: bgIn.value,
+          display: "standalone",
+          start_url: "/",
+        },
+        null,
+        2
+      );
+    }
+
+    function headText(): string {
+      const l: string[] = [];
+      if (on("ico")) l.push('<link rel="icon" href="/favicon.ico" sizes="32x32">');
+      if (svgText && on("svg")) l.push('<link rel="icon" href="/icon.svg" type="image/svg+xml">');
+      for (const s of SPECS) {
+        if (s.kind === "any" && s.size <= 48 && on(s.id)) {
+          l.push('<link rel="icon" type="image/png" sizes="' + s.size + "x" + s.size + '" href="/' + s.file + '">');
+        }
+      }
+      if (on("apple")) l.push('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
+      if (on("manifest")) l.push('<link rel="manifest" href="/site.webmanifest">');
+      l.push('<meta name="theme-color" content="' + themeIn.value + '">');
+      return l.join("\n");
+    }
+
+    function refreshText() {
+      headCode.textContent = headText();
+      manifestCode.textContent = manifestText();
+    }
+
+    // ----- preview -----
+    const CHECKER =
+      "background-color:#fff;background-image:linear-gradient(45deg,#e5e7eb 25%,transparent 25%,transparent 75%,#e5e7eb 75%),linear-gradient(45deg,#e5e7eb 25%,transparent 25%,transparent 75%,#e5e7eb 75%);background-size:12px 12px;background-position:0 0,6px 6px;";
+
+    function tile(spec: Spec, c: HTMLCanvasElement): HTMLElement {
+      const wrap = document.createElement("button");
+      wrap.type = "button";
+      wrap.title = "Download " + spec.file;
+      wrap.className = "group flex flex-col items-center gap-1 rounded-lg p-1 text-center focus:outline-none focus:ring-2 focus:ring-sky-500";
+      const frame = document.createElement("div");
+      frame.className = "overflow-hidden border border-gray-200" + (spec.kind === "mask" ? " rounded-full" : "");
+      frame.setAttribute("style", CHECKER);
+      const shown = Math.min(spec.size, 96);
+      c.style.width = shown + "px";
+      c.style.height = shown + "px";
+      c.style.display = "block";
+      frame.appendChild(c);
+      const cap = document.createElement("span");
+      cap.className = "text-xs text-gray-500 group-hover:text-sky-700";
+      cap.textContent = spec.label;
+      wrap.appendChild(frame);
+      wrap.appendChild(cap);
+      wrap.addEventListener("click", async () => download(await toPngBlob(c), spec.file));
+      return wrap;
+    }
+
+    function tabMock(dark: boolean): HTMLElement {
+      const row = document.createElement("div");
+      row.className = "flex items-center gap-2 rounded-t-lg border px-3 py-2 text-xs";
+      row.setAttribute("style", dark ? "background:#1f2937;color:#e5e7eb;border-color:#374151;" : "background:#ffffff;color:#374151;border-color:#e5e7eb;");
+      const c = draw(32, "any");
+      c.style.width = "16px";
+      c.style.height = "16px";
+      const t = document.createElement("span");
+      t.textContent = (nameIn.value.trim() || "My App") + (dark ? " (dark tab)" : " (light tab)");
+      row.appendChild(c);
+      row.appendChild(t);
+      return row;
+    }
+
+    function render() {
+      if (!img) return;
+      const my = ++token;
+      status.textContent = "Rendering...";
+      updateLabels();
+      refreshText();
+      canvases = new Map();
+      grid.replaceChildren();
+      tabs.replaceChildren();
+      for (const spec of SPECS) {
+        if (!on(spec.id)) continue;
+        const c = draw(spec.size, spec.kind);
+        canvases.set(spec.id, c);
+        grid.appendChild(tile(spec, c));
+      }
+      tabs.appendChild(tabMock(false));
+      tabs.appendChild(tabMock(true));
+      tabs.classList.remove("hidden");
+      tabs.classList.add("flex");
+      empty.classList.add("hidden");
+      zipBtn.disabled = false;
+      if (my === token) status.textContent = canvases.size + " preview" + (canvases.size === 1 ? "" : "s");
+    }
+
+    function schedule() {
+      updateLabels();
+      refreshText();
+      if (!img) return;
+      window.clearTimeout(timer);
+      status.textContent = "Rendering...";
+      timer = window.setTimeout(() => {
+        timer = 0;
+        render();
+      }, 150);
+    }
+
+    // ----- zip -----
+    async function makeZip() {
+      if (!img) return;
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = 0;
+        render();
+      }
+      zipBtn.disabled = true;
+      status.textContent = "Building ZIP...";
+      try {
+        const enc = new TextEncoder();
+        const files: { name: string; data: Uint8Array }[] = [];
+        if (on("ico")) {
+          const parts = [];
+          for (const s of [16, 32, 48]) parts.push({ size: s, data: await pngBytes(draw(s, "any")) });
+          files.push({ name: "favicon.ico", data: buildIco(parts) });
+        }
+        if (svgText && on("svg")) files.push({ name: "icon.svg", data: enc.encode(svgText) });
+        for (const s of SPECS) {
+          if (!on(s.id)) continue;
+          const c = canvases.get(s.id) || draw(s.size, s.kind);
+          files.push({ name: s.file, data: await pngBytes(c) });
+        }
+        if (on("manifest")) files.push({ name: "site.webmanifest", data: enc.encode(manifestText() + "\n") });
+        if (on("snippet")) files.push({ name: "head-tags.html", data: enc.encode(headText() + "\n") });
+        if (!files.length) {
+          status.textContent = "Tick at least one file first.";
+          return;
+        }
+        download(buildZip(files), "icon-kit.zip");
+        status.textContent = "ZIP ready (" + files.length + " files)";
+      } catch {
+        status.textContent = "Something went wrong while building the ZIP.";
+      } finally {
+        zipBtn.disabled = false;
+      }
+    }
+
+    // ----- copy buttons -----
+    function bindCopy(btn: HTMLElement, get: () => string) {
+      const ci = btn.querySelector<SVGElement>("[data-ik-ci]")!;
+      const ck = btn.querySelector<SVGElement>("[data-ik-ck]")!;
+      const cl = btn.querySelector<HTMLElement>("[data-ik-cl]")!;
+      const label = cl.textContent || "";
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(get());
+        } catch {
+          return;
+        }
+        ci.classList.add("hidden");
+        ck.classList.remove("hidden");
+        cl.textContent = "Copied";
+        setTimeout(() => {
+          ci.classList.remove("hidden");
+          ck.classList.add("hidden");
+          cl.textContent = label;
+        }, 1500);
+      });
+    }
+    bindCopy(q<HTMLElement>("[data-ik-copy-head]"), headText);
+    bindCopy(q<HTMLElement>("[data-ik-copy-manifest]"), manifestText);
+
+    // ----- wiring -----
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (f) handleFile(f);
+      fileInput.value = "";
+    });
+    ["dragenter", "dragover"].forEach((ev) =>
+      drop.addEventListener(ev, (e) => {
+        e.preventDefault();
+        drop.classList.add("border-sky-400", "bg-sky-50");
+      })
+    );
+    ["dragleave", "drop"].forEach((ev) =>
+      drop.addEventListener(ev, (e) => {
+        e.preventDefault();
+        drop.classList.remove("border-sky-400", "bg-sky-50");
+      })
+    );
+    drop.addEventListener("drop", (e) => {
+      const f = (e as DragEvent).dataTransfer?.files?.[0];
+      if (f) handleFile(f);
+    });
+    sampleBtn.addEventListener("click", async () => {
+      img = null;
+      await useSvg(SAMPLE_SVG, "sample-logo.svg");
+      if (img) render();
+    });
+    zipBtn.addEventListener("click", makeZip);
+    root.addEventListener("input", schedule);
+    root.addEventListener("change", (e) => {
+      if ((e.target as HTMLElement).hasAttribute("data-ik-opt")) schedule();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      window.clearTimeout(timer);
+      timer = 0;
+      token++;
+      img = null;
+      svgText = null;
+      canvases = new Map();
+      padIn.value = "8";
+      radiusIn.value = "0";
+      maskIn.value = "60";
+      bgIn.value = "#ffffff";
+      themeIn.value = "#0ea5e9";
+      fillIn.checked = false;
+      nameIn.value = "My App";
+      shortIn.value = "App";
+      const defaults = ["ico", "svg", "apple", "a192", "a512", "m512", "manifest", "snippet"];
+      opts.forEach((o) => {
+        o.checked = defaults.includes(o.dataset.ikOpt || "");
+        o.disabled = false;
+      });
+      grid.replaceChildren();
+      tabs.replaceChildren();
+      tabs.classList.add("hidden");
+      tabs.classList.remove("flex");
+      empty.classList.remove("hidden");
+      zipBtn.disabled = true;
+      fileInfo.textContent = "";
+      status.textContent = "";
+      showWarn("");
+      updateLabels();
+      refreshText();
+    });
+
+    updateLabels();
+    refreshText();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-icon-kit-widget]").forEach(initIconKit);
+</script>
