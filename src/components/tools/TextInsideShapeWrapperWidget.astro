@@ -1,0 +1,429 @@
+---
+---
+<div data-text-inside-shape-wrapper-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="space-y-5">
+      <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Your text</p>
+        <textarea data-text rows="5" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <button data-sample type="button" class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-indigo-400 hover:text-indigo-600">Try a sample</button>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">2. Shape</p>
+        <label class="block text-sm text-gray-600">Preset
+          <select data-shape class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="heart">Heart</option><option value="circle">Circle</option><option value="star">Star</option><option value="triangle">Triangle</option><option value="diamond">Diamond</option><option value="hexagon">Hexagon</option><option value="drop">Water drop</option><option value="bubble">Speech bubble</option><option value="custom">Custom SVG path or file</option></select>
+        </label>
+        <div data-custom-box class="hidden space-y-2 rounded-xl border-2 border-dashed border-gray-200 p-3 hover:border-indigo-400 hover:bg-indigo-50">
+          <label class="block text-sm text-gray-600">Upload an SVG shape<input data-file type="file" accept=".svg,image/svg+xml" class="mt-1 block w-full text-sm" /></label>
+          <label class="block text-sm text-gray-600">Or paste a path "d" value
+            <textarea data-path rows="3" class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></textarea>
+          </label>
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-evenodd type="checkbox" class="accent-indigo-600" checked /> Treat inner paths as holes (even-odd)</label>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">3. Type and fit</p>
+        <div class="grid grid-cols-2 gap-3">
+        <label class="block text-sm text-gray-600">Font
+          <select data-font class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="Georgia, serif">Georgia</option><option value="Arial, sans-serif">Arial</option><option value="Verdana, sans-serif">Verdana</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="'Courier New', monospace">Courier New</option><option value="Impact, sans-serif">Impact</option><option value="cursive">Cursive</option></select>
+        </label>
+        <label class="block text-sm text-gray-600">Alignment
+          <select data-align class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="center">Center</option><option value="justify">Justify to shape edges</option><option value="start">Left edge</option></select>
+        </label>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-auto type="checkbox" class="accent-indigo-600" checked /> Auto-fit: largest size that fits all the text</label>
+        <label class="block text-sm text-gray-600">Font size (when auto-fit is off): <span data-size-out></span>
+          <input data-size type="range" min="6" max="72" step="1" value="20" class="mt-1 w-full accent-indigo-600" />
+        </label>
+        <label class="block text-sm text-gray-600">Line height: <span data-leading-out></span>
+          <input data-leading type="range" min="0.9" max="2" step="0.05" value="1.2" class="mt-1 w-full accent-indigo-600" />
+        </label>
+        <label class="block text-sm text-gray-600">Padding from edge: <span data-padding-out></span>
+          <input data-padding type="range" min="0" max="40" step="1" value="10" class="mt-1 w-full accent-indigo-600" />
+        </label>
+        <div class="flex flex-wrap gap-4">
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-repeat type="checkbox" class="accent-indigo-600" /> Repeat text to fill shape</label>
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-upper type="checkbox" class="accent-indigo-600" /> UPPERCASE</label>
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-bold type="checkbox" class="accent-indigo-600" /> Bold</label>
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-lock type="checkbox" class="accent-indigo-600" checked /> Lock line widths</label>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">4. Colours</p>
+        <div class="grid grid-cols-3 gap-3">
+        <label class="block text-sm text-gray-600">Text<input data-ink type="color" value="#312e81" class="mt-1 h-9 w-full rounded-lg border border-gray-200" /></label>
+        <label class="block text-sm text-gray-600">Shape<input data-fill type="color" value="#eef2ff" class="mt-1 h-9 w-full rounded-lg border border-gray-200" /></label>
+        <label class="block text-sm text-gray-600">Outline<input data-stroke type="color" value="#6366f1" class="mt-1 h-9 w-full rounded-lg border border-gray-200" /></label>
+        </div>
+        <div class="flex flex-wrap gap-4">
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-showshape type="checkbox" class="accent-indigo-600" checked /> Show shape fill</label>
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-showline type="checkbox" class="accent-indigo-600" checked /> Show outline</label>
+        </div>
+      </div>
+    </div>
+    <div class="space-y-3">
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Preview</p>
+      <div data-preview class="flex min-h-64 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 p-3 [&>svg]:h-auto [&>svg]:max-h-[36rem] [&>svg]:w-full"></div>
+      <p data-status role="status" class="text-sm text-gray-500"></p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-svg type="button" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Download SVG</button>
+        <button data-copy type="button" class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-indigo-400 hover:text-indigo-600 inline-flex items-center gap-2">
+          <svg data-icon-copy class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>
+          <svg data-icon-done class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+          <span data-copy-label>Copy SVG</span>
+        </button>
+        <button data-png type="button" class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-indigo-400 hover:text-indigo-600">Download PNG</button>
+        <button data-reset type="button" class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Shape = { paths: string[]; rule: CanvasFillRule };
+  type Box = { x: number; y: number; w: number; h: number };
+  type Line = { y: number; x1: number; x2: number; words: string[]; widths: number[] };
+
+  const PRESETS: Record<string, string> = {
+    heart: "M50 90C22 70 4 52 4 31C4 17 15 7 28 7C38 7 46 13 50 22C54 13 62 7 72 7C85 7 96 17 96 31C96 52 78 70 50 90Z",
+    circle: "M50 2a48 48 0 1 1 0 96a48 48 0 1 1 0-96Z",
+    star: "M50 2L62 36H98L69 58L80 94L50 72L20 94L31 58L2 36H38Z",
+    triangle: "M50 5L98 92H2Z",
+    diamond: "M50 2L96 50L50 98L4 50Z",
+    hexagon: "M26 8H74L98 50L74 92H26L2 50Z",
+    drop: "M50 2C64 26 84 44 84 65C84 84 69 98 50 98C31 98 16 84 16 65C16 44 36 26 50 2Z",
+    bubble: "M16 8H84Q96 8 96 20V62Q96 74 84 74H44L22 94L27 74H16Q4 74 4 62V20Q4 8 16 8Z",
+  };
+  const SAMPLE =
+    "A good idea rarely arrives fully formed. It starts as a small note, a rough sketch or a line said out loud, and it grows each time you return to it. Keep the pencil close, stay curious, and give the shape of your thought room to change. The best work is often the draft you almost threw away, rescued on a quiet afternoon and finished with care.";
+  const BOARD = 600;
+  const DEFAULT_PATH = "M10 40Q30 0 50 30T90 40L75 90H25Z";
+
+  function initShapeText(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s) as T;
+    const input = (n: string) => q<HTMLInputElement>(`[data-${n}]`);
+    const text = q<HTMLTextAreaElement>("[data-text]");
+    const custom = q<HTMLTextAreaElement>("[data-path]");
+    const preview = q<HTMLElement>("[data-preview]");
+    const status = q<HTMLElement>("[data-status]");
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = BOARD;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    const measurer = document.createElement("canvas").getContext("2d")!;
+    let uploaded: string[] = [];
+    let svgText = "";
+    let view: Box = { x: 0, y: 0, w: BOARD, h: BOARD };
+    let timer = 0;
+
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function currentShape(): Shape {
+      const key = input("shape").value;
+      if (key !== "custom") return { paths: [PRESETS[key]], rule: "nonzero" };
+      const paths = uploaded.length ? uploaded : [custom.value.trim()];
+      return { paths, rule: input("evenodd").checked ? "evenodd" : "nonzero" };
+    }
+
+    function measureBox(paths: string[]): Box | null {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      const g = document.createElementNS(ns, "g");
+      paths.forEach((d) => {
+        const p = document.createElementNS(ns, "path");
+        p.setAttribute("d", d);
+        g.appendChild(p);
+      });
+      svg.appendChild(g);
+      svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+      document.body.appendChild(svg);
+      const b = g.getBBox();
+      svg.remove();
+      return b.width > 0 && b.height > 0 ? { x: b.x, y: b.y, w: b.width, h: b.height } : null;
+    }
+
+    /* Paint the shape once, then keep a running count of filled pixels per column,
+       so "is this column inside for the whole line height?" is a single subtraction. */
+    function buildMask(shape: Shape, box: Box) {
+      const scale = 560 / Math.max(box.w, box.h);
+      const tx = (BOARD - box.w * scale) / 2 - box.x * scale;
+      const ty = (BOARD - box.h * scale) / 2 - box.y * scale;
+      const all = new Path2D();
+      shape.paths.forEach((d) => all.addPath(new Path2D(d)));
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, BOARD, BOARD);
+      ctx.setTransform(scale, 0, 0, scale, tx, ty);
+      ctx.fill(all, shape.rule);
+      const data = ctx.getImageData(0, 0, BOARD, BOARD).data;
+      const sum = new Uint16Array((BOARD + 1) * BOARD);
+      for (let y = 0; y < BOARD; y++) {
+        for (let x = 0; x < BOARD; x++) {
+          sum[(y + 1) * BOARD + x] = sum[y * BOARD + x] + (data[(y * BOARD + x) * 4 + 3] > 127 ? 1 : 0);
+        }
+      }
+      const w = box.w * scale;
+      const h = box.h * scale;
+      return { sum, scale, tx, ty, box: { x: (BOARD - w) / 2, y: (BOARD - h) / 2, w, h } };
+    }
+    type Mask = ReturnType<typeof buildMask>;
+
+    function spans(mask: Mask, top: number, bottom: number, pad: number, minWidth: number) {
+      const y0 = Math.floor(top - pad);
+      const y1 = Math.ceil(bottom + pad);
+      const out: [number, number][] = [];
+      if (y0 < 0 || y1 > BOARD) return out;
+      let start = -1;
+      for (let x = 0; x <= BOARD; x++) {
+        const inside = x < BOARD && mask.sum[y1 * BOARD + x] - mask.sum[y0 * BOARD + x] === y1 - y0;
+        if (inside && start < 0) start = x;
+        if (!inside && start >= 0) {
+          if (x - start - 2 * pad >= minWidth) out.push([start + pad, x - pad]);
+          start = -1;
+        }
+      }
+      return out;
+    }
+
+    function flow(mask: Mask, words: string[], size: number, offset: number, repeat: boolean) {
+      const pad = Number(input("padding").value);
+      const lineH = size * Number(input("leading").value);
+      measurer.font = `${input("bold").checked ? "bold " : ""}${size}px ${q<HTMLSelectElement>("[data-font]").value}`;
+      const space = measurer.measureText(" ").width;
+      const cache = new Map<string, number>();
+      const width = (w: string) => {
+        let v = cache.get(w);
+        if (v === undefined) cache.set(w, (v = measurer.measureText(w).width));
+        return v;
+      };
+      const lines: Line[] = [];
+      let i = 0;
+      let count = 0;
+      for (let top = mask.box.y + offset; top + size <= mask.box.y + mask.box.h && (repeat || i < words.length); top += lineH) {
+        for (const [x1, x2] of spans(mask, top, top + size, pad, size)) {
+          const line: Line = { y: top + size * 0.8, x1, x2, words: [], widths: [] };
+          let used = 0;
+          while (repeat || i < words.length) {
+            const word = words[i % words.length];
+            const w = width(word);
+            const next = used + (line.words.length ? space : 0) + w;
+            if (next > x2 - x1) break;
+            line.words.push(word);
+            line.widths.push(w);
+            used = next;
+            i++;
+            if (++count > 6000) break;
+          }
+          if (line.words.length) lines.push(line);
+        }
+      }
+      return { lines, placed: i, complete: i >= words.length, space, size };
+    }
+
+    /* Try several vertical starting points and keep the most centred complete layout. */
+    function centred(mask: Mask, words: string[], size: number) {
+      const repeat = input("repeat").checked;
+      const pad = Number(input("padding").value);
+      if (repeat) return flow(mask, words, size, pad, true);
+      const middle = mask.box.y + mask.box.h / 2;
+      let best = flow(mask, words, size, pad, false);
+      let bestScore = Infinity;
+      const step = Math.max(3, size / 3);
+      for (let off = pad; off < mask.box.h - size; off += step) {
+        const r = flow(mask, words, size, off, false);
+        if (!r.complete || !r.lines.length) continue;
+        const score = Math.abs((r.lines[0].y + r.lines[r.lines.length - 1].y) / 2 - size * 0.3 - middle);
+        if (score < bestScore) {
+          best = r;
+          bestScore = score;
+        }
+      }
+      return best;
+    }
+
+    function autoFit(mask: Mask, words: string[]) {
+      const pad = Number(input("padding").value);
+      for (let size = 96; size >= 6; size = Math.floor(size * 0.95 * 10) / 10) {
+        const lineH = size * Number(input("leading").value);
+        for (let phase = 0; phase < 3; phase++) {
+          if (flow(mask, words, size, pad + (lineH * phase) / 3, false).complete) return centred(mask, words, size);
+        }
+      }
+      return centred(mask, words, 6);
+    }
+
+    function lineMarkup(line: Line, space: number, last: boolean) {
+      const align = q<HTMLSelectElement>("[data-align]").value;
+      const y = line.y.toFixed(1);
+      const total = line.widths.reduce((a, b) => a + b, 0) + space * (line.words.length - 1);
+      const room = line.x2 - line.x1;
+      if (align === "justify" && line.words.length > 1 && !(last && total < room * 0.7)) {
+        const gap = (room - (total - space * (line.words.length - 1))) / (line.words.length - 1);
+        let x = line.x1;
+        const parts = line.words.map((w, i) => {
+          const t = `<tspan x="${x.toFixed(1)}">${esc(w)} </tspan>`;
+          x += line.widths[i] + gap;
+          return t;
+        });
+        return `<text y="${y}">${parts.join("")}</text>`;
+      }
+      const start = align === "start";
+      const x = start ? line.x1 : (line.x1 + line.x2) / 2;
+      const lock = input("lock").checked ? ` textLength="${total.toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : "";
+      return `<text x="${x.toFixed(1)}" y="${y}"${start ? "" : ' text-anchor="middle"'}${lock}>${esc(line.words.join(" "))}</text>`;
+    }
+
+    function fail(message: string) {
+      svgText = "";
+      preview.textContent = "";
+      status.textContent = message;
+    }
+
+    function render() {
+      q<HTMLElement>("[data-custom-box]").classList.toggle("hidden", input("shape").value !== "custom");
+      ["size", "leading", "padding"].forEach((n) => (q<HTMLElement>(`[data-${n}-out]`).textContent = input(n).value));
+      const auto = input("auto").checked && !input("repeat").checked;
+      input("size").disabled = auto;
+
+      let raw = text.value.trim();
+      if (input("upper").checked) raw = raw.toUpperCase();
+      const words = raw.split(/\s+/).filter(Boolean);
+      if (!words.length) return fail("Type or paste some text to begin.");
+
+      const shape = currentShape();
+      const box = measureBox(shape.paths);
+      if (!box) return fail("That path has no visible area. Check the d value or upload another SVG.");
+
+      const mask = buildMask(shape, box);
+      const result = auto ? autoFit(mask, words) : centred(mask, words, Number(input("size").value));
+      const fill = input("showshape").checked ? input("fill").value : "none";
+      const stroke = input("showline").checked ? input("stroke").value : "none";
+      view = { x: mask.box.x - 12, y: mask.box.y - 12, w: mask.box.w + 24, h: mask.box.h + 24 };
+      const vb = [view.x, view.y, view.w, view.h].map((n) => n.toFixed(1)).join(" ");
+
+      let outline = "";
+      if (fill !== "none" || stroke !== "none") {
+        const paths = shape.paths.map((d) => `<path d="${esc(d)}" vector-effect="non-scaling-stroke"/>`).join("");
+        outline = `<g transform="translate(${mask.tx.toFixed(3)} ${mask.ty.toFixed(3)}) scale(${mask.scale.toFixed(5)})" fill="${fill}" fill-rule="${shape.rule}" stroke="${stroke}" stroke-width="2">${paths}</g>`;
+      }
+      const body = result.lines.map((l, i) => lineMarkup(l, result.space, i === result.lines.length - 1)).join("\n");
+      const weight = input("bold").checked ? ' font-weight="bold"' : "";
+      svgText = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${Math.round(view.w)}" height="${Math.round(view.h)}">\n${outline}\n<g font-family="${esc(q<HTMLSelectElement>("[data-font]").value)}" font-size="${result.size}" fill="${input("ink").value}"${weight}>\n${body}\n</g>\n</svg>`;
+      preview.innerHTML = svgText;
+
+      if (input("repeat").checked) status.textContent = `Shape filled at ${result.size}px across ${result.lines.length} line segments.`;
+      else if (result.complete) status.textContent = words.length === 1 ? `Your word fits at ${result.size}px.` : `All ${words.length} words fit at ${result.size}px.`;
+      else status.textContent = `${words.length - result.placed} of ${words.length} words do not fit. Lower the font size or padding, or turn on auto-fit.`;
+    }
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(render, 150);
+    };
+
+    function save(blob: Blob, name: string) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function readSvg(source: string) {
+      const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+      const found: string[] = [];
+      const num = (el: Element, a: string) => parseFloat(el.getAttribute(a) || "0") || 0;
+      const oval = (cx: number, cy: number, rx: number, ry: number) =>
+        `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+      doc.querySelectorAll("path,rect,circle,ellipse,polygon").forEach((el) => {
+        if (el.closest("defs,clipPath,mask,pattern,symbol")) return;
+        const tag = el.localName;
+        if (tag === "path") found.push(el.getAttribute("d") || "");
+        if (tag === "rect") found.push(`M${num(el, "x")} ${num(el, "y")}h${num(el, "width")}v${num(el, "height")}h${-num(el, "width")}Z`);
+        if (tag === "circle") found.push(oval(num(el, "cx"), num(el, "cy"), num(el, "r"), num(el, "r")));
+        if (tag === "ellipse") found.push(oval(num(el, "cx"), num(el, "cy"), num(el, "rx"), num(el, "ry")));
+        if (tag === "polygon") found.push(`M${(el.getAttribute("points") || "").trim()}Z`);
+      });
+      return { paths: found.filter(Boolean), moved: !!doc.querySelector("[transform]") };
+    }
+
+    input("file").addEventListener("change", async () => {
+      const file = input("file").files?.[0];
+      if (!file) return;
+      const { paths, moved } = readSvg(await file.text());
+      if (!paths.length) return fail("No path, rect, circle, ellipse or polygon found in that file.");
+      uploaded = paths;
+      render();
+      if (moved) status.textContent += " Note: this file uses transforms, which are ignored. Flatten them if the shape looks wrong.";
+    });
+    custom.addEventListener("input", () => {
+      uploaded = [];
+      input("file").value = "";
+    });
+
+    root.querySelectorAll("textarea,select,input:not([type=file])").forEach((el) => {
+      el.addEventListener("input", schedule);
+      el.addEventListener("change", schedule);
+    });
+
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      text.value = SAMPLE;
+      render();
+    });
+    q<HTMLButtonElement>("[data-svg]").addEventListener("click", () => {
+      if (svgText) save(new Blob([svgText], { type: "image/svg+xml" }), "text-in-shape.svg");
+    });
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      if (!svgText) return;
+      const label = q<HTMLElement>("[data-copy-label]");
+      const toggle = (done: boolean) => {
+        q<SVGElement>("[data-icon-copy]").classList.toggle("hidden", done);
+        q<SVGElement>("[data-icon-done]").classList.toggle("hidden", !done);
+      };
+      try {
+        await navigator.clipboard.writeText(svgText);
+        toggle(true);
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Copy not supported";
+      }
+      setTimeout(() => {
+        toggle(false);
+        label.textContent = "Copy SVG";
+      }, 1500);
+    });
+    q<HTMLButtonElement>("[data-png]").addEventListener("click", () => {
+      if (!svgText) return;
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
+      img.onload = () => {
+        const out = document.createElement("canvas");
+        out.width = Math.round(view.w * 3);
+        out.height = Math.round(view.h * 3);
+        out.getContext("2d")!.drawImage(img, 0, 0, out.width, out.height);
+        URL.revokeObjectURL(url);
+        out.toBlob((b) => b && save(b, "text-in-shape.png"), "image/png");
+      };
+      img.src = url;
+    });
+
+    const defaults = Array.from(root.querySelectorAll<HTMLInputElement>("input:not([type=file]),select")).map(
+      (el) => [el, el.value, el.checked] as const,
+    );
+    function reset() {
+      defaults.forEach(([el, value, checked]) => {
+        el.value = value;
+        el.checked = checked;
+      });
+      uploaded = [];
+      input("file").value = "";
+      custom.value = DEFAULT_PATH;
+      text.value = SAMPLE;
+      render();
+    }
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", reset);
+    custom.value = DEFAULT_PATH;
+    text.value = SAMPLE;
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-text-inside-shape-wrapper-widget]").forEach(initShapeText);
+</script>

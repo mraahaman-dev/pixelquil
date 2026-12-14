@@ -4179,5 +4179,74 @@
         "answer": "No. It is processed locally."
       }
     ]
+  },
+  {
+    "slug": "text-inside-shape-wrapper",
+    "category": "svg-tools",
+    "title": "Text Inside Shape Wrapper – Fill Heart, Circle or SVG Shapes with Text",
+    "description": "Put text inside a shape: wrap words into a heart, circle, star or your own SVG path with auto-fit sizing, then download SVG or PNG.",
+    "badgeColor": "indigo",
+    "iconPath": "M12 2a10 10 0 100 20 10 10 0 000-20zM8 8h8M6 12h12M8 16h8",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You have a quote, a poem or a list of names, and you want it to fill a heart, a circle or your own outline. This tool puts text inside a shape by measuring the room available on every line, then writing each line to fit that width. You get a clean SVG with real text in it, plus a PNG export.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h16\"/></svg>Why can't SVG wrap text inside a shape by itself?</h3><p class=\"text-slate-600 leading-relaxed\">SVG text does not wrap on its own. A <code>shape-inside</code> property was drafted for this, but no browser implemented it, and in 2026 the SVG Working Group resolved to drop it from SVG 2. So the wrapping has to be worked out first and then written into the file as separate positioned lines. That is what happens here: the shape is painted on a hidden 600 by 600 grid, each line band is scanned for the stretches that are inside from top to bottom, and words are placed into those stretches until the next one would not fit.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l9 9-9 9-9-9z\"/></svg>Which shapes work best?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Shape</th><th class=\"py-2 pr-4 font-semibold\">How it behaves</th><th class=\"py-2 pr-4 font-semibold\">Suits</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Circle, hexagon</td><td class=\"py-2 pr-4\">Wide, even lines with little wasted space</td><td class=\"py-2 pr-4\">Paragraphs, badges, stickers</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Heart</td><td class=\"py-2 pr-4\">The top lobes split the first lines in two</td><td class=\"py-2 pr-4\">Wedding quotes, gift prints</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Triangle, drop</td><td class=\"py-2 pr-4\">Very short lines at the tip</td><td class=\"py-2 pr-4\">Short opening words</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Star</td><td class=\"py-2 pr-4\">Narrow points hold little text, so type gets small</td><td class=\"py-2 pr-4\">Repeated words or short messages</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 13l4 4L19 7\"/></svg>Getting a fuller, sharper outline</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Use more, shorter words. Long words leave ragged gaps.</li><li>Choose <strong>Justify to shape edges</strong> when the silhouette matters more than even spacing.</li><li>Turn on <strong>Repeat text</strong> and a small font size to draw the shape out of words alone, then switch off the fill and outline.</li><li>Lower the line height to about 1.0 for a denser block.</li><li>Keep a few pixels of padding so letters do not touch the outline.</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/></svg>Using your own SVG shape</h3><p class=\"text-slate-600 leading-relaxed\">Upload an SVG or paste a path <code>d</code> value. Paths, rectangles, circles, ellipses and polygons are read. Use one simple closed silhouette: a full illustration with many layers will merge into a confusing area. Transforms are ignored, so flatten them in your editor first. To tidy the markup before uploading, open it in the <a href=\"/svg-tools/svg-editor/\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9V3h12v6M6 17H4v-6h16v6h-2M8 14h8v7H8z\"/></svg>Before you cut or print the file</h3><p class=\"text-slate-600 leading-relaxed\">The downloaded SVG keeps the words as editable text, so the computer that opens it needs the same font, or the line lengths and letter shapes may change. <strong>Lock line widths</strong> helps hold each centred or left-aligned line to its measured length in software that supports it. For cutting machines and print shops, convert the text to outlines in a desktop editor first; this tool does not do that step. The <a href=\"/svg-tools/icon-to-print-cut-file-prepper/\" class=\"text-brand-600 hover:underline\">Icon to Print Cut File Prepper</a> is useful for the surrounding shape artwork. The PNG download is a flat image at three times the SVG size and looks the same anywhere.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 8v5M12 17h.01M12 3a9 9 0 100 18 9 9 0 000-18z\"/></svg>Limits to know about</h3><p class=\"text-slate-600 leading-relaxed\">Words are never hyphenated or split, and text runs left to right only. Scripts written without spaces, such as Chinese or Japanese, need spaces added where a break is allowed. Very long passages become too small to read before they stop fitting, so check the size shown under the preview. Your text and shape are processed in your browser and are not uploaded.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Add your text",
+        "description": "Type or paste a quote, paragraph or word list, or load the sample."
+      },
+      {
+        "title": "Pick a shape",
+        "description": "Choose a preset, upload an SVG or paste a path d value."
+      },
+      {
+        "title": "Fit the type",
+        "description": "Leave auto-fit on, or set the size, line height and padding yourself."
+      },
+      {
+        "title": "Style it",
+        "description": "Choose font, alignment and colours, and show or hide the shape."
+      },
+      {
+        "title": "Export",
+        "description": "Download the SVG or PNG, or copy the SVG code."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I put text inside a circle in SVG?",
+        "answer": "Select Circle, paste your text and download the SVG. Each line is positioned to match the width of the circle at that height, so no wrapping support is needed in the viewer."
+      },
+      {
+        "question": "Is this the same as text on a path?",
+        "answer": "No. Text on a path follows a line or curve. This tool fills the inside area of a closed shape with lines of text."
+      },
+      {
+        "question": "Why do some words not fit?",
+        "answer": "The font size is too large for the shape, or a single word is wider than the lines. Turn on auto-fit, reduce the padding or pick a wider shape."
+      },
+      {
+        "question": "Can I use the SVG in Figma, Illustrator or Inkscape?",
+        "answer": "It is standard SVG with text elements, so editors can open it. Font substitution and textLength handling differ between apps, so check the layout after importing."
+      },
+      {
+        "question": "Can I use it for Cricut or laser cutting?",
+        "answer": "Convert the text to outlines in a desktop editor first. Live text is not reliably accepted by cutting software, and this tool does not create outlines."
+      },
+      {
+        "question": "Does it work with names or lyrics?",
+        "answer": "Yes for any text you have the right to use. Turn on Repeat text to fill a shape with one name or a short phrase."
+      },
+      {
+        "question": "Is my text uploaded anywhere?",
+        "answer": "No. The layout is calculated in your browser and nothing you type or upload is sent to a server."
+      }
+    ]
   }
 ]
