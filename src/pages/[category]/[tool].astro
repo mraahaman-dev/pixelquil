@@ -129,6 +129,7 @@ import OrnamentalBorderFrameGeneratorWidget from '../../components/tools/Ornamen
 import VisualMarkdownTableBuilderWidget from '../../components/tools/VisualMarkdownTableBuilderWidget.astro';
 import ShopifyStructuredDataAuditorWidget from '../../components/tools/ShopifyStructuredDataAuditorWidget.astro';
 import TextInsideShapeWrapperWidget from '../../components/tools/TextInsideShapeWrapperWidget.astro';
+import InteractiveImageMapBuilderWidget from '../../components/tools/InteractiveImageMapBuilderWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -269,6 +270,7 @@ const widgets: Record<string, any> = {
   "visual-markdown-table-builder": VisualMarkdownTableBuilderWidget,
   "shopify-structured-data-auditor": ShopifyStructuredDataAuditorWidget,
   "text-inside-shape-wrapper": TextInsideShapeWrapperWidget,
+  "interactive-image-map-builder": InteractiveImageMapBuilderWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
