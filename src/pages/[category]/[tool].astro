@@ -122,6 +122,7 @@ import IconGridAlignmentDebuggerWidget from '../../components/tools/IconGridAlig
 import FaviconLegibilitySimulatorWidget from '../../components/tools/FaviconLegibilitySimulatorWidget.astro';
 import PatternTileSeamlessnessCheckerWidget from '../../components/tools/PatternTileSeamlessnessCheckerWidget.astro';
 import PathWindingOrderVisualizerWidget from '../../components/tools/PathWindingOrderVisualizerWidget.astro';
+import IconNamingConventionLinterWidget from '../../components/tools/IconNamingConventionLinterWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -255,6 +256,7 @@ const widgets: Record<string, any> = {
   "favicon-legibility-simulator": FaviconLegibilitySimulatorWidget,
   "pattern-tile-seamlessness-checker": PatternTileSeamlessnessCheckerWidget,
   "path-winding-order-visualizer": PathWindingOrderVisualizerWidget,
+  "icon-naming-convention-linter": IconNamingConventionLinterWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
