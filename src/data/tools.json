@@ -4010,5 +4010,60 @@
         "answer": "No. The conversion runs locally."
       }
     ]
+  },
+  {
+    "slug": "ornamental-border-frame-generator",
+    "category": "svg-tools",
+    "title": "Ornamental Border and Frame Generator (SVG, PNG, CSS)",
+    "description": "Create ornamental SVG borders and frames with decorative corners, then export SVG, PNG or CSS border-image.",
+    "badgeColor": "amber",
+    "iconPath": "M3 3h18v18H3zM7 7h10v10H7zM3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Certificates, menus, invitations and quote cards often need a decorative frame, without opening a design app. Pick an ornament, set the size and color, and this ornamental border generator builds the frame as clean SVG.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Which export should you take?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Export</th><th class=\"py-2 font-semibold\">Good for</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">SVG</td><td class=\"py-2\">Print layouts and further editing</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">PNG at 2x</td><td class=\"py-2\">Apps that do not accept SVG</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">CSS border-image</td><td class=\"py-2\">Web boxes that change size</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">How one frame fits any box</h3><p class=\"text-slate-600 leading-relaxed\">CSS <code>border-image</code> slices a picture into corners and edges. The corners stay put, and with <code>round</code> the edge pieces repeat and resize so that only whole ones appear. The CSS export uses a small tile made for that slicing.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Limits to know before printing</h3><p class=\"text-slate-600 leading-relaxed\">There are four ornament styles and the sizes are in pixels, with no bleed or CMYK settings. For commercial print, ask your printer what they need.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Drawn on your device</h3><p class=\"text-slate-600 leading-relaxed\">Nothing is uploaded. To rework a downloaded frame, open it in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>, or browse <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Pick an ornament",
+        "description": "Choose a style and colors."
+      },
+      {
+        "title": "Set the size",
+        "description": "Enter width, height and line weight."
+      },
+      {
+        "title": "Export",
+        "description": "Download SVG or PNG, or copy the SVG or CSS."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I make a transparent frame?",
+        "answer": "Yes. Tick Transparent before exporting."
+      },
+      {
+        "question": "How do I use the CSS export?",
+        "answer": "Paste it into your stylesheet and add the ornate-frame class to an element."
+      },
+      {
+        "question": "Will the corners stretch?",
+        "answer": "No. With the supplied slice values the corners keep their 60px size."
+      },
+      {
+        "question": "Can I use it for a certificate?",
+        "answer": "Yes, set a landscape size and add your text in a design or document app."
+      },
+      {
+        "question": "Can I draw my own ornament?",
+        "answer": "Not in this tool. Edit the downloaded SVG instead."
+      },
+      {
+        "question": "Is anything sent to a server?",
+        "answer": "No. The frame is generated in your browser."
+      }
+    ]
   }
 ]
