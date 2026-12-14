@@ -4455,5 +4455,79 @@
         "answer": "Pasted HTML stays in your browser. Live URLs are sent to the fetch proxy so the page can be retrieved."
       }
     ]
+  },
+  {
+    "slug": "batch-stroke-to-fill-converter",
+    "category": "svg-tools",
+    "title": "Batch Stroke to Fill Converter: Outline SVG Strokes in Bulk",
+    "description": "Batch stroke to fill converter that turns the strokes in many SVG files into filled outline paths in your browser, keeping caps, joins and dashes.",
+    "badgeColor": "fuchsia",
+    "iconPath": "M4 18 9 8l4 6 3-4 4 8M4 21h16",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You exported a folder of icons drawn with strokes, and the tool you need next only understands filled shapes. Icon font builders, vinyl and laser cutters and some logo pipelines all behave this way. This batch stroke to fill converter rebuilds every stroke as a real filled outline path, so you can drop in one file or a whole set, check the before and after thumbnails, and download the results one by one or as a single ZIP. Stroke colour, width, caps, joins and dashes are carried over. It sits with the other <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z\"/></svg>Why strokes get ignored by icon fonts and cutters</h3><p class=\"text-slate-600 leading-relaxed\">A stroke is not a shape. It is an instruction to a renderer: &quot;paint a line this wide along this path.&quot; A font glyph, on the other hand, is only a set of closed outlines, so there is nowhere to store a line width. IcoMoon says plainly that its font and CSH output do not support strokes and suggests converting strokes to fills before importing. A tutorial on building icon fonts with Illustrator gives the same rule and adds that overlapping shapes should be combined into compound paths. Cutting and engraving software has a similar need: it wants a closed outline to follow, not a width setting.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">The fix is always the same idea: compute the area the stroke would have covered and write that area down as a filled path. That is what this page does for each file you add.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h16v14H4zM4 10h16M10 5v14\"/></svg>What happens to each stroke property</h3><p class=\"text-slate-600 leading-relaxed\">Every path is flattened into short straight pieces, each piece is widened by half the stroke width on both sides, and the corners and ends are built according to <code>stroke-linejoin</code> and <code>stroke-linecap</code>. Round joins and round caps are written as true circular arcs, so a round-capped line stays perfectly round at any zoom. Curves are the exception: they become many short straight segments, and the Curve precision setting decides how short. The tolerance is a fraction of the larger <a href=\"/guides/svg-viewbox-explained/\" class=\"text-brand-600 hover:underline\">viewBox</a> side: Standard allows 0.05% of it, which is about 0.012 units on a 24-unit icon.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Stroke property</th><th class=\"py-2 font-semibold\">What the output does</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>stroke</code>, <code>stroke-opacity</code></td><td class=\"py-2\">Becomes <code>fill</code> and <code>fill-opacity</code> of the new path. <code>currentColor</code> is kept as it is.</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>stroke-width</code></td><td class=\"py-2\">Sets the thickness of the outline. Inherited values from <code>&lt;g&gt;</code> or <code>&lt;svg&gt;</code> are resolved first.</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>stroke-linecap</code></td><td class=\"py-2\">Butt, round and square ends are all built. Default is butt.</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>stroke-linejoin</code>, <code>stroke-miterlimit</code></td><td class=\"py-2\">Miter, round and bevel joins. A miter longer than the limit (default 4) falls back to a bevel, as the SVG rules say.</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>stroke-dasharray</code>, <code>stroke-dashoffset</code></td><td class=\"py-2\">Each dash becomes its own closed shape. An odd-length list is repeated to make it even.</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>transform</code></td><td class=\"py-2\">Left on the element, so the outline is drawn in the same local coordinates and scales exactly like the stroke did.</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg>Editor commands for the same job (and why a batch helps)</h3><p class=\"text-slate-600 leading-relaxed\">Every vector editor has a one-shape-at-a-time version of this. In Inkscape it is Path, then Stroke to Path, and since version 1.0 the command splits the fill and the stroke into separate objects. In Illustrator it is Object, Path, Outline Stroke. In Figma it is Outline stroke, which defaults to Ctrl+Alt+O on Windows and Command+Option+O on Mac. All of them are destructive: once outlined, you cannot change the width any more, so keep your originals.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">Doing it by hand is fine for one logo. For a set of forty icons it means opening, selecting and exporting forty times, and Figma users have reported complex shapes where outline stroke produces a tangled or missing result. Here the same settings are applied to every file in one pass, and files that fail are flagged individually instead of stopping the batch. If you need the result edited afterwards, the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a> shows the exact path data.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 3 8l9 5 9-5zM3 13l9 5 9-5\"/></svg>Shapes with both a fill and a stroke</h3><p class=\"text-slate-600 leading-relaxed\">The original shape stays as the fill, and the outline is added on top as a second path, so the stacking order matches the browser. If the element had <code>opacity</code>, a filter, a mask or a clip-path, both parts are wrapped in one group that carries it, which keeps the look identical.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4 3 20h18zM12 10v4M12 17h.01\"/></svg>Overlaps, curves and what gets skipped</h3><p class=\"text-slate-600 leading-relaxed\">The outline of a stroke is drawn as one continuous contour per line. Where a path turns sharply, the inside of the corner overlaps itself a little, and separate strokes that cross each other stay separate shapes. With the default nonzero fill rule they paint correctly in every browser. They are not merged into one clean silhouette, though, because that needs a boolean union, which this tool does not do.</p><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\">Making an icon font? IcoMoon's own guide recommends uniting overlapping fills. After converting, open the file in your editor and run Unite (Illustrator Pathfinder) or Union (Inkscape Path menu) before building the font.</div><p class=\"mt-3 text-slate-600 leading-relaxed\">A few things are deliberately left alone and reported in the warning under each file: shapes with markers, text and <code>&lt;use&gt;</code> elements that inherit a stroke, strokes with <code>vector-effect</code>, dashed shapes that use <code>pathLength</code>, and stroke widths written in %, em or other non-pixel units. Gradient strokes are converted, but the gradient is then measured against the outline's bounding box, so check the colours. For CSS, only plain selectors inside a <code>&lt;style&gt;</code> block (tag, class and id) are read.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8h.01M11 12h1v5h1\"/></svg>Local processing, no upload</h3><p class=\"text-slate-600 leading-relaxed\">Your SVG files are read with the browser's own file API, parsed with its built-in XML parser and converted by JavaScript on this page. There is no upload, no account and no server round trip, and the ZIP for Download all is assembled in memory on your device. Closing the tab discards everything.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12 5 5 9-10\"/></svg>Before you send the files to a font builder or cutter</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Compare the two thumbnails for every file. They should match, apart from tiny differences at the smallest sizes.</li><li>Read any amber warning. A skipped shape still has its stroke, so it will be ignored downstream.</li><li>Unite overlapping outlines in your editor if the target tool asks for single clean shapes.</li><li>Keep the originals. A converted file can no longer change its line width.</li><li>Converted files are larger than the stroked ones. Run them through the steps in <a href=\"/guides/optimize-svg-files/\" class=\"text-brand-600 hover:underline\">how to optimize SVG files</a> if size matters.</li></ol>"
+    ],
+    "howTo": [
+      {
+        "title": "Add your SVG files",
+        "description": "Drop one or many .svg files onto the box, choose them with the button, or paste SVG code. Use Try 3 samples to see a clock icon, a dashed card and a filled star with a stroke converted."
+      },
+      {
+        "title": "Pick the output settings",
+        "description": "Choose Curve precision (Standard suits most icons), the number of decimal places, and the suffix added to each downloaded file name. Changing a setting re-converts every file in the list."
+      },
+      {
+        "title": "Check the thumbnails and warnings",
+        "description": "Each row shows the original on the left and the converted file on the right. The badge tells you how many shapes were converted and how many were skipped, and an amber note explains why."
+      },
+      {
+        "title": "Download or copy the result",
+        "description": "Use Download for a single file, Copy to put the SVG code on your clipboard, or Download all (ZIP) when you added more than one file."
+      },
+      {
+        "title": "Unite and optimize if needed",
+        "description": "For icon fonts, unite overlapping outlines in your editor, then run the files through an SVG optimizer to reduce size."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I convert a stroke to a fill in an SVG?",
+        "answer": "Add the file to this page and download the result. Each stroked shape is replaced by a filled path that covers the same area. In an editor the equivalents are Path, Stroke to Path in Inkscape, Object, Path, Outline Stroke in Illustrator, and Outline stroke in Figma."
+      },
+      {
+        "question": "Will the converted SVG look identical to the original?",
+        "answer": "Straight edges, round caps and round joins match exactly. Curved strokes are approximated by short straight segments, within a tolerance of 0.2%, 0.05% or 0.02% of the larger viewBox side for the Compact, Standard and High settings. On a 24-unit icon that is about 0.05, 0.012 and 0.005 units, which is not visible at normal sizes. The thumbnails let you confirm it."
+      },
+      {
+        "question": "Why do icon font tools ignore my strokes?",
+        "answer": "A font glyph is made only of filled outlines, so there is no place to keep a line width. IcoMoon states that strokes are ignored when it generates fonts and suggests converting them to fills first. After converting, unite overlapping shapes in your editor as well."
+      },
+      {
+        "question": "What happens to dashed strokes?",
+        "answer": "Every dash is turned into its own filled shape, with the cap style applied to both ends of the dash. Dash offset is respected, and on a closed shape the last and first dash are joined when they meet. A dashed shape that uses pathLength is skipped and flagged, because pathLength rescales the dash lengths."
+      },
+      {
+        "question": "Are stroke-linecap, stroke-linejoin and stroke-miterlimit kept?",
+        "answer": "Yes. Butt, round and square caps and miter, round and bevel joins are all built. The defaults are butt, miter and a miter limit of 4. A sharp corner whose miter would exceed the limit is cut off as a bevel. The newer values miter-clip and arcs are treated as plain miter joins."
+      },
+      {
+        "question": "Why is the output bigger, and can I get the stroke back?",
+        "answer": "A stroke needs only a few path commands, while its outline needs points on both sides of the line, so the converted file is usually larger. The change cannot be reversed inside the file, which is why the tool never overwrites anything: it downloads a copy with your suffix added to the name. Keep the originals if you may need to adjust the width later."
+      },
+      {
+        "question": "Are my SVG files uploaded anywhere?",
+        "answer": "No. The files are read, parsed and converted in your browser, and the ZIP is built in memory on your device. Nothing is sent to a server, and closing the tab clears the list."
+      },
+      {
+        "question": "Why was a shape skipped?",
+        "answer": "Some strokes cannot be converted safely in a standalone file: shapes with markers, text and use elements that inherit a stroke, vector-effect non-scaling-stroke, context-stroke paint, and widths in percent or em. They keep their stroke, the badge shows a skipped count, and the warning under the file says which case it was. Convert text to outlines in your editor first, or expand the use element."
+      }
+    ]
   }
 ]

@@ -1,0 +1,1046 @@
+---
+// Batch Stroke to Fill Converter: runs entirely in the browser, no upload.
+---
+
+<div data-stroke-fill-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Add your SVG files</p>
+  <div data-dropzone class="mt-3 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 px-4 py-8 text-center transition-colors hover:border-fuchsia-400 hover:bg-fuchsia-50">
+    <svg class="h-10 w-10 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4 4 0 0 1 .5 7.97"/><path d="M12 12v8"/><path d="m9 15 3-3 3 3"/></svg>
+    <p class="mt-3 text-sm font-medium text-gray-900">Drop one or many .svg files here</p>
+    <p class="mt-1 text-xs text-gray-500">Files stay on your device. Nothing is uploaded.</p>
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+      <button type="button" data-browse class="rounded-lg bg-fuchsia-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500 focus:ring-offset-2">Choose SVG files</button>
+      <button type="button" data-paste-toggle class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:border-fuchsia-400 hover:text-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">Paste SVG code</button>
+      <button type="button" data-sample class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:border-fuchsia-400 hover:text-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">Try 3 samples</button>
+    </div>
+    <input data-file-input type="file" accept=".svg,image/svg+xml" multiple class="hidden" />
+  </div>
+  <div data-paste-wrap class="mt-3 hidden">
+    <textarea data-paste-text rows="5" spellcheck="false" placeholder="Paste SVG markup here" class="w-full rounded-lg border border-gray-300 p-3 font-mono text-xs text-gray-800 focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500"></textarea>
+    <button type="button" data-paste-add class="mt-2 rounded-lg bg-fuchsia-600 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500 focus:ring-offset-2">Convert pasted SVG</button>
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Output settings</p>
+  <div class="mt-3 grid gap-4 sm:grid-cols-3">
+    <label class="block text-sm text-gray-700">
+      <span class="font-medium">Curve precision</span>
+      <select data-opt-precision class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+        <option value="0.002">Compact (smaller files)</option>
+        <option value="0.0005" selected>Standard</option>
+        <option value="0.0002">High (smoothest curves)</option>
+      </select>
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="font-medium">Decimal places</span>
+      <select data-opt-decimals class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+        <option value="4">4</option>
+      </select>
+    </label>
+    <label class="block text-sm text-gray-700">
+      <span class="font-medium">File name suffix</span>
+      <input data-opt-suffix type="text" value="-fill" maxlength="24" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
+    </label>
+  </div>
+
+  <div data-results class="mt-6 hidden">
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">3. Results</p>
+      <span data-summary class="text-sm text-gray-600"></span>
+      <span data-status class="text-sm text-fuchsia-700" aria-live="polite"></span>
+      <button type="button" data-download-all class="hidden rounded-lg bg-fuchsia-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500 focus:ring-offset-2">Download all (ZIP)</button>
+      <button type="button" data-clear class="ml-auto text-sm text-gray-400 hover:text-red-600">Clear all</button>
+    </div>
+    <ul data-list class="mt-3 space-y-3"></ul>
+    <p class="mt-3 text-xs text-gray-500">Thumbnails show the original on the left and the converted file on the right. They should look the same.</p>
+  </div>
+
+  <template data-row-tpl>
+    <li class="rounded-xl border border-gray-200 p-3 sm:p-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <div class="flex h-14 w-14 items-center justify-center rounded-lg border border-gray-200 bg-gray-50"><img data-thumb-before alt="Original SVG" class="max-h-12 max-w-12" /></div>
+          <svg class="h-4 w-4 shrink-0 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          <div class="flex h-14 w-14 items-center justify-center rounded-lg border border-gray-200 bg-gray-50"><img data-thumb-after alt="Converted SVG" class="max-h-12 max-w-12" /></div>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p data-name class="truncate text-sm font-semibold text-gray-900"></p>
+          <p data-meta class="text-xs text-gray-500"></p>
+        </div>
+        <span data-badge></span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-download class="inline-flex items-center gap-1.5 rounded-lg bg-fuchsia-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500 focus:ring-offset-2">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download
+          </button>
+          <button type="button" data-copy class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-fuchsia-400 hover:text-fuchsia-700 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+            <svg data-icon-copy class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <svg data-icon-done class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+            <span data-copy-label>Copy</span>
+          </button>
+          <button type="button" data-remove aria-label="Remove this file" class="rounded-lg p-1.5 text-gray-400 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-400">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <p data-warn class="mt-3 hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"></p>
+    </li>
+  </template>
+</div>
+
+<script>
+// @ts-nocheck
+// Stroke-to-fill engine: pure JS, no dependencies.
+// Works on flattened polylines; round caps/joins are emitted as true SVG arcs.
+
+const EPS = 1e-9;
+
+// ---------- path parsing ----------
+function tokenizePath(d) {
+  const re = /([MmLlHhVvCcSsQqTtAaZz])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/g;
+  const out = [];
+  let m;
+  while ((m = re.exec(d))) out.push(m[1] ? { c: m[1] } : { n: parseFloat(m[2]) });
+  return out;
+}
+
+// arc endpoint -> cubic beziers (standard SVG implementation notes F.6)
+function arcToCubics(x1, y1, rx, ry, phiDeg, fa, fs, x2, y2) {
+  if (rx === 0 || ry === 0 || (x1 === x2 && y1 === y2)) return null;
+  rx = Math.abs(rx); ry = Math.abs(ry);
+  const phi = (phiDeg % 360) * Math.PI / 180;
+  const cp = Math.cos(phi), sp = Math.sin(phi);
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const x1p = cp * dx + sp * dy, y1p = -sp * dx + cp * dy;
+  const lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+  if (lam > 1) { const s = Math.sqrt(lam); rx *= s; ry *= s; }
+  const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+  const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+  let co = den === 0 ? 0 : Math.sqrt(Math.max(0, num / den));
+  if (fa === fs) co = -co;
+  const cxp = co * (rx * y1p) / ry, cyp = co * -(ry * x1p) / rx;
+  const cx = cp * cxp - sp * cyp + (x1 + x2) / 2;
+  const cy = sp * cxp + cp * cyp + (y1 + y2) / 2;
+  const ang = (ux, uy, vx, vy) => {
+    const a = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+    return a;
+  };
+  const th1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+  let dth = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+  if (!fs && dth > 0) dth -= 2 * Math.PI;
+  else if (fs && dth < 0) dth += 2 * Math.PI;
+  const n = Math.max(1, Math.ceil(Math.abs(dth) / (Math.PI / 2) - 1e-9));
+  const step = dth / n;
+  const t = (4 / 3) * Math.tan(step / 4);
+  const res = [];
+  let a = th1;
+  for (let i = 0; i < n; i++) {
+    const a2 = a + step;
+    const c1 = Math.cos(a), s1 = Math.sin(a), c2 = Math.cos(a2), s2 = Math.sin(a2);
+    const p = (ex, ey) => [cp * rx * ex - sp * ry * ey + cx, sp * rx * ex + cp * ry * ey + cy];
+    const q1 = p(c1 - t * s1, s1 + t * c1);
+    const q2 = p(c2 + t * s2, s2 - t * c2);
+    const q3 = p(c2, s2);
+    res.push([q1[0], q1[1], q2[0], q2[1], q3[0], q3[1]]);
+    a = a2;
+  }
+  return res;
+}
+
+function flattenCubic(pts, p0, p1, p2, p3, tol) {
+  const ddx = Math.max(Math.abs(p0[0] - 2 * p1[0] + p2[0]), Math.abs(p1[0] - 2 * p2[0] + p3[0]));
+  const ddy = Math.max(Math.abs(p0[1] - 2 * p1[1] + p2[1]), Math.abs(p1[1] - 2 * p2[1] + p3[1]));
+  const M = Math.hypot(ddx, ddy);
+  const n = Math.max(1, Math.min(500, Math.ceil(Math.sqrt((0.75 * M) / tol))));
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    pts.push([
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+    ]);
+  }
+}
+
+// returns array of subpaths: { pts:[[x,y]...], closed:bool, dot:bool }
+function parsePath(d, tol) {
+  const tk = tokenizePath(d || "");
+  const subs = [];
+  let i = 0, cur = null, cx = 0, cy = 0, sx = 0, sy = 0, cmd = "", lastC = null, lastQ = null;
+  const num = () => (i < tk.length && tk[i].n !== undefined ? tk[i++].n : NaN);
+  const start = (x, y) => { cur = { pts: [[x, y]], closed: false, drew: false }; subs.push(cur); sx = x; sy = y; };
+  const ensure = () => { if (!cur) start(cx, cy); };
+  while (i < tk.length) {
+    if (tk[i].c) { cmd = tk[i++].c; if (cmd === "Z" || cmd === "z") {
+      if (cur) { cur.closed = true; cx = sx; cy = sy; cur = null; subs[subs.length - 1].zEnd = true; }
+      lastC = lastQ = null; continue; } }
+    else if (!cmd) { i++; continue; }
+    const rel = cmd === cmd.toLowerCase();
+    const C = cmd.toUpperCase();
+    let a, b, c, e, f, g, h;
+    if (C === "M") {
+      a = num(); b = num(); if (isNaN(a) || isNaN(b)) break;
+      cx = rel ? cx + a : a; cy = rel ? cy + b : b; start(cx, cy);
+      cmd = rel ? "l" : "L"; lastC = lastQ = null;
+    } else if (C === "L") {
+      a = num(); b = num(); if (isNaN(a) || isNaN(b)) break;
+      ensure(); cx = rel ? cx + a : a; cy = rel ? cy + b : b; cur.pts.push([cx, cy]); cur.drew = true; lastC = lastQ = null;
+    } else if (C === "H") {
+      a = num(); if (isNaN(a)) break; ensure(); cx = rel ? cx + a : a; cur.pts.push([cx, cy]); cur.drew = true; lastC = lastQ = null;
+    } else if (C === "V") {
+      a = num(); if (isNaN(a)) break; ensure(); cy = rel ? cy + a : a; cur.pts.push([cx, cy]); cur.drew = true; lastC = lastQ = null;
+    } else if (C === "C" || C === "S") {
+      let x1, y1;
+      if (C === "C") { x1 = num(); y1 = num(); } else { x1 = lastC ? 2 * cx - lastC[0] : cx; y1 = lastC ? 2 * cy - lastC[1] : cy; if (rel && lastC) { x1 -= cx; y1 -= cy; } else if (rel) { x1 = 0; y1 = 0; } }
+      const x2 = num(), y2 = num(), x = num(), y = num();
+      if ([x1, y1, x2, y2, x, y].some(isNaN)) break;
+      ensure();
+      const o = rel ? [cx, cy] : [0, 0];
+      const P1 = [x1 + o[0], y1 + o[1]], P2 = [x2 + o[0], y2 + o[1]], P3 = [x + o[0], y + o[1]];
+      flattenCubic(cur.pts, [cx, cy], P1, P2, P3, tol);
+      cx = P3[0]; cy = P3[1]; lastC = P2; lastQ = null; cur.drew = true;
+    } else if (C === "Q" || C === "T") {
+      let x1, y1;
+      if (C === "Q") { x1 = num(); y1 = num(); } else { x1 = lastQ ? 2 * cx - lastQ[0] : cx; y1 = lastQ ? 2 * cy - lastQ[1] : cy; if (rel) { x1 -= cx; y1 -= cy; } }
+      const x = num(), y = num();
+      if ([x1, y1, x, y].some(isNaN)) break;
+      ensure();
+      const o = rel ? [cx, cy] : [0, 0];
+      const Q1 = [x1 + o[0], y1 + o[1]], Q2 = [x + o[0], y + o[1]];
+      const P0 = [cx, cy];
+      const c1 = [P0[0] + (2 / 3) * (Q1[0] - P0[0]), P0[1] + (2 / 3) * (Q1[1] - P0[1])];
+      const c2 = [Q2[0] + (2 / 3) * (Q1[0] - Q2[0]), Q2[1] + (2 / 3) * (Q1[1] - Q2[1])];
+      flattenCubic(cur.pts, P0, c1, c2, Q2, tol);
+      cx = Q2[0]; cy = Q2[1]; lastQ = Q1; lastC = null; cur.drew = true;
+    } else if (C === "A") {
+      const rx = num(), ry = num(), rot = num(), fa = num(), fs = num(), x = num(), y = num();
+      if ([rx, ry, rot, fa, fs, x, y].some(isNaN)) break;
+      ensure();
+      const ex = rel ? cx + x : x, ey = rel ? cy + y : y;
+      const cubs = arcToCubics(cx, cy, rx, ry, rot, fa ? 1 : 0, fs ? 1 : 0, ex, ey);
+      if (!cubs) { cur.pts.push([ex, ey]); }
+      else { let p0 = [cx, cy]; for (const cb of cubs) { flattenCubic(cur.pts, p0, [cb[0], cb[1]], [cb[2], cb[3]], [cb[4], cb[5]], tol); p0 = [cb[4], cb[5]]; } }
+      cx = ex; cy = ey; cur.drew = true; lastC = lastQ = null;
+    } else { i++; }
+  }
+  return subs;
+}
+
+// ---------- geometry helpers ----------
+function dedupe(pts, closed) {
+  const out = [];
+  for (const p of pts) {
+    const q = out[out.length - 1];
+    if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > EPS) out.push(p);
+  }
+  if (closed && out.length > 1) {
+    const a = out[0], b = out[out.length - 1];
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) <= EPS) out.pop();
+  }
+  return out;
+}
+
+// ---------- dashing ----------
+function normalizeDash(arr) {
+  if (!arr || !arr.length) return null;
+  if (arr.some((v) => !(v >= 0) || !isFinite(v))) return null;
+  let a = arr.slice();
+  if (a.length % 2) a = a.concat(a);
+  const sum = a.reduce((s, v) => s + v, 0);
+  if (sum <= 0) return null;
+  return a;
+}
+
+// returns { lines:[pts...], dots:[{x,y,dx,dy}] }
+function dashPolyline(pts, closed, dash, offset) {
+  const P = closed ? pts.concat([pts[0]]) : pts;
+  const total = dash.reduce((s, v) => s + v, 0);
+  let off = offset % total; if (off < 0) off += total;
+  let idx = 0, left = dash[0];
+  while (off > 0) {
+    if (off >= left) { off -= left; idx = (idx + 1) % dash.length; left = dash[idx]; if (left === 0 && off === 0) break; }
+    else { left -= off; off = 0; }
+  }
+  const lines = [], dots = [];
+  let curLine = null;
+  const startedOn = idx % 2 === 0;
+  let guard = 0;
+  const open = (p) => { curLine = [p]; };
+  const close = (dirx, diry, p) => {
+    if (curLine) {
+      if (curLine.length === 1 || (curLine.length === 2 && Math.hypot(curLine[1][0] - curLine[0][0], curLine[1][1] - curLine[0][1]) < EPS)) {
+        dots.push({ x: curLine[0][0], y: curLine[0][1], dx: dirx, dy: diry });
+      } else lines.push(curLine);
+      curLine = null;
+    }
+  };
+  if (startedOn) open(P[0]);
+  let endedOn = startedOn;
+  for (let s = 0; s + 1 < P.length; s++) {
+    const a = P[s], b = P[s + 1];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < EPS) continue;
+    const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    let pos = 0;
+    while (len - pos > left - 1e-12) {
+      if (++guard > 200000) return { lines, dots };
+      pos += left;
+      const p = [a[0] + ux * pos, a[1] + uy * pos];
+      if (idx % 2 === 0) { if (curLine) curLine.push(p); close(ux, uy, p); }
+      else open(p);
+      idx = (idx + 1) % dash.length; left = dash[idx];
+    }
+    left -= len - pos;
+    if (idx % 2 === 0 && curLine) curLine.push(b);
+    endedOn = idx % 2 === 0;
+  }
+  if (curLine) {
+    const last = P[P.length - 1];
+    const prev = curLine[curLine.length - 1];
+    if (Math.hypot(last[0] - prev[0], last[1] - prev[1]) > EPS) curLine.push(last);
+    // pending dash at end
+    if (closed && startedOn && lines.length && curLine.length > 1) {
+      // merge with first dash
+      const first = lines[0];
+      if (Math.hypot(first[0][0] - last[0], first[0][1] - last[1]) < 1e-7) {
+        lines[0] = curLine.concat(first.slice(1));
+        curLine = null;
+      }
+    }
+    if (curLine) lines.push(curLine);
+  }
+  return { lines, dots };
+}
+
+// ---------- outline builder ----------
+// contour vertex: {x,y,arc:null|{r,sweep}}  (arc describes edge arriving at this vertex)
+function V(x, y, arc) { return { x, y, arc: arc || null }; }
+
+function reverseContour(c) {
+  const n = c.length; const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const nextArc = i + 1 < n ? c[i + 1].arc : null;
+    out.push({ x: c[i].x, y: c[i].y, arc: nextArc ? { r: nextArc.r, sweep: nextArc.sweep ? 0 : 1 } : null });
+  }
+  // first vertex of reversed has no incoming edge in the open case
+  out[0].arc = null;
+  return out;
+}
+
+// arc from point a to point b around center o, radius h, rotating in direction sweep (1 = clockwise on screen)
+function arcVerts(o, h, a, b, sweep, tol) {
+  // angle swept
+  let a0 = Math.atan2(a[1] - o[1], a[0] - o[0]);
+  let a1 = Math.atan2(b[1] - o[1], b[0] - o[0]);
+  let d = a1 - a0;
+  if (sweep) { while (d < 0) d += 2 * Math.PI; } else { while (d > 0) d -= 2 * Math.PI; }
+  const ad = Math.abs(d);
+  if (ad < 1e-9) return [];
+  if (h * (1 - Math.cos(ad / 2)) <= tol * 0.5) return [V(b[0], b[1])]; // chord is close enough
+  const parts = Math.max(1, Math.ceil(ad / (Math.PI * 0.6)));
+  const out = [];
+  for (let k = 1; k <= parts; k++) {
+    const t = a0 + (d * k) / parts;
+    const p = k === parts ? b : [o[0] + h * Math.cos(t), o[1] + h * Math.sin(t)];
+    out.push(V(p[0], p[1], { r: h, sweep }));
+  }
+  return out;
+}
+
+function addJoin(side, pivot, m0, m1, h, join, miterLimit, outer, sideSign, tol) {
+  // side: array of vertices; m0,m1 unit normals pointing to this side for seg0 / seg1
+  const p0 = [pivot[0] + sideSign * h * m0[0], pivot[1] + sideSign * h * m0[1]];
+  const p1 = [pivot[0] + sideSign * h * m1[0], pivot[1] + sideSign * h * m1[1]];
+  if (!outer) { side.push(V(p0[0], p0[1])); side.push(V(pivot[0], pivot[1])); side.push(V(p1[0], p1[1])); return; }
+  side.push(V(p0[0], p0[1]));
+  const dotn = m0[0] * m1[0] + m0[1] * m1[1];
+  const phi = Math.acos(Math.max(-1, Math.min(1, dotn))); // turn angle
+  if (h * (1 / Math.cos(Math.min(phi, Math.PI - 1e-6) / 2) - 1) <= tol * 0.25 && phi < 0.2) { side.push(V(p1[0], p1[1])); return; }
+  if (join === "round") {
+    // outer side A (sideSign +1) turns clockwise on screen, i.e. sweep 1; side B -> sweep 0
+    const sweep = sideSign > 0 ? 1 : 0;
+    const av = arcVerts(pivot, h, p0, p1, sweep, tol);
+    for (const v of av) side.push(v);
+    if (!av.length) side.push(V(p1[0], p1[1]));
+    return;
+  }
+  if (join === "miter" || join === "miter-clip" || join === "arcs") {
+    const cosHalf = Math.sqrt(Math.max(0, (1 + dotn) / 2));
+    if (cosHalf > 1e-6 && 1 / cosHalf <= miterLimit) {
+      const k = h / (1 + dotn);
+      side.push(V(pivot[0] + sideSign * k * (m0[0] + m1[0]), pivot[1] + sideSign * k * (m0[1] + m1[1])));
+    }
+  }
+  side.push(V(p1[0], p1[1]));
+}
+
+function capVerts(kind, P, d, n, h, atEnd, tol) {
+  // returns vertices to append after A-side end point (atEnd) -> ending at B-side point;
+  // or after B-start point (start cap) -> ending at A-side point
+  // A = P + h n, B = P - h n. end cap: A -> B around front (P + h d). start cap: B -> A around back (P - h d)
+  const out = [];
+  const A = [P[0] + h * n[0], P[1] + h * n[1]];
+  const B = [P[0] - h * n[0], P[1] - h * n[1]];
+  if (atEnd) {
+    if (kind === "square") {
+      out.push(V(A[0] + h * d[0], A[1] + h * d[1]), V(B[0] + h * d[0], B[1] + h * d[1]), V(B[0], B[1]));
+    } else if (kind === "round") {
+      const F = [P[0] + h * d[0], P[1] + h * d[1]];
+      out.push(V(F[0], F[1], { r: h, sweep: 1 }), V(B[0], B[1], { r: h, sweep: 1 }));
+    } else out.push(V(B[0], B[1]));
+  } else {
+    if (kind === "square") {
+      out.push(V(B[0] - h * d[0], B[1] - h * d[1]), V(A[0] - h * d[0], A[1] - h * d[1]), V(A[0], A[1]));
+    } else if (kind === "round") {
+      const F = [P[0] - h * d[0], P[1] - h * d[1]];
+      out.push(V(F[0], F[1], { r: h, sweep: 1 }), V(A[0], A[1], { r: h, sweep: 1 }));
+    } else out.push(V(A[0], A[1]));
+  }
+  return out;
+}
+
+// strokes one polyline; returns array of contours { verts, closed }
+function strokePolyline(pts, closed, o) {
+  const h = o.width / 2, tol = o.tol;
+  pts = dedupe(pts, closed);
+  const n = pts.length;
+  if (n === 0) return [];
+  if (n === 1) return dotContours(pts[0], null, o);
+  if (closed && n < 3) closed = false; // degenerate closed path (2 points) -> open
+  const segs = closed ? n : n - 1;
+  const dirs = [], norms = [];
+  for (let i = 0; i < segs; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    dirs.push(d); norms.push([d[1], -d[0]]); // A side normal
+  }
+  const A = [], B = [];
+  const joinAt = (vi, s0, s1) => {
+    const d0 = dirs[s0], d1 = dirs[s1];
+    const cross = d0[0] * d1[1] - d0[1] * d1[0];
+    const dot = d0[0] * d1[0] + d0[1] * d1[1];
+    const m0 = norms[s0], m1 = norms[s1];
+    const P = pts[vi];
+    if (Math.abs(cross) < 1e-12 && dot > 0) {
+      A.push(V(P[0] + h * m0[0], P[1] + h * m0[1])); B.push(V(P[0] - h * m0[0], P[1] - h * m0[1])); return;
+    }
+    const aOuter = cross >= 0;
+    addJoin(A, P, m0, m1, h, o.join, o.miterLimit, aOuter, 1, tol);
+    addJoin(B, P, m0, m1, h, o.join, o.miterLimit, !aOuter, -1, tol);
+  };
+  if (closed) {
+    for (let i = 0; i < n; i++) joinAt(i, (i - 1 + n) % n, i);
+    return [{ verts: A, closed: true }, { verts: reverseContour(B).map((v, i) => (i === 0 ? V(v.x, v.y) : v)), closed: true, rev: true }];
+  }
+  A.push(V(pts[0][0] + h * norms[0][0], pts[0][1] + h * norms[0][1]));
+  B.push(V(pts[0][0] - h * norms[0][0], pts[0][1] - h * norms[0][1]));
+  for (let i = 1; i < n - 1; i++) joinAt(i, i - 1, i);
+  const last = n - 2;
+  const Pn = pts[n - 1];
+  A.push(V(Pn[0] + h * norms[last][0], Pn[1] + h * norms[last][1]));
+  B.push(V(Pn[0] - h * norms[last][0], Pn[1] - h * norms[last][1]));
+  const endCap = capVerts(o.cap, Pn, dirs[last], norms[last], h, true, tol);
+  const startCap = capVerts(o.cap, pts[0], dirs[0], norms[0], h, false, tol);
+  const verts = A.concat(endCap);
+  const Brev = reverseContour(B);
+  // junction edge from end cap's last vertex (== B_end) to Brev[0] (same point) -> skip duplicate
+  const merged = verts.concat(Brev.slice(1).map((v) => v));
+  // startCap ends at A_start (== verts[0]); keep that last vertex only when it carries an arc
+  const lastCap = startCap[startCap.length - 1];
+  const full = merged.concat(lastCap.arc ? startCap : startCap.slice(0, -1));
+  return [{ verts: full, closed: true }];
+}
+
+function dotContours(p, dir, o) {
+  const h = o.width / 2;
+  if (o.cap === "round") {
+    return [{ verts: [V(p[0] + h, p[1]), V(p[0] - h, p[1], { r: h, sweep: 1 }), V(p[0] + h, p[1], { r: h, sweep: 1 })], closed: true }];
+  }
+  if (o.cap === "square") {
+    let dx = 1, dy = 0;
+    if (dir) { dx = dir.dx; dy = dir.dy; }
+    const nx = dy, ny = -dx;
+    const pts = [
+      [p[0] + h * (nx - dx), p[1] + h * (ny - dy)],
+      [p[0] + h * (nx + dx), p[1] + h * (ny + dy)],
+      [p[0] + h * (-nx + dx), p[1] + h * (-ny + dy)],
+      [p[0] + h * (-nx - dx), p[1] + h * (-ny - dy)],
+    ];
+    return [{ verts: pts.map((q) => V(q[0], q[1])), closed: true }];
+  }
+  return [];
+}
+
+function contourToPath(c, dec) {
+  const f = (v) => {
+    const s = (+v.toFixed(dec)).toString();
+    return s === "-0" ? "0" : s;
+  };
+  const vs = c.verts;
+  let d = "M" + f(vs[0].x) + " " + f(vs[0].y);
+  for (let i = 1; i < vs.length; i++) {
+    const v = vs[i];
+    if (v.arc) d += "A" + f(v.arc.r) + " " + f(v.arc.r) + " 0 0 " + v.arc.sweep + " " + f(v.x) + " " + f(v.y);
+    else d += "L" + f(v.x) + " " + f(v.y);
+  }
+  return d + "Z";
+}
+
+// subs: parsePath output. opts: {width, cap, join, miterLimit, dash, dashOffset, tol, decimals}
+function strokeSubpaths(subs, opts) {
+  const o = Object.assign({ cap: "butt", join: "miter", miterLimit: 4, tol: 0.01 }, opts);
+  const dash = normalizeDash(o.dash);
+  const contours = [];
+  for (const s of subs) {
+    const raw = s.pts;
+    const pts = dedupe(raw, s.closed);
+    if (pts.length === 0) continue;
+    if (pts.length === 1) {
+      // zero-length subpath: only draws if the subpath actually had a segment or a close
+      if (s.drew || s.closed) for (const c of dotContours(pts[0], null, o)) contours.push(c);
+      continue;
+    }
+    if (dash) {
+      const { lines, dots } = dashPolyline(pts, s.closed, dash, o.dashOffset || 0);
+      for (const l of lines) for (const c of strokePolyline(l, false, o)) contours.push(c);
+      for (const dt of dots) for (const c of dotContours([dt.x, dt.y], dt, o)) contours.push(c);
+    } else {
+      for (const c of strokePolyline(pts, s.closed, o)) contours.push(c);
+    }
+  }
+  return contours;
+}
+
+function strokeToPathData(subs, opts) {
+  const dec = opts.decimals == null ? 3 : opts.decimals;
+  return strokeSubpaths(subs, opts).map((c) => contourToPath(c, dec)).join("");
+}
+
+// exact ring for a circle (no dash)
+function circleRingPath(cx, cy, r, w, dec) {
+  const h = w / 2;
+  const f = (v) => { const s = (+v.toFixed(dec)).toString(); return s === "-0" ? "0" : s; };
+  const circ = (R, sweep) => "M" + f(cx + R) + " " + f(cy) + "A" + f(R) + " " + f(R) + " 0 0 " + sweep + " " + f(cx - R) + " " + f(cy) + "A" + f(R) + " " + f(R) + " 0 0 " + sweep + " " + f(cx + R) + " " + f(cy) + "Z";
+  const ro = r + h, ri = r - h;
+  return circ(ro, 1) + (ri > 1e-9 ? circ(ri, 0) : "");
+}
+
+
+// ======================= SVG document processing =======================
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SHAPES = { path: 1, line: 1, polyline: 1, polygon: 1, rect: 1, circle: 1, ellipse: 1 };
+const STROKE_PROPS = ["stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "stroke-opacity"];
+const GEOM_ATTRS = ["d", "x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "x1", "y1", "x2", "y2", "points", "pathLength"];
+const PAINT_ATTRS = ["fill", "fill-opacity", "fill-rule", "marker-start", "marker-mid", "marker-end", "vector-effect"].concat(STROKE_PROPS);
+const COMPOSITE_ATTRS = ["opacity", "filter", "mask", "clip-path", "mix-blend-mode", "transform"];
+
+function parseDecls(text) {
+  const out = {};
+  if (!text) return out;
+  for (const part of text.split(";")) {
+    const i = part.indexOf(":");
+    if (i < 1) continue;
+    const k = part.slice(0, i).trim().toLowerCase();
+    const v = part.slice(i + 1).replace(/!important/i, "").trim();
+    if (k) out[k] = v;
+  }
+  return out;
+}
+
+function lengthPx(v, def) {
+  if (v === undefined || v === null || v === "") return def;
+  const m = /^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*(px)?\s*$/.exec(v);
+  return m ? parseFloat(m[1]) : NaN;
+}
+
+function numList(v) {
+  if (!v) return [];
+  return v.trim().split(/[\s,]+/).filter(Boolean).map((s) => lengthPx(s, NaN));
+}
+
+function convertSvgText(text, opt, env) {
+  const warnings = [];
+  const warn = (m) => { if (warnings.indexOf(m) < 0) warnings.push(m); };
+  const doc = env.parse(text); // throws if not valid XML
+  const root = doc.documentElement;
+  if (!root || String(root.localName || root.tagName).toLowerCase() !== "svg") throw new Error("This file has no <svg> root element.");
+
+  // tolerance from viewBox size
+  let base = 100;
+  const vb = (root.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(parseFloat);
+  if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) base = Math.max(vb[2], vb[3]);
+  else {
+    const w = lengthPx(root.getAttribute("width"), NaN), h = lengthPx(root.getAttribute("height"), NaN);
+    if (w > 0 || h > 0) base = Math.max(w > 0 ? w : 0, h > 0 ? h : 0);
+  }
+  const tol = Math.max(1e-6, base * opt.tolFactor);
+  const dec = opt.decimals;
+
+  // ---- CSS from <style> elements (simple selectors only) ----
+  const styleEls = Array.from(root.querySelectorAll("style"));
+  const hasCss = styleEls.length > 0;
+  const cssDecls = new Map();
+  if (hasCss) {
+    let css = styleEls.map((s) => s.textContent || "").join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const chunk of css.split("}")) {
+      const i = chunk.indexOf("{");
+      if (i < 0) continue;
+      const sel = chunk.slice(0, i).trim();
+      if (!sel || sel.charAt(0) === "@") continue;
+      const decls = parseDecls(chunk.slice(i + 1));
+      let matched;
+      try { matched = Array.from(doc.querySelectorAll(sel)); } catch (e) { warn("Some CSS selectors in <style> were too complex to read and were ignored."); continue; }
+      for (const el of matched) cssDecls.set(el, Object.assign(cssDecls.get(el) || {}, decls));
+    }
+  }
+  const inlineCache = new Map();
+  const inlineOf = (el) => {
+    let v = inlineCache.get(el);
+    if (!v) { v = parseDecls(el.getAttribute("style")); inlineCache.set(el, v); }
+    return v;
+  };
+  const getProp = (el, name) => {
+    for (let n = el; n && n.nodeType === 1; n = n.parentNode) {
+      let v = inlineOf(n)[name];
+      if (v === undefined && cssDecls.has(n)) v = cssDecls.get(n)[name];
+      if (v === undefined) { const a = n.getAttribute(name); if (a !== null) v = a.trim(); }
+      if (v !== undefined && v !== "" && v !== "inherit") return v;
+    }
+    return undefined;
+  };
+  const ownProp = (el, name) => {
+    let v = inlineOf(el)[name];
+    if (v === undefined && cssDecls.has(el)) v = cssDecls.get(el)[name];
+    if (v === undefined) { const a = el.getAttribute(name); if (a !== null) v = a.trim(); }
+    return v;
+  };
+  const noPaint = (v) => v === undefined || v === "none" || v === "transparent" || /^rgba\(\s*[^)]*,\s*0\s*\)$/.test(v);
+  const inClipPath = (el) => { for (let n = el.parentNode; n && n.nodeType === 1; n = n.parentNode) if (n.localName === "clipPath") return true; return false; };
+
+  const all = Array.from(root.querySelectorAll("*"));
+  let converted = 0, skipped = 0, plain = 0;
+  const convertedEls = [];
+
+  // text / use that inherit a stroke cannot be converted here
+  for (const el of all) {
+    const ln = el.localName;
+    if ((ln === "use" || ln === "text" || ln === "tspan" || ln === "textPath") && !inClipPath(el)) {
+      const s = getProp(el, "stroke"), w = lengthPx(getProp(el, "stroke-width"), 1);
+      if (!noPaint(s) && !(w <= 0)) { skipped++; warn(ln === "use" ? "A <use> element inherits a stroke. Its referenced shapes were not touched by this inherited stroke; convert the symbol's own shapes or expand the <use> first." : "Text with a stroke was left as it is. Convert text to outlines in your editor first."); }
+    }
+  }
+
+  for (const el of all) {
+    const ln = el.localName;
+    if (!SHAPES[ln] || inClipPath(el)) continue;
+    const strokePaint = getProp(el, "stroke");
+    if (noPaint(strokePaint)) { plain++; continue; }
+    const wRaw = getProp(el, "stroke-width");
+    const width = lengthPx(wRaw, 1);
+    if (isNaN(width)) { skipped++; warn("A stroke-width with units other than px (such as % or em) was left unconverted."); continue; }
+    if (width <= 0) { plain++; continue; }
+    const vEff = getProp(el, "vector-effect");
+    if (vEff && vEff !== "none") { skipped++; warn("A shape using vector-effect (non-scaling-stroke) was left unconverted, because its stroke width depends on the final screen size."); continue; }
+    const mk = ["marker-start", "marker-mid", "marker-end", "marker"].some((p) => { const v = getProp(el, p); return v && v !== "none"; });
+    if (mk) { skipped++; warn("A shape with markers was left unconverted. Markers are drawn along the original path."); continue; }
+    if (/^url\(/i.test(strokePaint)) warn("Gradient or pattern strokes were converted, but the paint is now measured against the outline's bounding box, so check the colors.");
+    if (/^context-/.test(strokePaint)) { skipped++; warn("A context-stroke paint was left unconverted."); continue; }
+
+    const cap = ["butt", "round", "square"].indexOf(getProp(el, "stroke-linecap")) >= 0 ? getProp(el, "stroke-linecap") : "butt";
+    let join = getProp(el, "stroke-linejoin") || "miter";
+    if (["miter", "round", "bevel", "miter-clip", "arcs"].indexOf(join) < 0) join = "miter";
+    let ml = parseFloat(getProp(el, "stroke-miterlimit"));
+    if (!(ml >= 1)) ml = 4;
+    let dashRaw = getProp(el, "stroke-dasharray");
+    let dash = null;
+    if (dashRaw && dashRaw !== "none") {
+      const list = numList(dashRaw);
+      if (list.some((n) => isNaN(n))) warn("A stroke-dasharray with units other than px was ignored, so that stroke was converted as a solid line.");
+      else dash = normalizeDash(list);
+    }
+    const dashOffset = lengthPx(getProp(el, "stroke-dashoffset"), 0) || 0;
+    const sOp = parseFloat(getProp(el, "stroke-opacity"));
+    const strokeOpacity = isNaN(sOp) ? 1 : Math.max(0, Math.min(1, sOp));
+    const fillPaint = getProp(el, "fill") === undefined ? "#000" : getProp(el, "fill");
+    const hasFill = !noPaint(fillPaint) && ln !== "line";
+    const fillRuleEff = getProp(el, "fill-rule");
+
+    // ---- geometry ----
+    const a = (n, d) => lengthPx(el.getAttribute(n), d);
+    let subs = null, ring = null;
+    let bad = false;
+    if (ln === "path") subs = parsePath(el.getAttribute("d") || "", tol);
+    else if (ln === "line") subs = parsePath("M" + a("x1", 0) + " " + a("y1", 0) + "L" + a("x2", 0) + " " + a("y2", 0), tol);
+    else if (ln === "polyline" || ln === "polygon") {
+      const nums = (el.getAttribute("points") || "").trim().split(/[\s,]+/).filter(Boolean).map(parseFloat);
+      if (nums.length < 4 || nums.some((n) => isNaN(n))) bad = true;
+      else {
+        let d = "M" + nums[0] + " " + nums[1];
+        for (let i = 2; i + 1 < nums.length; i += 2) d += "L" + nums[i] + " " + nums[i + 1];
+        if (ln === "polygon") d += "Z";
+        subs = parsePath(d, tol);
+      }
+    } else if (ln === "rect") {
+      const x = a("x", 0), y = a("y", 0), w = a("width", 0), h = a("height", 0);
+      let rx = a("rx", NaN), ry = a("ry", NaN);
+      if (isNaN(rx) && !isNaN(ry)) rx = ry; if (isNaN(ry) && !isNaN(rx)) ry = rx;
+      if (isNaN(rx)) rx = 0; if (isNaN(ry)) ry = 0;
+      rx = Math.min(Math.max(rx, 0), w / 2); ry = Math.min(Math.max(ry, 0), h / 2);
+      if (!(w > 0 && h > 0)) bad = true;
+      else if (rx > 0 && ry > 0) subs = parsePath("M" + (x + rx) + " " + y + "H" + (x + w - rx) + "A" + rx + " " + ry + " 0 0 1 " + (x + w) + " " + (y + ry) + "V" + (y + h - ry) + "A" + rx + " " + ry + " 0 0 1 " + (x + w - rx) + " " + (y + h) + "H" + (x + rx) + "A" + rx + " " + ry + " 0 0 1 " + x + " " + (y + h - ry) + "V" + (y + ry) + "A" + rx + " " + ry + " 0 0 1 " + (x + rx) + " " + y + "Z", tol);
+      else subs = parsePath("M" + x + " " + y + "H" + (x + w) + "V" + (y + h) + "H" + x + "Z", tol);
+    } else if (ln === "circle" || ln === "ellipse") {
+      const cx = a("cx", 0), cy = a("cy", 0);
+      const rx = ln === "circle" ? a("r", 0) : a("rx", 0), ry = ln === "circle" ? rx : a("ry", 0);
+      if (!(rx > 0 && ry > 0)) bad = true;
+      else if (rx === ry && !dash) ring = circleRingPath(cx, cy, rx, width, dec);
+      else subs = parsePath("M" + (cx + rx) + " " + cy + "A" + rx + " " + ry + " 0 1 1 " + (cx - rx) + " " + cy + "A" + rx + " " + ry + " 0 1 1 " + (cx + rx) + " " + cy + "Z", tol);
+    }
+    if (bad || (!subs && !ring) || (el.getAttribute("pathLength") && dash)) {
+      if (el.getAttribute("pathLength") && dash) { skipped++; warn("A dashed shape that uses pathLength was left unconverted."); }
+      else plain++;
+      continue;
+    }
+    const d = ring || strokeToPathData(subs, { width, cap, join, miterLimit: ml, dash, dashOffset, tol, decimals: dec });
+    if (!d) { /* stroke paints nothing (for example a zero-length butt-capped path) */ }
+
+    // ---- build replacement ----
+    const parent = el.parentNode;
+    const setPaintOn = (node, props) => {
+      for (const k in props) node.setAttribute(k, props[k]);
+      if (hasCss) {
+        const st = parseDecls(node.getAttribute("style"));
+        for (const k in props) st[k] = props[k];
+        node.setAttribute("style", Object.keys(st).map((k) => k + ":" + st[k]).join(";"));
+      }
+    };
+    const stripProps = (node, names) => {
+      for (const n of names) node.removeAttribute(n);
+      const st = parseDecls(node.getAttribute("style"));
+      let changed = false;
+      for (const n of names) if (n in st) { delete st[n]; changed = true; }
+      if (changed) { const s = Object.keys(st).map((k) => k + ":" + st[k]).join(";"); if (s) node.setAttribute("style", s); else node.removeAttribute("style"); }
+    };
+
+    const outline = doc.createElementNS(SVG_NS, "path");
+    outline.setAttribute("d", d);
+    const op = { fill: strokePaint };
+    if (strokeOpacity < 1) op["fill-opacity"] = String(+strokeOpacity.toFixed(4));
+    if (fillRuleEff && fillRuleEff !== "nonzero") op["fill-rule"] = "nonzero";
+    // the element stays a stroke-free fill shape, the outline is a new path
+    if (!hasFill) {
+      // outline replaces the element and keeps all its other attributes
+      for (const at of Array.from(el.attributes)) {
+        if (GEOM_ATTRS.indexOf(at.name) >= 0 || PAINT_ATTRS.indexOf(at.name) >= 0 || at.name === "style") continue;
+        outline.setAttribute(at.name, at.value);
+      }
+      const st = parseDecls(el.getAttribute("style"));
+      for (const k of Object.keys(st)) if (PAINT_ATTRS.indexOf(k) >= 0 || /^stroke/.test(k)) delete st[k];
+      const s2 = Object.keys(st).map((k) => k + ":" + st[k]).join(";");
+      if (s2) outline.setAttribute("style", s2);
+      setPaintOn(outline, op);
+      convertedEls.push(outline);
+      parent.replaceChild(outline, el);
+    } else {
+      const compositeNames = COMPOSITE_ATTRS.filter((n) => el.getAttribute(n) !== null || inlineOf(el)[n] !== undefined);
+      const needWrap = compositeNames.some((n) => n !== "transform");
+      stripProps(el, STROKE_PROPS);
+      convertedEls.push(el);
+      for (const at of Array.from(el.attributes)) {
+        if (at.name === "id" || at.name === "class" || at.name === "style" || GEOM_ATTRS.indexOf(at.name) >= 0 || PAINT_ATTRS.indexOf(at.name) >= 0 || at.name.indexOf("xmlns") === 0) continue;
+        if (needWrap && COMPOSITE_ATTRS.indexOf(at.name) >= 0) continue;
+        outline.setAttribute(at.name, at.value);
+      }
+      const st = parseDecls(el.getAttribute("style"));
+      for (const k of Object.keys(st)) if (PAINT_ATTRS.indexOf(k) >= 0 || /^stroke/.test(k) || (needWrap && COMPOSITE_ATTRS.indexOf(k) >= 0)) delete st[k];
+      const s2 = Object.keys(st).map((k) => k + ":" + st[k]).join(";");
+      if (s2) outline.setAttribute("style", s2);
+      setPaintOn(outline, op);
+      convertedEls.push(outline);
+      if (needWrap) {
+        const g = doc.createElementNS(SVG_NS, "g");
+        if (el.getAttribute("id") !== null) { g.setAttribute("id", el.getAttribute("id")); el.removeAttribute("id"); }
+        for (const n of COMPOSITE_ATTRS) {
+          const av = el.getAttribute(n);
+          if (av !== null) { g.setAttribute(n, av); el.removeAttribute(n); }
+        }
+        const rest = parseDecls(el.getAttribute("style")); const move = {};
+        for (const n of COMPOSITE_ATTRS) if (rest[n] !== undefined) { move[n] = rest[n]; delete rest[n]; }
+        if (Object.keys(move).length) g.setAttribute("style", Object.keys(move).map((k) => k + ":" + move[k]).join(";"));
+        const ks = Object.keys(rest).map((k) => k + ":" + rest[k]).join(";");
+        if (ks) el.setAttribute("style", ks); else el.removeAttribute("style");
+        parent.replaceChild(g, el);
+        g.appendChild(el);
+        g.appendChild(outline);
+      } else {
+        parent.insertBefore(outline, el.nextSibling);
+      }
+    }
+    converted++;
+  }
+
+  // ---- clean up leftover stroke declarations ----
+  const explicitNone = skipped > 0 || hasCss;
+  if (converted > 0) {
+    if (explicitNone) {
+      for (const el of convertedEls) { stripProps(el, STROKE_PROPS); setPaintOnNone(el); }
+    } else {
+      for (const el of [root].concat(Array.from(root.querySelectorAll("*")))) stripProps(el, STROKE_PROPS);
+    }
+  }
+  function stripProps(node, names) {
+    for (const n of names) node.removeAttribute(n);
+    const st = parseDecls(node.getAttribute("style"));
+    let changed = false;
+    for (const n of names) if (n in st) { delete st[n]; changed = true; }
+    if (changed) { const s = Object.keys(st).map((k) => k + ":" + st[k]).join(";"); if (s) node.setAttribute("style", s); else node.removeAttribute("style"); }
+  }
+  function setPaintOnNone(node) {
+    node.setAttribute("stroke", "none");
+    if (hasCss) { const st = parseDecls(node.getAttribute("style")); st.stroke = "none"; node.setAttribute("style", Object.keys(st).map((k) => k + ":" + st[k]).join(";")); }
+  }
+  if (converted === 0 && skipped === 0) warn("No stroked shapes were found, so this file came out unchanged.");
+  return { svg: env.serialize(doc), converted, skipped, warnings };
+}
+
+
+// ======================= widget UI =======================
+function crc32(bytes) {
+  let table = crc32.t;
+  if (!table) {
+    table = crc32.t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+  }
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) crc = table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+// minimal ZIP writer (stored, no compression)
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const chunks = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  let cdSize = 0;
+  for (const c of central) cdSize += c.length;
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]), { type: "application/zip" });
+}
+
+function initWidget(root) {
+  const $ = (s) => root.querySelector(s);
+  const dropzone = $("[data-dropzone]");
+  const fileInput = $("[data-file-input]");
+  const browseBtn = $("[data-browse]");
+  const sampleBtn = $("[data-sample]");
+  const pasteToggle = $("[data-paste-toggle]");
+  const pasteWrap = $("[data-paste-wrap]");
+  const pasteText = $("[data-paste-text]");
+  const pasteAdd = $("[data-paste-add]");
+  const optPrecision = $("[data-opt-precision]");
+  const optDecimals = $("[data-opt-decimals]");
+  const optSuffix = $("[data-opt-suffix]");
+  const results = $("[data-results]");
+  const list = $("[data-list]");
+  const summary = $("[data-summary]");
+  const downloadAll = $("[data-download-all]");
+  const clearBtn = $("[data-clear]");
+  const tpl = $("[data-row-tpl]");
+  const status = $("[data-status]");
+
+  const items = [];
+  let counter = 0, busy = false;
+  const MAX_BYTES = 8 * 1024 * 1024;
+
+  const env = {
+    parse: (text) => {
+      const d = new DOMParser().parseFromString(text, "image/svg+xml");
+      if (d.getElementsByTagName("parsererror").length) throw new Error("This file is not valid SVG (XML could not be parsed).");
+      return d;
+    },
+    serialize: (doc) => new XMLSerializer().serializeToString(doc.documentElement),
+  };
+
+  const SAMPLES = [
+    ["clock-icon.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'],
+    ["dashed-card.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3" stroke-dasharray="3 2"/><path d="M7 10h10M7 14h6"/></svg>'],
+    ["star-fill-and-stroke.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" fill="#fde047" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></svg>'],
+  ];
+
+  const opts = () => ({
+    tolFactor: parseFloat(optPrecision.value) || 0.0005,
+    decimals: parseInt(optDecimals.value, 10) || 3,
+  });
+
+  const fmtSize = (n) => (n < 1024 ? n + " B" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB");
+  const bytesOf = (s) => new TextEncoder().encode(s).length;
+  const toUrl = (svg) => URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+
+  function outName(name) {
+    const base = name.replace(/\.svg$/i, "");
+    return base + (optSuffix.value.trim() || "-fill") + ".svg";
+  }
+
+  function convertItem(it) {
+    it.result = null; it.error = "";
+    if (it.urlAfter) { URL.revokeObjectURL(it.urlAfter); it.urlAfter = ""; }
+    try {
+      it.result = convertSvgText(it.source, opts(), env);
+      it.urlAfter = toUrl(it.result.svg);
+    } catch (e) {
+      it.error = e && e.message ? e.message : "Conversion failed.";
+    }
+  }
+
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  async function convertAll() {
+    if (busy) return;
+    busy = true;
+    for (let i = 0; i < items.length; i++) {
+      status.textContent = items.length > 1 ? "Converting " + (i + 1) + " of " + items.length + "…" : "Converting…";
+      await tick();
+      convertItem(items[i]);
+    }
+    status.textContent = "";
+    busy = false;
+    render();
+  }
+
+  const BADGES = {
+    ok: "rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700",
+    partial: "rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800",
+    none: "rounded-full border border-gray-200 bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600",
+    err: "rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700",
+  };
+
+  function copyFlash(btn) {
+    const a = btn.querySelector("[data-icon-copy]"), b = btn.querySelector("[data-icon-done]"), l = btn.querySelector("[data-copy-label]");
+    a.classList.add("hidden"); b.classList.remove("hidden"); l.textContent = "Copied";
+    setTimeout(() => { a.classList.remove("hidden"); b.classList.add("hidden"); l.textContent = "Copy"; }, 1500);
+  }
+
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function render() {
+    list.textContent = "";
+    for (const it of items) {
+      const row = tpl.content.firstElementChild.cloneNode(true);
+      row.querySelector("[data-name]").textContent = it.name;
+      const before = row.querySelector("[data-thumb-before]"), after = row.querySelector("[data-thumb-after]");
+      const meta = row.querySelector("[data-meta]"), badge = row.querySelector("[data-badge]");
+      const warnBox = row.querySelector("[data-warn]");
+      const dl = row.querySelector("[data-download]"), cp = row.querySelector("[data-copy]"), rm = row.querySelector("[data-remove]");
+      before.src = it.urlBefore;
+      if (it.error) {
+        after.classList.add("hidden");
+        badge.className = BADGES.err; badge.textContent = "Error";
+        meta.textContent = it.error;
+        dl.classList.add("hidden"); cp.classList.add("hidden");
+      } else if (it.result) {
+        const r = it.result;
+        after.src = it.urlAfter;
+        const newSize = bytesOf(r.svg);
+        meta.textContent = fmtSize(bytesOf(it.source)) + " → " + fmtSize(newSize);
+        if (r.converted === 0 && r.skipped === 0) { badge.className = BADGES.none; badge.textContent = "No strokes"; }
+        else if (r.skipped > 0) { badge.className = BADGES.partial; badge.textContent = r.converted + " converted, " + r.skipped + " skipped"; }
+        else { badge.className = BADGES.ok; badge.textContent = r.converted + (r.converted === 1 ? " shape converted" : " shapes converted"); }
+        if (r.warnings.length) { warnBox.textContent = r.warnings.join(" "); warnBox.classList.remove("hidden"); }
+        dl.addEventListener("click", () => saveBlob(new Blob([r.svg], { type: "image/svg+xml" }), outName(it.name)));
+        cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText(r.svg); copyFlash(cp); } catch (e) { /* clipboard blocked */ } });
+      }
+      rm.addEventListener("click", () => {
+        const i = items.indexOf(it);
+        if (i >= 0) { items.splice(i, 1); if (it.urlBefore) URL.revokeObjectURL(it.urlBefore); if (it.urlAfter) URL.revokeObjectURL(it.urlAfter); }
+        render();
+      });
+      list.appendChild(row);
+    }
+    const ok = items.filter((i) => i.result);
+    results.classList.toggle("hidden", items.length === 0);
+    downloadAll.classList.toggle("hidden", ok.length < 2);
+    const conv = ok.reduce((s, i) => s + i.result.converted, 0);
+    summary.textContent = items.length + (items.length === 1 ? " file" : " files") + " · " + conv + (conv === 1 ? " stroke converted" : " strokes converted");
+  }
+
+  function addSource(name, text) {
+    const it = { id: ++counter, name, source: text, result: null, error: "", urlBefore: "", urlAfter: "" };
+    if (text.indexOf("<svg") >= 0) it.urlBefore = toUrl(text);
+    items.push(it);
+    return it;
+  }
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    for (const f of files) {
+      if (f.size > MAX_BYTES) { const it = addSource(f.name, ""); it.error = "File is larger than 8 MB."; continue; }
+      let text = "";
+      try { text = await f.text(); } catch (e) { const it = addSource(f.name, ""); it.error = "Could not read this file."; continue; }
+      const it = addSource(f.name, text);
+      if (!/\.svg$/i.test(f.name) && text.indexOf("<svg") < 0) it.error = "This does not look like an SVG file.";
+    }
+    await convertAll();
+  }
+
+  browseBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
+  ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("border-fuchsia-400", "bg-fuchsia-50"); }));
+  ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("border-fuchsia-400", "bg-fuchsia-50"); }));
+  dropzone.addEventListener("drop", (e) => { if (e.dataTransfer) addFiles(e.dataTransfer.files); });
+  sampleBtn.addEventListener("click", async () => { for (const s of SAMPLES) addSource(s[0], s[1]); await convertAll(); });
+  pasteToggle.addEventListener("click", () => { pasteWrap.classList.toggle("hidden"); if (!pasteWrap.classList.contains("hidden")) pasteText.focus(); });
+  pasteAdd.addEventListener("click", async () => {
+    const t = pasteText.value.trim();
+    if (!t) return;
+    addSource("pasted-" + (counter + 1) + ".svg", t);
+    pasteText.value = "";
+    await convertAll();
+  });
+  [optPrecision, optDecimals, optSuffix].forEach((el) => el.addEventListener("change", () => { if (items.length) convertAll(); }));
+  clearBtn.addEventListener("click", () => {
+    for (const it of items) { if (it.urlBefore) URL.revokeObjectURL(it.urlBefore); if (it.urlAfter) URL.revokeObjectURL(it.urlAfter); }
+    items.length = 0; render();
+  });
+  downloadAll.addEventListener("click", () => {
+    const enc = new TextEncoder(), used = {}, files = [];
+    for (const it of items) {
+      if (!it.result) continue;
+      let n = outName(it.name), k = 1;
+      while (used[n]) { k++; n = outName(it.name).replace(/\.svg$/, "-" + k + ".svg"); }
+      used[n] = 1;
+      files.push({ name: n, data: enc.encode(it.result.svg) });
+    }
+    if (files.length) saveBlob(makeZip(files), "converted-svgs.zip");
+  });
+  render();
+}
+
+document.querySelectorAll("[data-stroke-fill-widget]").forEach(initWidget);
+
+</script>
