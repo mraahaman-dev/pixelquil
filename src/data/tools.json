@@ -4120,5 +4120,64 @@
         "answer": "No. It stays in your browser."
       }
     ]
+  },
+  {
+    "slug": "shopify-structured-data-auditor",
+    "category": "seo-tools",
+    "title": "Shopify Structured Data Auditor for Product Schema",
+    "description": "Audit Shopify structured data for missing fields, bad prices and duplicate Product schema from themes or apps.",
+    "badgeColor": "teal",
+    "iconPath": "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5M8 11l2 2 4-4",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">A theme adds product schema, a review app adds more, and Search Console starts complaining. This Shopify structured data auditor reads your page source and lists what is broken, missing or doubled.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Snippet or merchant listing: two different bars</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Result type</th><th class=\"py-2 font-semibold\">Required by Google</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Product snippet</td><td class=\"py-2\">Name, plus offers, review or aggregateRating</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Merchant listing</td><td class=\"py-2\">Name, image and an Offer with a price above zero and a currency</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Fixing the usual findings</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Duplicate Product entities: keep one source and switch off the other in the theme or app.</li><li>Price errors: output a plain number and put the currency in <code>priceCurrency</code>.</li><li>Invalid JSON: escape Liquid text values with the <code>json</code> filter.</li></ol><p class=\"mt-3 text-slate-600 leading-relaxed\">To write replacement markup, try the <a href=\"slug:structured-data-generator\" class=\"text-brand-600 hover:underline\">Shopify structured data generator</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">What a clean audit does not promise</h3><p class=\"text-slate-600 leading-relaxed\">This checks a selected set of JSON-LD rules, not microdata, and cannot tell whether values match what shoppers see. It also misses markup that scripts add after load if you paste the original source. Confirm with Google's Rich Results Test. Valid markup never guarantees a rich result.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Pasted code stays with you</h3><p class=\"text-slate-600 leading-relaxed\">The audit runs in your browser and your page source is not sent anywhere. See more <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Open a product page",
+        "description": "Use the live storefront, not the theme editor."
+      },
+      {
+        "title": "Copy the source",
+        "description": "Press Ctrl+U, select all and copy."
+      },
+      {
+        "title": "Run the audit",
+        "description": "Paste and click Audit markup."
+      },
+      {
+        "title": "Fix and retest",
+        "description": "Start with errors, then check the page again."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Why do I have duplicate product schema on Shopify?",
+        "answer": "A common cause is the theme and an installed app each adding their own Product markup."
+      },
+      {
+        "question": "Can I paste my Liquid theme file?",
+        "answer": "No. Paste the rendered page source, because Liquid tags are not valid JSON until Shopify renders them."
+      },
+      {
+        "question": "Why can't I enter a URL?",
+        "answer": "This version checks pasted source only and does not fetch pages."
+      },
+      {
+        "question": "Is a missing brand or SKU an error?",
+        "answer": "No. The tool reports these as information."
+      },
+      {
+        "question": "Does passing mean I get rich results?",
+        "answer": "No. Google decides what to show."
+      },
+      {
+        "question": "Is my source code uploaded?",
+        "answer": "No. It is processed locally."
+      }
+    ]
   }
 ]

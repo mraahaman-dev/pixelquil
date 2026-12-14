@@ -127,6 +127,7 @@ import SvgAccessibilityAutoFixerWidget from '../../components/tools/SvgAccessibi
 import PathToClipPathPolygonSimplifierWidget from '../../components/tools/PathToClipPathPolygonSimplifierWidget.astro';
 import OrnamentalBorderFrameGeneratorWidget from '../../components/tools/OrnamentalBorderFrameGeneratorWidget.astro';
 import VisualMarkdownTableBuilderWidget from '../../components/tools/VisualMarkdownTableBuilderWidget.astro';
+import ShopifyStructuredDataAuditorWidget from '../../components/tools/ShopifyStructuredDataAuditorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -265,6 +266,7 @@ const widgets: Record<string, any> = {
   "path-to-clip-path-polygon-simplifier": PathToClipPathPolygonSimplifierWidget,
   "ornamental-border-frame-generator": OrnamentalBorderFrameGeneratorWidget,
   "visual-markdown-table-builder": VisualMarkdownTableBuilderWidget,
+  "shopify-structured-data-auditor": ShopifyStructuredDataAuditorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

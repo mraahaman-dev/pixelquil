@@ -1,0 +1,127 @@
+<div data-shopify-structured-data-auditor-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Page source</p>
+  <textarea data-input rows="10" spellcheck="false" placeholder="Open your product page, view source (Ctrl+U), then paste everything here" class="mt-2 w-full rounded-lg border border-gray-200 p-3 font-mono text-sm focus:ring-2 focus:ring-teal-500"></textarea>
+  <div class="mt-2 flex flex-wrap gap-3 text-sm">
+    <button data-run type="button" class="rounded-lg bg-teal-600 px-4 py-2 text-white">Audit markup</button>
+    <button data-sample type="button" class="rounded-lg border border-gray-200 px-4 py-2">Try a sample</button>
+    <button data-reset type="button" class="ml-auto text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Findings</p>
+  <p data-summary class="mt-2 text-sm text-gray-600" aria-live="polite">No audit yet.</p>
+  <ul data-results class="mt-2 space-y-2"></ul>
+  <button data-copy type="button" class="mt-3 rounded-lg border border-gray-200 px-4 py-2 text-sm">Copy report</button>
+</div>
+
+<script>
+  type Level = "Error" | "Warning" | "Info";
+  type Node = Record<string, any>;
+
+  function initAudit(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const results = q<HTMLUListElement>("[data-results]");
+    const summary = q<HTMLElement>("[data-summary]");
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    let report: [Level, string][] = [];
+
+    const list = (v: any): any[] => (v == null || v === "" ? [] : Array.isArray(v) ? v : [v]);
+    const is = (n: Node, t: string) => list(n["@type"]).includes(t);
+    const add = (level: Level, msg: string) => report.push([level, msg]);
+
+    function checkProduct(p: Node, label: string) {
+      if (!p.name) add("Error", `${label}: name is missing.`);
+      if (!list(p.image).length) add("Error", `${label}: image is missing (required for merchant listings).`);
+      const offers = list(p.offers);
+      if (!offers.length) {
+        if (!p.review && !p.aggregateRating) add("Error", `${label}: needs offers, review or aggregateRating.`);
+        else add("Warning", `${label}: no offers, so it cannot qualify as a merchant listing.`);
+      }
+      offers.forEach((o: Node) => {
+        if (is(o, "AggregateOffer")) return add("Warning", `${label}: AggregateOffer does not qualify for merchant listings. Use Offer.`);
+        const price = o.price ?? list(o.priceSpecification)[0]?.price;
+        if (price == null || price === "") add("Error", `${label}: offer has no price.`);
+        else if (!/^\d+(\.\d+)?$/.test(String(price))) add("Error", `${label}: price "${price}" must be a plain number, with no currency symbol or thousands comma.`);
+        else if (Number(price) === 0) add("Warning", `${label}: a zero price does not qualify for merchant listings.`);
+        const currency = o.priceCurrency ?? list(o.priceSpecification)[0]?.priceCurrency;
+        if (!/^[A-Z]{3}$/.test(currency || "")) add("Error", `${label}: priceCurrency should be a three-letter code such as USD.`);
+        if (!o.availability) add("Warning", `${label}: availability is missing.`);
+        else if (!String(o.availability).includes("schema.org/")) add("Warning", `${label}: use a full availability URL such as https://schema.org/InStock.`);
+      });
+      const r = list(p.aggregateRating)[0];
+      if (r && (r.ratingValue == null || !(r.reviewCount || r.ratingCount))) add("Error", `${label}: aggregateRating needs ratingValue and a reviewCount or ratingCount.`);
+      if (!p.brand) add("Info", `${label}: brand is not set.`);
+      if (!p.sku && !p.gtin && !p.gtin13 && !p.gtin12 && !p.mpn) add("Info", `${label}: no sku, gtin or mpn.`);
+    }
+
+    function audit() {
+      report = [];
+      const src = input.value.trim();
+      if (!src) { render("Paste the page source first."); return; }
+      const doc = new DOMParser().parseFromString(src, "text/html");
+      const blocks = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
+      const nodes: Node[] = [];
+      const walk = (v: any) => list(v).forEach((n: any) => {
+        if (!n || typeof n !== "object") return;
+        nodes.push(n);
+        walk(n["@graph"]);
+        walk(n.mainEntity);
+      });
+      blocks.forEach((b, i) => {
+        const text = b.textContent || "";
+        try { walk(JSON.parse(text)); }
+        catch (e) {
+          const liquid = /\{\{|\{%/.test(text) ? " It still contains Liquid tags: paste the live page source, not the theme file." : "";
+          add("Error", `JSON-LD block ${i + 1} is not valid JSON: ${(e as Error).message}.${liquid}`);
+        }
+      });
+      if (!blocks.length) add("Error", "No JSON-LD blocks found.");
+      if (doc.querySelector('[itemtype$="schema.org/Product"]')) add("Info", "Product microdata is also present. This tool does not check it; make sure it matches the JSON-LD.");
+
+      const products = nodes.filter((n) => is(n, "Product"));
+      const groups = nodes.filter((n) => is(n, "ProductGroup"));
+      if (products.length + groups.length > 1) add("Warning", `${products.length + groups.length} separate product entities found. A theme and an app may both be adding markup.`);
+      if (blocks.length && !products.length && !groups.length) add("Warning", "No Product or ProductGroup found. Expected on a product page.");
+      products.forEach((p, i) => checkProduct(p, `Product ${i + 1}`));
+      groups.forEach((g) => {
+        if (!g.productGroupID) add("Warning", "ProductGroup: productGroupID is missing.");
+        if (!list(g.variesBy).length) add("Warning", "ProductGroup: variesBy is missing.");
+        const variants = list(g.hasVariant).filter((v: Node) => v.name || v.offers);
+        if (!variants.length) add("Info", "ProductGroup: no inline variants to check.");
+        variants.forEach((v: Node, i: number) => checkProduct(v, `Variant ${i + 1}`));
+      });
+      nodes.filter((n) => is(n, "BreadcrumbList")).forEach((b) => {
+        const bad = list(b.itemListElement).some((x: Node) => !x.position || !(x.name || x.item?.name));
+        if (bad || !list(b.itemListElement).length) add("Error", "BreadcrumbList: each item needs a position and a name.");
+      });
+      if (!nodes.some((n) => is(n, "BreadcrumbList"))) add("Info", "No BreadcrumbList found.");
+      render(`${blocks.length} JSON-LD block(s) read. ${report.filter((r) => r[0] === "Error").length} errors, ${report.filter((r) => r[0] === "Warning").length} warnings.`);
+    }
+
+    function render(text: string) {
+      summary.textContent = text;
+      const tone = { Error: "border-red-200 bg-red-50", Warning: "border-amber-200 bg-amber-50", Info: "border-gray-200 bg-gray-50" };
+      results.replaceChildren(...report.map(([level, msg]) => {
+        const li = document.createElement("li");
+        li.className = "break-words rounded-lg border p-3 text-sm text-gray-800 " + tone[level];
+        li.textContent = `${level}: ${msg}`;
+        return li;
+      }));
+    }
+
+    q("[data-run]").addEventListener("click", audit);
+    q("[data-sample]").addEventListener("click", () => {
+      const sample = { "@context": "https://schema.org", "@type": "Product", name: "Sample Tee", offers: { "@type": "Offer", price: "$1,200.00", availability: "InStock" } };
+      input.value = `<script type="application/ld+json">${JSON.stringify(sample, null, 2)}<\/script>`;
+      audit();
+    });
+    q("[data-reset]").addEventListener("click", () => { input.value = ""; report = []; render("No audit yet."); });
+    copy.addEventListener("click", async () => {
+      if (!report.length) return;
+      try { await navigator.clipboard.writeText(report.map(([l, m]) => `${l}: ${m}`).join("\n")); copy.textContent = "\u2713 Copied"; }
+      catch { copy.textContent = "Copy blocked"; }
+      setTimeout(() => (copy.textContent = "Copy report"), 1500);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-shopify-structured-data-auditor-widget]").forEach(initAudit);
+</script>
