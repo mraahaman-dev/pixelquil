@@ -3951,5 +3951,64 @@
         "answer": "No. The file is read and rewritten locally."
       }
     ]
+  },
+  {
+    "slug": "path-to-clip-path-polygon-simplifier",
+    "category": "svg-tools",
+    "title": "SVG Path to Clip-Path Polygon Converter and Simplifier",
+    "description": "Convert an SVG path to a responsive CSS clip-path polygon and control how many points it uses.",
+    "badgeColor": "cyan",
+    "iconPath": "M12 3l8 6-3 11H7L4 9zM12 3v.01M20 9v.01M4 9v.01",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You have a shape as an SVG path, but <code>clip-path: path()</code> keeps it at a fixed pixel size. This converts the SVG path to a CSS <code>clip-path: polygon()</code> in percentages, so it stretches with the element.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">polygon(), path() or shape()?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Function</th><th class=\"py-2 pr-4 font-semibold\">Curves</th><th class=\"py-2 font-semibold\">Units</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>polygon()</code></td><td class=\"py-2 pr-4\">Straight edges only</td><td class=\"py-2\">Percentages and lengths</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>path()</code></td><td class=\"py-2 pr-4\">Yes</td><td class=\"py-2\">Pixels only</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>shape()</code></td><td class=\"py-2 pr-4\">Yes</td><td class=\"py-2\">Percentages and lengths, newer browsers</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">How the point reduction works</h3><p class=\"text-slate-600 leading-relaxed\">The path is sampled into many points along its length. The Ramer-Douglas-Peucker method then removes points that sit within your tolerance of a straight line. A higher tolerance gives shorter CSS and rougher curves.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Where the conversion loses detail</h3><p class=\"text-slate-600 leading-relaxed\">Curves become short straight edges. Only one outline is kept, so holes are dropped, and transforms are ignored. Very sharp corners can be slightly clipped by sampling, so check the preview.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Converted in your browser</h3><p class=\"text-slate-600 leading-relaxed\">Your path is not uploaded. Adjust the source drawing in the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>, or explore more <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Paste the path",
+        "description": "Use a d value or SVG code containing a path."
+      },
+      {
+        "title": "Set the tolerance",
+        "description": "Lower keeps detail, higher removes points."
+      },
+      {
+        "title": "Check the preview",
+        "description": "Look at curves and corners."
+      },
+      {
+        "title": "Copy the CSS",
+        "description": "Add it to the element you want to clip."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I use an SVG path directly in clip-path?",
+        "answer": "Yes, with path(), but its numbers are pixels and do not resize with the element."
+      },
+      {
+        "question": "Why does my shape look stretched?",
+        "answer": "Percentages follow the element box. Give the element the same aspect ratio as the shape."
+      },
+      {
+        "question": "What is the reference viewBox for?",
+        "answer": "Enter it to keep the shape's position and padding inside the original artboard."
+      },
+      {
+        "question": "Are holes supported?",
+        "answer": "No. Only the largest subpath is converted."
+      },
+      {
+        "question": "How many points should I use?",
+        "answer": "As few as still look right at the largest size you display."
+      },
+      {
+        "question": "Is my path uploaded anywhere?",
+        "answer": "No. The conversion runs locally."
+      }
+    ]
   }
 ]

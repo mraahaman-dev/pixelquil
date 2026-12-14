@@ -124,6 +124,7 @@ import PatternTileSeamlessnessCheckerWidget from '../../components/tools/Pattern
 import PathWindingOrderVisualizerWidget from '../../components/tools/PathWindingOrderVisualizerWidget.astro';
 import IconNamingConventionLinterWidget from '../../components/tools/IconNamingConventionLinterWidget.astro';
 import SvgAccessibilityAutoFixerWidget from '../../components/tools/SvgAccessibilityAutoFixerWidget.astro';
+import PathToClipPathPolygonSimplifierWidget from '../../components/tools/PathToClipPathPolygonSimplifierWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -259,6 +260,7 @@ const widgets: Record<string, any> = {
   "path-winding-order-visualizer": PathWindingOrderVisualizerWidget,
   "icon-naming-convention-linter": IconNamingConventionLinterWidget,
   "svg-accessibility-auto-fixer": SvgAccessibilityAutoFixerWidget,
+  "path-to-clip-path-polygon-simplifier": PathToClipPathPolygonSimplifierWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
