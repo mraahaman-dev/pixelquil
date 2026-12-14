@@ -126,6 +126,7 @@ import IconNamingConventionLinterWidget from '../../components/tools/IconNamingC
 import SvgAccessibilityAutoFixerWidget from '../../components/tools/SvgAccessibilityAutoFixerWidget.astro';
 import PathToClipPathPolygonSimplifierWidget from '../../components/tools/PathToClipPathPolygonSimplifierWidget.astro';
 import OrnamentalBorderFrameGeneratorWidget from '../../components/tools/OrnamentalBorderFrameGeneratorWidget.astro';
+import VisualMarkdownTableBuilderWidget from '../../components/tools/VisualMarkdownTableBuilderWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -263,6 +264,7 @@ const widgets: Record<string, any> = {
   "svg-accessibility-auto-fixer": SvgAccessibilityAutoFixerWidget,
   "path-to-clip-path-polygon-simplifier": PathToClipPathPolygonSimplifierWidget,
   "ornamental-border-frame-generator": OrnamentalBorderFrameGeneratorWidget,
+  "visual-markdown-table-builder": VisualMarkdownTableBuilderWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

@@ -4065,5 +4065,60 @@
         "answer": "No. The frame is generated in your browser."
       }
     ]
+  },
+  {
+    "slug": "visual-markdown-table-builder",
+    "category": "developer-tools",
+    "title": "Visual Markdown Table Builder and Generator",
+    "description": "Build a Markdown table in a visual grid, set column alignment, paste spreadsheet cells and copy clean GFM.",
+    "badgeColor": "indigo",
+    "iconPath": "M3 5h18v14H3zM3 10h18M9 5v14M15 5v14",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Typing pipes and dashes by hand gets painful after the third column. This visual Markdown table builder lets you fill a grid and copy the Markdown, with escaping handled for you.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Alignment colons at a glance</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Delimiter cell</th><th class=\"py-2 font-semibold\">Column alignment</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>---</code></td><td class=\"py-2\">Renderer default</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>:--</code></td><td class=\"py-2\">Left</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>:-:</code></td><td class=\"py-2\">Center</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>--:</code></td><td class=\"py-2\">Right</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Why is my table showing as plain text?</h3><p class=\"text-slate-600 leading-relaxed\">Under GitHub Flavored Markdown, the delimiter row must have the same number of cells as the header. A literal pipe inside a cell must be written as <code>\\|</code>. Tables are an extension, so a strict CommonMark renderer will not draw them.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">What a Markdown table cannot do</h3><p class=\"text-slate-600 leading-relaxed\">There are no merged cells and no lists or code blocks inside a cell. Line breaks are written as <code>&lt;br&gt;</code>, which some renderers ignore or strip. Use an HTML table for anything more complex.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Your data stays in the tab</h3><p class=\"text-slate-600 leading-relaxed\">Cells are processed in your browser and nothing is saved, so copy your result before leaving. See more <a href=\"cat:developer-tools\" class=\"text-brand-600 hover:underline\">Developer Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Fill or import",
+        "description": "Type in the grid or load a Markdown table, CSV or spreadsheet cells."
+      },
+      {
+        "title": "Shape the table",
+        "description": "Add or delete rows and columns and set alignment."
+      },
+      {
+        "title": "Copy the Markdown",
+        "description": "Paste it into your README or docs and preview it."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I paste from Excel or Google Sheets?",
+        "answer": "Yes. Copy the cells and paste into any grid cell or the import box."
+      },
+      {
+        "question": "Can I edit an existing Markdown table?",
+        "answer": "Yes. Paste it into the import box and load it."
+      },
+      {
+        "question": "Is a header row required?",
+        "answer": "Yes. The first grid row becomes the header."
+      },
+      {
+        "question": "Do the pipes need to line up?",
+        "answer": "No. Lining them up only makes the source easier to read."
+      },
+      {
+        "question": "Can I merge cells?",
+        "answer": "No. Markdown tables do not support merged cells."
+      },
+      {
+        "question": "Is my data uploaded?",
+        "answer": "No. It stays in your browser."
+      }
+    ]
   }
 ]

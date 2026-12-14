@@ -1,0 +1,150 @@
+<div data-visual-markdown-table-builder-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Edit cells</p>
+  <div class="mt-2 flex flex-wrap gap-2 text-sm">
+    <button data-add-row type="button" class="rounded-lg border border-gray-200 px-3 py-1.5">+ Row</button>
+    <button data-add-col type="button" class="rounded-lg border border-gray-200 px-3 py-1.5">+ Column</button>
+    <button data-reset type="button" class="ml-auto text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <div class="mt-2 overflow-x-auto"><table data-grid class="text-sm"></table></div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Import (optional)</p>
+  <textarea data-import rows="3" spellcheck="false" placeholder="Paste a Markdown table, CSV, or cells copied from a spreadsheet" class="mt-2 w-full rounded-lg border border-gray-200 p-3 font-mono text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
+  <button data-load type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm">Load into grid</button>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Markdown</p>
+  <label class="mt-2 block text-sm"><input data-pad type="checkbox" checked class="accent-indigo-600" /> Align pipes in the source</label>
+  <textarea data-output rows="7" readonly wrap="off" class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-sm"></textarea>
+  <button data-copy type="button" class="mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white">Copy Markdown</button>
+</div>
+
+<script>
+  function parseDelimited(text: string, sep: string) {
+    const rows: string[][] = [[]];
+    let cell = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else cell += c;
+      } else if (c === '"' && !cell) quoted = true;
+      else if (c === sep) { rows[rows.length - 1].push(cell); cell = ""; }
+      else if (c === "\n") { rows[rows.length - 1].push(cell); cell = ""; rows.push([]); }
+      else if (c !== "\r") cell += c;
+    }
+    rows[rows.length - 1].push(cell);
+    return rows.filter((r) => r.some((v) => v !== ""));
+  }
+
+  const splitMd = (line: string) =>
+    line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/)
+      .map((c) => c.trim().replace(/\\\|/g, "|").replace(/<br\s*\/?>/gi, "\n"));
+
+  function initTable(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const grid = q<HTMLTableElement>("[data-grid]");
+    const output = q<HTMLTextAreaElement>("[data-output]");
+    const pad = q<HTMLInputElement>("[data-pad]");
+    const importEl = q<HTMLTextAreaElement>("[data-import]");
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    const start = () => [["Name", "Role", "Score"], ["Ada", "Engineer", "95"], ["Lin", "Designer", "88"]];
+    let rows = start();
+    let align = ["", "", ""];
+
+    function output_() {
+      const cells = rows.map((r) => r.map((c) => c.replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>")));
+      const widths = align.map((_, i) => pad.checked ? Math.max(3, ...cells.map((r) => r[i].length)) : 3);
+      const line = (r: string[]) => "| " + r.map((c, i) => (pad.checked ? c.padEnd(widths[i]) : c)).join(" | ") + " |";
+      const rule = align.map((a, i) => {
+        const left = a === "left" || a === "center" ? ":" : "";
+        const right = a === "right" || a === "center" ? ":" : "";
+        return left + "-".repeat(widths[i] - left.length - right.length || 1) + right;
+      });
+      output.value = [line(cells[0]), line(rule), ...cells.slice(1).map(line)].join("\n");
+    }
+
+    function button(label: string, title: string, action: () => void) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.title = title;
+      b.setAttribute("aria-label", title);
+      b.className = "px-2 text-gray-400 hover:text-red-600";
+      b.addEventListener("click", action);
+      return b;
+    }
+
+    function render() {
+      grid.replaceChildren();
+      const top = grid.insertRow();
+      align.forEach((a, c) => {
+        const td = top.insertCell();
+        const s = document.createElement("select");
+        s.className = "rounded border border-gray-200 p-1 text-xs";
+        s.setAttribute("aria-label", `Alignment of column ${c + 1}`);
+        ["", "left", "center", "right"].forEach((v) => s.add(new Option(v || "default", v, false, v === a)));
+        s.addEventListener("change", () => { align[c] = s.value; output_(); });
+        td.append(s);
+        if (align.length > 1) td.append(button("\u00d7", "Delete column", () => {
+          rows.forEach((r) => r.splice(c, 1));
+          align.splice(c, 1);
+          render();
+        }));
+      });
+      rows.forEach((row, r) => {
+        const tr = grid.insertRow();
+        row.forEach((value, c) => {
+          const el = document.createElement("input");
+          el.value = value.replace(/\n/g, "<br>");
+          el.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}`);
+          el.className = "w-32 rounded border border-gray-200 p-1.5" + (r === 0 ? " bg-indigo-50 font-semibold" : "");
+          el.addEventListener("input", () => { rows[r][c] = el.value; output_(); });
+          el.addEventListener("paste", (e) => {
+            const text = e.clipboardData?.getData("text") || "";
+            if (!text.includes("\t")) return;
+            e.preventDefault();
+            place(parseDelimited(text, "\t"), r, c);
+          });
+          tr.insertCell().append(el);
+        });
+        if (r > 0) tr.insertCell().append(button("\u00d7", "Delete row", () => { rows.splice(r, 1); render(); }));
+      });
+      output_();
+    }
+
+    function place(data: string[][], r0: number, c0: number) {
+      const width = Math.max(align.length, ...data.map((d) => c0 + d.length));
+      while (align.length < width) align.push("");
+      while (rows.length < r0 + data.length) rows.push([]);
+      rows.forEach((r) => { while (r.length < width) r.push(""); });
+      data.forEach((d, i) => d.forEach((v, j) => (rows[r0 + i][c0 + j] = v)));
+      render();
+    }
+
+    q("[data-load]").addEventListener("click", () => {
+      const text = importEl.value.trim();
+      if (!text) return;
+      const lines = text.split(/\r?\n/);
+      const isMd = lines.length > 1 && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[1]);
+      const data = isMd ? [lines[0], ...lines.slice(2)].map(splitMd)
+        : parseDelimited(text, text.includes("\t") ? "\t" : ",");
+      const marks = isMd ? splitMd(lines[1]) : [];
+      rows = [[]];
+      align = marks.map((m) => m.startsWith(":") && m.endsWith(":") ? "center" : m.endsWith(":") ? "right" : m.startsWith(":") ? "left" : "");
+      if (!align.length) align = [""];
+      place(data, 0, 0);
+    });
+    q("[data-add-row]").addEventListener("click", () => { rows.push(align.map(() => "")); render(); });
+    q("[data-add-col]").addEventListener("click", () => { rows.forEach((r) => r.push("")); align.push(""); render(); });
+    q("[data-reset]").addEventListener("click", () => { rows = start(); align = ["", "", ""]; importEl.value = ""; render(); });
+    pad.addEventListener("change", output_);
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(output.value); copy.textContent = "\u2713 Copied"; }
+      catch { copy.textContent = "Copy blocked"; }
+      setTimeout(() => (copy.textContent = "Copy Markdown"), 1500);
+    });
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-visual-markdown-table-builder-widget]").forEach(initTable);
+</script>
