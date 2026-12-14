@@ -1,0 +1,133 @@
+<div data-svg-accessibility-auto-fixer-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Your SVG</p>
+  <textarea data-input rows="8" spellcheck="false" placeholder="Paste SVG code here" class="mt-2 w-full rounded-lg border border-gray-200 p-3 font-mono text-sm focus:ring-2 focus:ring-emerald-500"></textarea>
+  <div class="mt-2 flex flex-wrap gap-3 text-sm">
+    <label class="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5">Upload .svg<input data-file type="file" accept=".svg" class="hidden" /></label>
+    <button data-sample type="button" class="rounded-lg border border-gray-200 px-3 py-1.5">Try a sample</button>
+    <button data-reset type="button" class="ml-auto text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">2. What is this graphic for?</p>
+  <select data-mode class="mt-2 w-full rounded-lg border border-gray-200 p-2 text-sm">
+    <option value="info">It conveys meaning (needs a name)</option>
+    <option value="decor">Decorative only</option>
+    <option value="control">Icon inside a button or link</option>
+  </select>
+  <div data-text class="mt-3 space-y-2 text-sm">
+    <input data-title placeholder="Name, e.g. Monthly sales rising" class="w-full rounded-lg border border-gray-200 p-2" />
+    <input data-desc placeholder="Longer description (optional)" class="w-full rounded-lg border border-gray-200 p-2" />
+  </div>
+
+  <p class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-400">3. Fixed code</p>
+  <ul data-log class="mt-2 list-disc pl-5 text-sm text-gray-600"></ul>
+  <textarea data-output rows="8" readonly class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-sm"></textarea>
+  <div class="mt-3 flex flex-wrap gap-2 text-sm">
+    <button data-copy type="button" class="rounded-lg bg-emerald-600 px-4 py-2 text-white">Copy SVG</button>
+    <button data-download type="button" class="rounded-lg border border-gray-200 px-4 py-2">Download</button>
+  </div>
+</div>
+
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+
+  function initFixer(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const output = q<HTMLTextAreaElement>("[data-output]");
+    const mode = q<HTMLSelectElement>("[data-mode]");
+    const titleEl = q<HTMLInputElement>("[data-title]");
+    const descEl = q<HTMLInputElement>("[data-desc]");
+    const log = q<HTMLUListElement>("[data-log]");
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    const file = q<HTMLInputElement>("[data-file]");
+    const uid = "svg-" + Math.random().toString(36).slice(2, 7);
+
+    const say = (msgs: string[]) => log.replaceChildren(...msgs.map((m) => {
+      const li = document.createElement("li");
+      li.textContent = m;
+      return li;
+    }));
+
+    function fix() {
+      const info = mode.value === "info";
+      q("[data-text]").classList.toggle("hidden", !info);
+      output.value = "";
+      let src = input.value.trim();
+      if (!src) return say([]);
+      const addedNs = !/<svg[^>]*\sxmlns=/.test(src);
+      if (addedNs) src = src.replace(/<svg\b/, `<svg xmlns="${NS}"`);
+      const doc = new DOMParser().parseFromString(src, "image/svg+xml");
+      const svg = doc.documentElement;
+      if (doc.querySelector("parsererror") || svg.localName !== "svg")
+        return say(["Could not parse this. Paste one complete, well-formed SVG (JSX syntax is not supported)."]);
+
+      const notes: string[] = [];
+      const own = (tag: string) => Array.from(svg.children).filter((c) => c.localName === tag);
+      const oldTitle = own("title")[0]?.textContent?.trim() || "";
+      const oldLabel = svg.getAttribute("aria-label")?.trim() || "";
+      const oldDesc = own("desc")[0]?.textContent?.trim() || "";
+      const interactive = svg.querySelector("a, [tabindex], [onclick]");
+      [...own("title"), ...own("desc")].forEach((n) => n.remove());
+      ["role", "aria-label", "aria-labelledby", "aria-describedby", "aria-hidden", "focusable"].forEach((a) => svg.removeAttribute(a));
+
+      if (interactive) {
+        notes.push("Interactive content found inside the SVG, so no img role or hiding was applied. Label each link or control and test by hand.");
+      }
+      if (info) {
+        const name = titleEl.value.trim() || oldTitle || oldLabel;
+        if (!name) return say(["Type a name: a tool cannot know what your graphic means."]);
+        const make = (tag: string, text: string) => {
+          const el = doc.createElementNS(NS, tag);
+          el.textContent = text;
+          el.setAttribute("id", `${uid}-${tag}`);
+          return el;
+        };
+        const desc = descEl.value.trim() || oldDesc;
+        if (desc) { svg.prepend(make("desc", desc)); svg.setAttribute("aria-describedby", `${uid}-desc`); }
+        svg.prepend(make("title", name));
+        svg.setAttribute("aria-labelledby", `${uid}-title`);
+        if (!interactive) svg.setAttribute("role", "img");
+        notes.push("Added a title as the first child and linked it with aria-labelledby.");
+        if (/^(icon|image|graphic|svg|logo|vector)$/i.test(name)) notes.push("That name is too generic. Say what it means.");
+      } else if (!interactive) {
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        notes.push("Hidden from assistive technology with aria-hidden, and removed the root title and description.");
+        if (mode.value === "control") notes.push('Now name the control itself, e.g. aria-label="Search" on the button or link.');
+      }
+      let out = new XMLSerializer().serializeToString(svg);
+      if (addedNs) out = out.replace(` xmlns="${NS}"`, "");
+      output.value = out;
+      say(notes);
+    }
+
+    [input, titleEl, descEl].forEach((el) => el.addEventListener("input", fix));
+    mode.addEventListener("change", fix);
+    file.addEventListener("change", async () => {
+      if (file.files?.[0]) { input.value = await file.files[0].text(); fix(); }
+    });
+    q("[data-sample]").addEventListener("click", () => {
+      input.value = `<svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>`;
+      titleEl.value = "Sales chart";
+      fix();
+    });
+    q("[data-reset]").addEventListener("click", () => { input.value = titleEl.value = descEl.value = file.value = ""; fix(); });
+    copy.addEventListener("click", async () => {
+      if (!output.value) return;
+      try { await navigator.clipboard.writeText(output.value); copy.textContent = "\u2713 Copied"; }
+      catch { copy.textContent = "Copy blocked"; }
+      setTimeout(() => (copy.textContent = "Copy SVG"), 1500);
+    });
+    q("[data-download]").addEventListener("click", () => {
+      if (!output.value) return;
+      const xml = output.value.includes("xmlns=") ? output.value : output.value.replace("<svg", `<svg xmlns="${NS}"`);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+      a.download = "accessible.svg";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-svg-accessibility-auto-fixer-widget]").forEach(initFixer);
+</script>

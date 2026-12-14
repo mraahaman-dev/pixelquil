@@ -123,6 +123,7 @@ import FaviconLegibilitySimulatorWidget from '../../components/tools/FaviconLegi
 import PatternTileSeamlessnessCheckerWidget from '../../components/tools/PatternTileSeamlessnessCheckerWidget.astro';
 import PathWindingOrderVisualizerWidget from '../../components/tools/PathWindingOrderVisualizerWidget.astro';
 import IconNamingConventionLinterWidget from '../../components/tools/IconNamingConventionLinterWidget.astro';
+import SvgAccessibilityAutoFixerWidget from '../../components/tools/SvgAccessibilityAutoFixerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -257,6 +258,7 @@ const widgets: Record<string, any> = {
   "pattern-tile-seamlessness-checker": PatternTileSeamlessnessCheckerWidget,
   "path-winding-order-visualizer": PathWindingOrderVisualizerWidget,
   "icon-naming-convention-linter": IconNamingConventionLinterWidget,
+  "svg-accessibility-auto-fixer": SvgAccessibilityAutoFixerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

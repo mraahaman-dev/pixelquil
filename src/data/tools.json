@@ -3892,5 +3892,64 @@
         "answer": "No. Everything runs locally and only file names are read."
       }
     ]
+  },
+  {
+    "slug": "svg-accessibility-auto-fixer",
+    "category": "svg-tools",
+    "title": "SVG Accessibility Auto Fixer: Add Title, ARIA and Role",
+    "description": "Fix SVG accessibility by adding a title, aria-labelledby and role, or hiding decorative icons correctly.",
+    "badgeColor": "emerald",
+    "iconPath": "M12 4a1 1 0 100 2 1 1 0 000-2zM5 9l7 1 7-1M12 10v5M12 15l-3 5M12 15l3 5",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">A screen reader meets your inline SVG and says nothing useful, or reads out every decorative icon. This SVG accessibility auto fixer rewrites the root markup based on what the graphic is actually for.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Three jobs, three different fixes</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Graphic</th><th class=\"py-2 font-semibold\">What it needs</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Conveys meaning</td><td class=\"py-2\"><code>role=\"img\"</code>, a <code>&lt;title&gt;</code> and <code>aria-labelledby</code></td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Decoration</td><td class=\"py-2\"><code>aria-hidden=\"true\"</code></td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Icon in a button</td><td class=\"py-2\">Hide the icon, name the button</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Why is a title alone not enough?</h3><p class=\"text-slate-600 leading-relaxed\">Browser and screen reader support for SVG <code>&lt;title&gt;</code> and <code>&lt;desc&gt;</code> is inconsistent. Pairing them with an img role and ARIA references is the safer pattern. Visible <code>&lt;text&gt;</code> inside an img-role SVG does not become its name.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">What no auto fix can decide</h3><p class=\"text-slate-600 leading-relaxed\">The wording is yours. A tool can add a name but cannot judge whether it is accurate, check color contrast or replace a screen reader test. Complex charts usually also need the data in text or a table.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\">Your markup never leaves the page</h3><p class=\"text-slate-600 leading-relaxed\">Parsing and rewriting happen in your browser. To edit shapes as well, use the <a href=\"slug:svg-editor\" class=\"text-brand-600 hover:underline\">SVG Code Editor</a>, or see all <a href=\"cat:svg-tools\" class=\"text-brand-600 hover:underline\">SVG &amp; Design Tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Paste or upload",
+        "description": "Add one complete SVG."
+      },
+      {
+        "title": "Choose its purpose",
+        "description": "Meaningful, decorative, or an icon in a control."
+      },
+      {
+        "title": "Write the name",
+        "description": "Describe the meaning, not the shapes."
+      },
+      {
+        "title": "Copy and test",
+        "description": "Use the fixed code, then check it with a screen reader."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I make an SVG accessible?",
+        "answer": "Give a meaningful SVG an accessible name and an img role. Hide a decorative one with aria-hidden."
+      },
+      {
+        "question": "Should every SVG have a title?",
+        "answer": "No. Decorative graphics should be hidden instead."
+      },
+      {
+        "question": "Does this work with an SVG used in an img tag?",
+        "answer": "For an SVG loaded through an img element, set the alt attribute on that element. This tool is mainly for inline SVG."
+      },
+      {
+        "question": "Why does the title get a random ID?",
+        "answer": "Repeated IDs on one page can point labels at the wrong element. If you paste the same output twice, change the IDs."
+      },
+      {
+        "question": "Does it support JSX?",
+        "answer": "No. Paste plain SVG markup."
+      },
+      {
+        "question": "Is my SVG uploaded?",
+        "answer": "No. The file is read and rewritten locally."
+      }
+    ]
   }
 ]
