@@ -1,0 +1,407 @@
+---
+---
+<div data-google-merchant-feed-field-validator-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <div class="space-y-5">
+    <div class="space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Your feed</p>
+      <label data-drop class="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-gray-200 p-4 text-sm text-gray-600 hover:border-emerald-400 hover:bg-emerald-50">
+        <svg class="h-6 w-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+        <span>Drop a TSV, CSV, TXT or XML file, or click to choose</span>
+        <input data-file type="file" accept=".tsv,.csv,.txt,.xml" class="sr-only" />
+      </label>
+      <textarea data-input rows="9" spellcheck="false" aria-label="Feed text" placeholder="Paste a header row plus product rows, or an XML feed" class="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+    </div>
+
+    <div class="space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">2. Where you sell</p>
+      <div class="flex flex-wrap items-end gap-4">
+        <label class="block text-sm text-gray-600">Target country
+          <select data-country class="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm">
+            <option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="DE">Germany</option><option value="FR">France</option><option value="JP">Japan</option><option value="BR">Brazil</option><option value="IN">India</option><option value="XX">Other</option>
+          </select></label>
+        <label class="flex items-center gap-2 pb-2 text-sm text-gray-600"><input data-apparel type="checkbox" class="accent-emerald-600" /> Every row is clothing or shoes</label>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button data-run type="button" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Validate feed</button>
+      <button data-sample type="button" class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:border-emerald-400 hover:text-emerald-600">Try a sample</button>
+      <button data-reset type="button" class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+    </div>
+
+    <p data-status role="status" class="text-sm text-gray-600"></p>
+
+    <div data-results class="hidden space-y-3">
+      <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">3. Results</p>
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-xl border border-gray-200 p-3"><p data-n-rows class="text-2xl font-semibold text-gray-900"></p><p class="text-xs text-gray-500">products</p></div>
+        <div class="rounded-xl border border-red-200 bg-red-50 p-3"><p data-n-errors class="text-2xl font-semibold text-red-700"></p><p class="text-xs text-red-700">errors</p></div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-3"><p data-n-warnings class="text-2xl font-semibold text-amber-700"></p><p class="text-xs text-amber-700">warnings</p></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 text-sm text-gray-600"><input data-only type="checkbox" class="accent-emerald-600" /> Errors only</label>
+        <button data-copy type="button" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:border-emerald-400">
+          <svg data-icon-copy class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>
+          <svg data-icon-done class="hidden h-4 w-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+          <span data-copy-label>Copy report</span>
+        </button>
+        <button data-csv type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:border-emerald-400">Download report CSV</button>
+      </div>
+      <ul data-list class="max-h-[28rem] space-y-2 overflow-auto"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Row = Record<string, string>;
+  type Issue = { row: number; id: string; level: "error" | "warning"; field: string; message: string };
+
+  const APPAREL_COUNTRIES = ["US", "GB", "DE", "FR", "JP", "BR"];
+  const SHIPPING_COUNTRIES = ["US", "GB", "CA", "AU", "DE", "FR", "JP", "IN"];
+  const CURRENCY: Record<string, string> = { US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", DE: "EUR", FR: "EUR", JP: "JPY", BR: "BRL", IN: "INR" };
+  const LIMITS: Record<string, number> = {
+    id: 50, title: 150, description: 5000, link: 2000, image_link: 2000, mobile_link: 2000, brand: 70, mpn: 70,
+    color: 100, material: 200, pattern: 100, size: 100, item_group_id: 50, item_group_title: 150, product_type: 750,
+    custom_label_0: 100, custom_label_1: 100, custom_label_2: 100, custom_label_3: 100, custom_label_4: 100,
+  };
+  const ENUMS: Record<string, string[]> = {
+    availability: ["in_stock", "out_of_stock", "preorder", "backorder"],
+    condition: ["new", "refurbished", "used"],
+    gender: ["male", "female", "unisex"],
+    age_group: ["newborn", "infant", "toddler", "kids", "adult"],
+    adult: ["yes", "no"],
+    is_bundle: ["yes", "no"],
+    identifier_exists: ["yes", "no"],
+  };
+  const SAMPLE = [
+    ["id", "title", "description", "link", "image_link", "availability", "price", "sale_price", "brand", "gtin", "mpn", "condition", "google_product_category", "color", "size", "gender", "age_group"],
+    ["MUG-01", "Stoneware Coffee Mug 350 ml", "Hand glazed stoneware mug.", "https://example.com/mug", "https://example.com/mug.jpg", "in_stock", "14.00 USD", "", "Northfield", "4006381333931", "", "new", "Home & Garden > Kitchen & Dining", "", "", "", ""],
+    ["TEE-01", "FREE SHIPPING Cotton T-Shirt SALE", "<p>Soft cotton tee.</p>", "example.com/tee", "https://example.com/tee.jpg", "in stock", "$19.99", "24.99 USD", "Northfield", "036000291453", "", "new", "Apparel & Accessories > Clothing > Shirts & Tops", "Blue", "", "unisex", ""],
+    ["MUG-01", "Travel Mug", "", "https://example.com/travel", "https://example.com/travel.svg", "preorder", "18,50 USD", "", "N/A", "", "", "new", "", "", "", "", ""],
+  ].map((r, i, all) => [...r, ...Array(all[0].length - r.length).fill("")].join("\t")).join("\n");
+
+  function splitDelimited(text: string, sep: string): string[][] {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let cell = "";
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else cell += c;
+      } else if (c === '"' && cell === "") quoted = true;
+      else if (c === sep) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (quoted) throw new Error("A quoted field is never closed. Check for a stray double quote.");
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter((r) => r.some((v) => v.trim() !== ""));
+  }
+
+  const key = (h: string) => h.trim().toLowerCase().replace(/^g:/, "").replace(/\s+/g, "_");
+
+  function parseFeed(text: string): { rows: Row[]; notes: Issue[] } {
+    const notes: Issue[] = [];
+    /* Trailing tabs are empty cells in a TSV, so only blank lines are stripped. */
+    const source = text.replace(/^\uFEFF/, "").replace(/^\s*\n/, "").replace(/[\r\n]+$/, "");
+    if (source.trim().startsWith("<")) {
+      const doc = new DOMParser().parseFromString(source.trim(), "application/xml");
+      if (doc.querySelector("parsererror")) throw new Error("The XML is not well formed. Check for unescaped & characters and a missing xmlns:g declaration.");
+      let items = Array.from(doc.getElementsByTagName("item"));
+      if (!items.length) items = Array.from(doc.getElementsByTagName("entry"));
+      const rows = items.map((item) => {
+        const row: Row = {};
+        Array.from(item.children).forEach((el) => {
+          const k = key(el.localName);
+          const v = (el.localName === "link" && el.getAttribute("href")) || el.textContent!.trim();
+          row[k] = row[k] ? `${row[k]},${v}` : v;
+        });
+        return row;
+      });
+      return { rows, notes };
+    }
+    const first = source.split(/\r?\n/)[0];
+    const sep = first.includes("\t") ? "\t" : first.includes("|") && !first.includes(",") ? "|" : ",";
+    const table = splitDelimited(source, sep);
+    const head = (table.shift() || []).map(key);
+    if (!head.includes("id") && !head.includes("title")) throw new Error("The first line must be a header row with names such as id, title, price.");
+    head.forEach((h, i) => {
+      if (head.indexOf(h) !== i) notes.push({ row: 0, id: "", level: "error", field: h, message: "This column appears more than once in the header." });
+    });
+    const rows = table.map((cells, n) => {
+      if (cells.length !== head.length) notes.push({ row: n + 1, id: "", level: "error", field: "row", message: `Has ${cells.length} columns but the header has ${head.length}.` });
+      return Object.fromEntries(head.map((h, i) => [h, (cells[i] || "").trim()]));
+    });
+    return { rows, notes };
+  }
+
+  function gtinOk(value: string) {
+    if (!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(value)) return false;
+    const d = value.split("").map(Number);
+    const check = d.pop()!;
+    const sum = d.reverse().reduce((a, n, i) => a + n * (i % 2 ? 1 : 3), 0);
+    return (10 - (sum % 10)) % 10 === check;
+  }
+
+  const isoDate = (s: string) => /^\d{4}-\d{2}-\d{2}(T\d{2}(:?\d{2})?(:\d{2})?(Z|[+-]\d{2}(:?\d{2})?)?)?$/.test(s) && !Number.isNaN(Date.parse(s.slice(0, 10)));
+  const money = (s: string) => {
+    const m = /^(\d+(?:\.\d+)?)\s+([A-Z]{3})$/.exec(s);
+    return m ? { value: Number(m[1]), currency: m[2] } : null;
+  };
+
+  function validate(rows: Row[], country: string, allApparel: boolean): Issue[] {
+    const issues: Issue[] = [];
+    const seen = new Map<string, number>();
+    const has = (row: Row, ...keys: string[]) => keys.some((k) => !!row[k]);
+    rows.forEach((r, index) => {
+      const row = index + 1;
+      const id = r.id || "";
+      const err = (field: string, message: string) => issues.push({ row, id, level: "error", field, message });
+      const warn = (field: string, message: string) => issues.push({ row, id, level: "warning", field, message });
+      const title = r.title || r.structured_title || "";
+      const description = r.description || r.structured_description || "";
+
+      ["id", "link", "image_link", "availability", "price"].forEach((f) => !r[f] && err(f, "Required attribute is empty or missing."));
+      if (!title) err("title", "Required attribute is empty or missing.");
+      if (!description) err("description", "Required attribute is empty or missing.");
+
+      Object.entries(LIMITS).forEach(([f, max]) => {
+        const length = [...(r[f] || "")].length;
+        if (length > max) err(f, `${length} characters. The limit is ${max}.`);
+      });
+
+      if (id) {
+        if (seen.has(id)) err("id", `Duplicate of the id in row ${seen.get(id)}.`);
+        else seen.set(id, row);
+      }
+
+      for (const [f, text] of [["title", title], ["description", description]]) {
+        if (/<\/?[a-z][^>]*>/i.test(text)) warn(f, "Contains HTML tags. Plain text is safer.");
+      }
+      if (/free shipping|% ?off|\bsale\b|buy now|best price|discount|cheap/i.test(title)) warn("title", "Looks like promotional text, which is not allowed in titles.");
+      const letters = title.replace(/[^\p{L}]/gu, "");
+      if (letters.length > 8 && letters === letters.toUpperCase() && letters !== letters.toLowerCase()) warn("title", "Written in all capitals.");
+
+      for (const f of ["link", "image_link", "mobile_link", "additional_image_link"]) {
+        if (!r[f]) continue;
+        const urls = f === "additional_image_link" ? r[f].split(",").map((u) => u.trim()).filter(Boolean) : [r[f]];
+        if (urls.length > 10) err(f, "No more than 10 additional images are allowed.");
+        urls.forEach((u) => {
+          if (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(u)) err(f, `Not a full http or https URL, or it has unencoded spaces: ${u.slice(0, 80)}`);
+          else if (f.includes("image") && /\.(svg|avif|heic)(\?|$)/i.test(u)) err(f, "Use JPEG, PNG, WebP, GIF, BMP or TIFF.");
+        });
+      }
+
+      for (const [f, allowed] of Object.entries(ENUMS)) {
+        const v = r[f];
+        if (!v || allowed.includes(v)) continue;
+        const near = v.toLowerCase().replace(/[\s-]+/g, "_");
+        const message = `"${v.slice(0, 40)}" is not a supported value. Use: ${allowed.join(", ")}.`;
+        if (allowed.includes(near)) warn(f, `"${v.slice(0, 40)}" should be written as ${near}.`);
+        else err(f, message);
+      }
+
+      const availability = (r.availability || "").toLowerCase().replace(/[\s-]+/g, "_");
+      if (availability === "preorder" || availability === "backorder") {
+        if (!r.availability_date) err("availability_date", `Required when availability is ${availability}.`);
+        else if (!isoDate(r.availability_date)) err("availability_date", "Use ISO 8601, for example 2027-03-15T00:00+0000.");
+        else {
+          const days = (Date.parse(r.availability_date.slice(0, 10)) - Date.now()) / 86400000;
+          if (days > 366) err("availability_date", "More than one year ahead.");
+          if (days < -1) warn("availability_date", "This date is in the past.");
+        }
+      }
+
+      for (const f of ["price", "sale_price"]) {
+        if (!r[f]) continue;
+        const m = money(r[f]);
+        if (!m) err(f, `"${r[f].slice(0, 30)}" is the wrong format. Write a number, a space and a currency code, such as 15.00 USD.`);
+        else {
+          if (m.value === 0) warn(f, "A price of 0 is only accepted in special cases such as subscription-only goods.");
+          if (CURRENCY[country] && m.currency !== CURRENCY[country]) warn(f, `Currency is ${m.currency}; the usual currency for this country is ${CURRENCY[country]}.`);
+        }
+      }
+      const price = money(r.price || "");
+      const sale = money(r.sale_price || "");
+      if (price && sale) {
+        if (price.currency !== sale.currency) err("sale_price", "Uses a different currency from price.");
+        else if (sale.value >= price.value) err("sale_price", "Is not lower than price. Put the regular price in price.");
+      }
+      if (r.sale_price_effective_date) {
+        const [a, b, extra] = r.sale_price_effective_date.split("/");
+        if (!a || !b || extra !== undefined || !isoDate(a) || !isoDate(b) || Date.parse(a.slice(0, 10)) > Date.parse(b.slice(0, 10)))
+          err("sale_price_effective_date", "Use start/end in ISO 8601, with the start first.");
+      }
+
+      const category = r.google_product_category || "";
+      const media = /^(media\b|783\b|543541\b|543542\b)/i.test(category);
+      const isNew = !r.condition || r.condition.toLowerCase() === "new";
+      if (!r.brand && isNew && !media) err("brand", "Required for new products, except films, books and music recordings.");
+      if (/^(n\/?a|none|generic|no brand|unknown|does not exist)$/i.test(r.brand || "")) err("brand", "Placeholder values are not allowed. Leave it empty if there is no brand.");
+
+      const gtins = (r.gtin || "").split(",").map((g) => g.replace(/[\s-]/g, "")).filter(Boolean);
+      gtins.forEach((g) => {
+        if (/e\+/i.test(g)) err("gtin", "A spreadsheet turned this into scientific notation. Format the column as text and export again.");
+        else if (!gtinOk(g)) err("gtin", `${g.slice(0, 20)} has the wrong length or check digit.`);
+        else if ((g.length === 13 && /^(2|02|04)/.test(g)) || (g.length === 12 && /^[24]/.test(g))) warn("gtin", "This prefix is reserved for in-store or restricted numbers.");
+      });
+      const none = (r.identifier_exists || "").toLowerCase() === "no";
+      if (none && (gtins.length || r.mpn)) err("identifier_exists", "Set to no, but this row has a GTIN or MPN.");
+      if (!none && !gtins.length) {
+        if (!r.mpn) warn("gtin", "No GTIN or MPN. Add the manufacturer's GTIN, or set identifier_exists to no if none exists.");
+        else warn("gtin", "No GTIN. MPN is enough only when the manufacturer assigned no GTIN.");
+      }
+
+      const clothing = allApparel || /apparel & accessories > (clothing(?! accessories)|shoes)/i.test(category) || category === "1604" || category === "187";
+      const apparel = clothing || /^apparel\b/i.test(category) || category === "166";
+      if (apparel && APPAREL_COUNTRIES.includes(country)) {
+        ["color", "gender", "age_group"].forEach((f) => !r[f] && err(f, "Required for apparel in this country."));
+        if (clothing && !r.size) err("size", "Required for clothing and shoes in this country.");
+        if (clothing && !r.item_group_id) warn("item_group_id", "Needed if this item is one size or colour of a variant set.");
+      }
+
+      if (SHIPPING_COUNTRIES.includes(country) && !has(r, "shipping")) warn("shipping", "No shipping in the feed. Fine only if shipping is set up in your Merchant Center account.");
+    });
+    return issues;
+  }
+
+  function initFeedValidator(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s) as T;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const status = q<HTMLElement>("[data-status]");
+    const results = q<HTMLElement>("[data-results]");
+    const list = q<HTMLUListElement>("[data-list]");
+    const country = q<HTMLSelectElement>("[data-country]");
+    const apparel = q<HTMLInputElement>("[data-apparel]");
+    const only = q<HTMLInputElement>("[data-only]");
+    const fileInput = q<HTMLInputElement>("[data-file]");
+    let issues: Issue[] = [];
+
+    function add(tag: string, cls: string, text: string, parent: Element) {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = text;
+      parent.appendChild(el);
+      return el;
+    }
+
+    function show() {
+      list.replaceChildren();
+      const shown = issues.filter((i) => !only.checked || i.level === "error");
+      shown.slice(0, 300).forEach((i) => {
+        const bad = i.level === "error";
+        const li = add("li", "rounded-lg border p-3 text-sm " + (bad ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-900"), "", list);
+        add("p", "font-semibold", `${bad ? "Error" : "Warning"} · ${i.row ? `product ${i.row}` : "header"}${i.id ? ` (${i.id})` : ""} · ${i.field}`, li);
+        add("p", "break-words", i.message, li);
+      });
+      if (!shown.length) add("li", "text-sm text-gray-500", "Nothing to show. These checks found no problems of this type.", list);
+      if (shown.length > 300) add("li", "text-sm text-gray-500", `Showing 300 of ${shown.length}. Download the CSV for the full list.`, list);
+    }
+
+    function fail(message: string) {
+      issues = [];
+      results.classList.add("hidden");
+      status.textContent = message;
+    }
+
+    function run() {
+      if (!input.value.trim()) return fail("Paste a feed or choose a file first.");
+      try {
+        const { rows, notes } = parseFeed(input.value);
+        if (!rows.length) return fail("No product rows found.");
+        issues = [...notes, ...validate(rows, country.value, apparel.checked)].sort((a, b) => a.row - b.row);
+        q<HTMLElement>("[data-n-rows]").textContent = String(rows.length);
+        q<HTMLElement>("[data-n-errors]").textContent = String(issues.filter((i) => i.level === "error").length);
+        q<HTMLElement>("[data-n-warnings]").textContent = String(issues.filter((i) => i.level === "warning").length);
+        results.classList.remove("hidden");
+        status.textContent = "Checked in your browser.";
+        show();
+      } catch (e) {
+        fail(e instanceof Error ? e.message : "The feed could not be read.");
+      }
+    }
+
+    function clear() {
+      issues = [];
+      results.classList.add("hidden");
+      status.textContent = "";
+    }
+
+    async function readFile(file?: File) {
+      if (!file) return;
+      if (file.size > 5_000_000) return fail("That file is over 5 MB. Check a smaller sample of rows.");
+      input.value = await file.text();
+      run();
+    }
+
+    fileInput.addEventListener("change", () => {
+      readFile(fileInput.files?.[0]);
+      fileInput.value = "";
+    });
+    const drop = q<HTMLElement>("[data-drop]");
+    drop.addEventListener("dragover", (e) => e.preventDefault());
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      readFile(e.dataTransfer?.files[0]);
+    });
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", run);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      input.value = SAMPLE;
+      country.value = "US";
+      apparel.checked = false;
+      run();
+    });
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      input.value = "";
+      country.value = "US";
+      apparel.checked = false;
+      only.checked = false;
+      clear();
+    });
+    input.addEventListener("input", clear);
+    country.addEventListener("change", () => issues.length && run());
+    apparel.addEventListener("change", () => input.value.trim() && run());
+    only.addEventListener("change", show);
+
+    const table = () => [
+      ["row", "id", "level", "field", "message"],
+      ...issues.map((i) => [String(i.row), i.id, i.level, i.field, i.message]),
+    ];
+
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const label = q<HTMLElement>("[data-copy-label]");
+      const toggle = (done: boolean) => {
+        q<SVGElement>("[data-icon-copy]").classList.toggle("hidden", done);
+        q<SVGElement>("[data-icon-done]").classList.toggle("hidden", !done);
+      };
+      try {
+        await navigator.clipboard.writeText(table().map((r) => r.join("\t")).join("\n"));
+        toggle(true);
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Copy not supported";
+      }
+      setTimeout(() => {
+        toggle(false);
+        label.textContent = "Copy report";
+      }, 1500);
+    });
+    q<HTMLButtonElement>("[data-csv]").addEventListener("click", () => {
+      /* A leading apostrophe stops spreadsheets running feed text as a formula. */
+      const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([table().map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+      a.download = "feed-report.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-google-merchant-feed-field-validator-widget]").forEach(initFeedValidator);
+</script>
