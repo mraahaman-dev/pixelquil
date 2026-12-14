@@ -4386,5 +4386,74 @@
         "answer": "No. It checks the image URL format only and does not fetch the file."
       }
     ]
+  },
+  {
+    "slug": "soft-404-detector",
+    "category": "seo-tools",
+    "title": "Soft 404 Detector – Find Error Pages That Return 200",
+    "description": "Soft 404 detector that checks status, error wording, thin text and similarity to a missing page, then suggests 404, 410 or 301.",
+    "badgeColor": "amber",
+    "iconPath": "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5M11 8v3M11 14h.01",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Search Console says \"Soft 404\", but the page opens fine in your browser. That happens when a page tells visitors it does not exist, or shows next to nothing, while the server answers 200 (success). This soft 404 detector checks your URLs for those signs and explains which ones it found.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h6v12H4zM14 6h6v12h-6z\"/></svg>What does the detector compare?</h3><p class=\"text-slate-600 leading-relaxed\">Error wording alone misses a lot, because many sites send missing addresses to a friendly page with no obvious message. So the tool also requests a made-up address on the same site, one that cannot exist. If your URL returns almost the same text as that made-up one, the server is probably treating it as missing. It also compares against the home page and counts the words of main text, leaving out header, navigation and footer.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>Soft 404, real 404 or redirect?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Situation</th><th class=\"py-2 pr-4 font-semibold\">What to return</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Content removed, nothing replaces it</td><td class=\"py-2 pr-4\">404 or 410</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Content moved or has a close replacement</td><td class=\"py-2 pr-4\">301 redirect to the new address</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Page should exist but looks empty</td><td class=\"py-2 pr-4\">200, after fixing the content or rendering</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Internal search with no results</td><td class=\"py-2 pr-4\">Consider noindex, or a useful page with alternatives</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 8v5M12 17h.01M12 3a9 9 0 100 18 9 9 0 000-18z\"/></svg>Why can a working page be flagged?</h3><p class=\"text-slate-600 leading-relaxed\">Google lists causes such as a missing server-side include, a broken database connection, an empty internal search result and a JavaScript file that does not load. A page can therefore look complete to you and still arrive blank for a crawler. Use URL Inspection in Search Console to see the rendered page and status code Google received.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 13l4 4L19 7\"/></svg>After you fix a page</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Run the URL here again and confirm the status or verdict changed.</li><li>Inspect the live URL in Search Console.</li><li>Remove permanently deleted addresses from your XML sitemap.</li><li>Update internal links that still point to them.</li><li>Ask Search Console to validate the fix.</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg>How accurate is it, and what is sent where?</h3><p class=\"text-slate-600 leading-relaxed\">The verdict is an estimate from simple signals, not Google's classifier. It reads the HTML the server sends and does not run JavaScript. Some sites block automated requests. To fetch a live page, the URL goes through this site's fetch proxy; HTML you paste is analysed in your browser only. Do not enter private links that contain tokens or passwords.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1\"/></svg>More site checks</h3><p class=\"text-slate-600 leading-relaxed\">Browse the other <a href=\"/seo-tools/\" class=\"text-brand-600 hover:underline\">SEO tools</a> for crawl and feed checks, or the <a href=\"/developer-tools/\" class=\"text-brand-600 hover:underline\">developer tools</a> when the cause turns out to be in your code.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Enter your URLs",
+        "description": "Paste up to 10 addresses, one per line."
+      },
+      {
+        "title": "Run the check",
+        "description": "Press Check URLs and wait while each page is loaded."
+      },
+      {
+        "title": "Read the signals",
+        "description": "See the verdict and the reasons behind it."
+      },
+      {
+        "title": "Fix on your server",
+        "description": "Return 404 or 410, add a 301 redirect, or repair the page content."
+      },
+      {
+        "title": "Recheck",
+        "description": "Run the URL again, then confirm in Search Console."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a soft 404?",
+        "answer": "A page that says or behaves as if it does not exist while returning a success status such as 200."
+      },
+      {
+        "question": "Is a soft 404 bad for SEO?",
+        "answer": "The affected URL is generally left out of search results, and crawling it can waste effort on large sites. Fix pages that should rank and return real error codes for removed ones."
+      },
+      {
+        "question": "Should I use 404 or 410?",
+        "answer": "Both tell search engines the page is gone. Use either for removed content with no replacement."
+      },
+      {
+        "question": "Should I redirect missing pages to the home page?",
+        "answer": "Avoid it. Redirect only to a page that genuinely replaces the old one, otherwise return 404 or 410."
+      },
+      {
+        "question": "Why does it say the page needs a rendered check?",
+        "answer": "The HTML contains scripts and very little text, so the content is probably built in the browser. This tool does not run those scripts."
+      },
+      {
+        "question": "Why could a URL not be loaded?",
+        "answer": "The site may block proxies, need a login, time out or return an error. Paste the HTML and status code instead."
+      },
+      {
+        "question": "Is my data stored?",
+        "answer": "Pasted HTML stays in your browser. Live URLs are sent to the fetch proxy so the page can be retrieved."
+      }
+    ]
   }
 ]

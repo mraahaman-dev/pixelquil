@@ -131,6 +131,7 @@ import ShopifyStructuredDataAuditorWidget from '../../components/tools/ShopifySt
 import TextInsideShapeWrapperWidget from '../../components/tools/TextInsideShapeWrapperWidget.astro';
 import InteractiveImageMapBuilderWidget from '../../components/tools/InteractiveImageMapBuilderWidget.astro';
 import GoogleMerchantFeedFieldValidatorWidget from '../../components/tools/GoogleMerchantFeedFieldValidatorWidget.astro';
+import Soft404DetectorWidget from '../../components/tools/Soft404DetectorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -273,6 +274,7 @@ const widgets: Record<string, any> = {
   "text-inside-shape-wrapper": TextInsideShapeWrapperWidget,
   "interactive-image-map-builder": InteractiveImageMapBuilderWidget,
   "google-merchant-feed-field-validator": GoogleMerchantFeedFieldValidatorWidget,
+  "soft-404-detector": Soft404DetectorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
