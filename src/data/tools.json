@@ -4774,5 +4774,66 @@
         "answer": "Only in fetch mode, through the proxy. Pasted pairs stay in your browser."
       }
     ]
+  },
+  {
+    "slug": "sitemap-lastmod-accuracy-auditor",
+    "category": "seo-tools",
+    "title": "Sitemap Lastmod Accuracy Auditor",
+    "description": "Audit sitemap lastmod accuracy by finding invalid, future, build-stamped and mismatched dates.",
+    "badgeColor": "amber",
+    "iconPath": "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Every deploy stamps today&#39;s date on 2,000 URLs, although only three pages changed. The sitemap still validates, but the dates mean nothing. This sitemap lastmod checker looks for that pattern, along with bad formats, future dates and mismatches with real update dates.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z\"/></svg>When does Google trust lastmod?</h3><p class=\"text-slate-600 leading-relaxed\">Google says it uses the value if it is consistently and verifiably accurate, for example when compared with the page&#39;s real last modification. It ignores <code>priority</code> and <code>changefreq</code>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z\"/></svg>Dates that pass and dates that fail</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Value</th><th class=\"py-2 font-semibold\">Verdict</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>2026-03-14</code></td><td class=\"py-2\">Valid</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>2026-03-14T09:12:00+06:00</code></td><td class=\"py-2\">Valid</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>2026-03-14T09:12:00</code></td><td class=\"py-2\">Invalid: time without a zone</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>14/03/2026</code></td><td class=\"py-2\">Invalid format</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z\"/></svg>Verifying against real dates</h3><p class=\"text-slate-600 leading-relaxed\">Format checks cannot prove a date is true. Paste a URL and date list exported from your CMS or version history for a full comparison, or tick the sample option to read <code>dateModified</code> from 5 pages.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z\"/></svg>Why a clean result is not proof</h3><p class=\"text-slate-600 leading-relaxed\">A shared date can be genuine after a real sitewide update. Page dates can be as wrong as the sitemap, and dates are compared by calendar day, so time zone differences may show as a mismatch. Sitemap index files and compressed files must be opened and pasted one sitemap at a time.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z\"/></svg>Fixing the source of bad dates</h3><p class=\"text-slate-600 leading-relaxed\">Take lastmod from the content record, not the build clock, and leave it out when you have no trustworthy date. Change it only for significant updates. Related checks are in the <a href=\"/seo-tools/\" class=\"text-brand-600 hover:underline\">SEO tools</a>, and your build scripts may benefit from the <a href=\"/developer-tools/\" class=\"text-brand-600 hover:underline\">developer tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z\"/></svg>Where the data goes</h3><p class=\"text-slate-600 leading-relaxed\">The pasted sitemap and date list are processed in your browser. If you tick the sample option, those 5 page URLs are requested through our proxy.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Open your sitemap",
+        "description": "Copy the XML of one URL sitemap."
+      },
+      {
+        "title": "Add real dates",
+        "description": "Optionally paste URL and date pairs from your CMS."
+      },
+      {
+        "title": "Run the audit",
+        "description": "Select Audit lastmod and review errors first."
+      },
+      {
+        "title": "Fix and regenerate",
+        "description": "Correct the date source, rebuild the sitemap and audit again."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is lastmod required?",
+        "answer": "No. It is optional, and omitting it is better than publishing a wrong date."
+      },
+      {
+        "question": "Should lastmod change when I edit the footer year?",
+        "answer": "No. It should reflect a significant update to the page."
+      },
+      {
+        "question": "Do priority and changefreq matter?",
+        "answer": "Google ignores both."
+      },
+      {
+        "question": "Is a date without a time valid?",
+        "answer": "Yes. A plain YYYY-MM-DD date is accepted."
+      },
+      {
+        "question": "Can it prove Google trusts my dates?",
+        "answer": "No. It only finds signs that the dates may be unreliable."
+      },
+      {
+        "question": "Is my sitemap uploaded?",
+        "answer": "No. Only the sampled page URLs go through the proxy, and only if you choose that option."
+      }
+    ]
   }
 ]

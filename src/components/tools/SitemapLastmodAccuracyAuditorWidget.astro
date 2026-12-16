@@ -1,0 +1,151 @@
+<div data-sitemap-lastmod-accuracy-auditor-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">1. Paste your sitemap XML</p>
+  <textarea data-xml rows="9" spellcheck="false" class="w-full rounded-xl border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+  <p class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">2. Real update dates (optional)</p>
+  <textarea data-actual rows="4" spellcheck="false" placeholder="https://example.com/page 2026-03-14" class="w-full rounded-xl border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+  <label class="mt-3 flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" data-fetch class="accent-amber-600" /> Also compare 5 sample pages with their own dateModified</label>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50">Audit lastmod</button>
+    <button type="button" data-sample class="rounded-lg border border-amber-600 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50">Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-4 text-sm text-gray-600" aria-live="polite"></p>
+  <ul data-results class="mt-3 space-y-2"></ul>
+</div>
+
+<script>
+  type Finding = { level: "Error" | "Warning" | "Note"; text: string; urls: string[] };
+
+  const STYLES = { Error: "border-red-200 bg-red-50", Warning: "border-amber-200 bg-amber-50", Note: "border-gray-200 bg-gray-50" };
+  const W3C = /^\d{4}(-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?)?)?$/;
+
+  const SAMPLE = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://example.com/a</loc><lastmod>2026-03-14</lastmod></url>
+<url><loc>https://example.com/b</loc><lastmod>2031-01-01</lastmod></url>
+<url><loc>https://example.com/c</loc><lastmod>14/03/2026</lastmod></url>
+<url><loc>https://example.com/d</loc><priority>0.8</priority></url>
+</urlset>`;
+
+  const day = (value: string) => value.slice(0, 10);
+
+  async function pageDate(url: string): Promise<string | null> {
+    try {
+      const response = await fetch(`/api/fetch-proxy/?url=${encodeURIComponent(url)}`);
+      if (!response.ok) return null;
+      let html = await response.text();
+      try {
+        const data = JSON.parse(html);
+        html = data.html || data.body || data.contents || data.content || "";
+      } catch {
+        // the proxy returned the page itself
+      }
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const scripts = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
+      for (const script of scripts) {
+        const match = script.textContent?.match(/"dateModified"\s*:\s*"([^"]+)"/);
+        if (match) return match[1];
+      }
+      return doc.querySelector('meta[property="article:modified_time"]')?.getAttribute("content") || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function audit(xml: string, actual: string, useFetch: boolean) {
+    const doc = new DOMParser().parseFromString(xml.trim(), "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("The XML does not parse.");
+    if (doc.documentElement.localName !== "urlset") throw new Error("Paste a URL sitemap (urlset), not a sitemap index or another file.");
+
+    const groups = new Map<string, Finding>();
+    const add = (level: Finding["level"], text: string, url: string) => {
+      const group = groups.get(text) || { level, text, urls: [] };
+      group.urls.push(url);
+      groups.set(text, group);
+    };
+    const child = (el: Element, name: string) => Array.from(el.children).find((c) => c.localName === name)?.textContent?.trim() || "";
+    const real = new Map(actual.split("\n").map((l) => l.trim().split(/[\s,]+/)).filter((r) => r[1]).map((r) => [r[0], r[1]]));
+    const entries = Array.from(doc.documentElement.children).filter((e) => e.localName === "url");
+    const dated: { url: string; date: string }[] = [];
+    const tomorrow = Date.now() + 86400000;
+
+    entries.forEach((entry) => {
+      const url = child(entry, "loc");
+      const date = child(entry, "lastmod");
+      if (child(entry, "priority") || child(entry, "changefreq")) add("Note", "priority or changefreq present (Google ignores both)", url);
+      if (!date) return add("Note", "No lastmod", url);
+      if (!W3C.test(date) || Number.isNaN(Date.parse(date))) return add("Error", "Invalid date format", url);
+      if (Date.parse(date) > tomorrow) return add("Error", "lastmod is in the future", url);
+      dated.push({ url, date });
+      const truth = real.get(url);
+      if (truth && day(truth) !== day(date)) add("Error", "lastmod differs from your update date", url);
+    });
+
+    const counts = new Map<string, number>();
+    dated.forEach(({ date }) => counts.set(day(date), (counts.get(day(date)) || 0) + 1));
+    const [topDay, top] = [...counts].sort((a, b) => b[1] - a[1])[0] || ["", 0];
+    if (dated.length >= 5 && top / dated.length >= 0.8) {
+      add("Warning", `${Math.round((top / dated.length) * 100)}% of dated URLs share ${topDay}. Check this is not a build timestamp.`, `${top} URLs`);
+    }
+
+    let compared = 0;
+    if (useFetch && dated.length) {
+      const step = Math.max(1, Math.floor(dated.length / 5));
+      for (const { url, date } of dated.filter((_, i) => i % step === 0).slice(0, 5)) {
+        const found = await pageDate(url);
+        if (!found) add("Note", "Sample page could not be compared (no readable dateModified)", url);
+        else {
+          compared++;
+          if (day(found) !== day(date)) add("Warning", "lastmod differs from the page's dateModified", url);
+        }
+      }
+    }
+    const order = ["Error", "Warning", "Note"];
+    const findings = [...groups.values()].sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
+    return { findings, summary: `${entries.length} URLs, ${dated.length} with a usable lastmod, ${compared} sample pages compared.` };
+  }
+
+  function initAuditor(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const xml = q<HTMLTextAreaElement>("[data-xml]");
+    const actual = q<HTMLTextAreaElement>("[data-actual]");
+    const status = q<HTMLElement>("[data-status]");
+    const list = q<HTMLElement>("[data-results]");
+    const button = q<HTMLButtonElement>("[data-run]");
+
+    const run = async () => {
+      list.replaceChildren();
+      button.disabled = true;
+      status.textContent = "Auditing...";
+      try {
+        const { findings, summary } = await audit(xml.value, actual.value, q<HTMLInputElement>("[data-fetch]").checked);
+        status.textContent = summary;
+        findings.forEach(({ level, text, urls }) => {
+          const li = document.createElement("li");
+          li.className = `break-all rounded-xl border p-3 text-sm ${STYLES[level]}`;
+          const head = document.createElement("p");
+          head.className = "font-semibold text-gray-900";
+          head.textContent = `${level}: ${text} (${urls.length})`;
+          const body = document.createElement("p");
+          body.className = "mt-1 text-gray-600";
+          body.textContent = urls.slice(0, 10).join(", ") + (urls.length > 10 ? " ..." : "");
+          li.append(head, body);
+          list.append(li);
+        });
+      } catch (error) {
+        status.textContent = (error as Error).message;
+      }
+      button.disabled = false;
+    };
+
+    button.addEventListener("click", run);
+    q("[data-sample]").addEventListener("click", () => {
+      xml.value = SAMPLE;
+      actual.value = "https://example.com/a 2026-01-02";
+      q<HTMLInputElement>("[data-fetch]").checked = false;
+      run();
+    });
+    q("[data-reset]").addEventListener("click", () => { xml.value = ""; actual.value = ""; list.replaceChildren(); status.textContent = ""; });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-sitemap-lastmod-accuracy-auditor-widget]").forEach(initAuditor);
+</script>

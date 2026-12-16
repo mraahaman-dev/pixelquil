@@ -137,6 +137,7 @@ import SchemaCoverageGapFinderWidget from '../../components/tools/SchemaCoverage
 import InternationalLocaleSignalConsistencyCheckerWidget from '../../components/tools/InternationalLocaleSignalConsistencyCheckerWidget.astro';
 import AiCitationFriendlyPassageHighlighterWidget from '../../components/tools/AiCitationFriendlyPassageHighlighterWidget.astro';
 import CanonicalTagChainCheckerWidget from '../../components/tools/CanonicalTagChainCheckerWidget.astro';
+import SitemapLastmodAccuracyAuditorWidget from '../../components/tools/SitemapLastmodAccuracyAuditorWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -285,6 +286,7 @@ const widgets: Record<string, any> = {
   "international-locale-signal-consistency-checker": InternationalLocaleSignalConsistencyCheckerWidget,
   "ai-citation-friendly-passage-highlighter": AiCitationFriendlyPassageHighlighterWidget,
   "canonical-tag-chain-checker": CanonicalTagChainCheckerWidget,
+  "sitemap-lastmod-accuracy-auditor": SitemapLastmodAccuracyAuditorWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
