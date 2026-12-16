@@ -135,6 +135,7 @@ import Soft404DetectorWidget from '../../components/tools/Soft404DetectorWidget.
 import BatchStrokeToFillConverterWidget from '../../components/tools/BatchStrokeToFillConverterWidget.astro';
 import SchemaCoverageGapFinderWidget from '../../components/tools/SchemaCoverageGapFinderWidget.astro';
 import InternationalLocaleSignalConsistencyCheckerWidget from '../../components/tools/InternationalLocaleSignalConsistencyCheckerWidget.astro';
+import AiCitationFriendlyPassageHighlighterWidget from '../../components/tools/AiCitationFriendlyPassageHighlighterWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -281,6 +282,7 @@ const widgets: Record<string, any> = {
   "batch-stroke-to-fill-converter": BatchStrokeToFillConverterWidget,
   "schema-coverage-gap-finder": SchemaCoverageGapFinderWidget,
   "international-locale-signal-consistency-checker": InternationalLocaleSignalConsistencyCheckerWidget,
+  "ai-citation-friendly-passage-highlighter": AiCitationFriendlyPassageHighlighterWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

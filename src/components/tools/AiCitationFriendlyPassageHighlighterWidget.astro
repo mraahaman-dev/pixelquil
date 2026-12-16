@@ -1,0 +1,107 @@
+<div data-ai-citation-friendly-passage-highlighter-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Paste your article (plain text or HTML)</p>
+  <textarea data-input rows="10" class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700">Highlight passages</button>
+    <button type="button" data-sample class="rounded-lg border border-purple-600 px-4 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-50">Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-4 text-sm text-gray-600" aria-live="polite"></p>
+  <div data-results class="mt-3 space-y-2"></div>
+</div>
+
+<script>
+  const STYLES = { Strong: "border-green-300 bg-green-50", Fair: "border-amber-300 bg-amber-50", Weak: "border-red-300 bg-red-50" };
+
+  const SAMPLE = `<h2>What is a canonical tag?</h2>
+<p>A canonical tag is an HTML link element that tells search engines which URL is the preferred version of a page. It is placed in the head section and helps when 2 or more addresses show the same content.</p>
+<p>This is why it matters so much. It can sometimes possibly help with that.</p>`;
+
+  function parse(source: string): { text: string; heading: string }[] {
+    const passages: { text: string; heading: string }[] = [];
+    let heading = "";
+    const push = (raw: string) => {
+      const text = raw.replace(/\s+/g, " ").trim();
+      if (text.split(" ").length >= 8) passages.push({ text, heading });
+    };
+    if (/<(p|h[1-6]|li|div|article)\b/i.test(source)) {
+      const doc = new DOMParser().parseFromString(source, "text/html");
+      doc.querySelectorAll("nav, header, footer, aside, script, style").forEach((el) => el.remove());
+      doc.body.querySelectorAll("h1, h2, h3, h4, p, li").forEach((el) => {
+        if (/^H/.test(el.tagName)) heading = (el.textContent || "").trim();
+        else if (!el.querySelector("p, li")) push(el.textContent || "");
+      });
+    } else {
+      source.split(/\n\s*\n/).forEach((block) => {
+        const lines = block.trim().split("\n");
+        const first = lines[0] || "";
+        if (first.startsWith("#") || (lines.length > 1 && first.length < 80 && !/[.!?:]$/.test(first))) {
+          heading = first.replace(/^#+\s*/, "");
+          lines.shift();
+        }
+        push(lines.join(" "));
+      });
+    }
+    return passages;
+  }
+
+  function score(text: string, heading: string): { points: number; notes: string[] } {
+    const words = text.split(" ").length;
+    const notes: string[] = [];
+    let points = 0;
+    const check = (ok: boolean, weight: number, fix: string) => {
+      if (ok) points += weight;
+      else notes.push(fix);
+    };
+    check(!/^(this|that|these|those|it|they|he|she|such|however|also|but|and|so|as a result)\b/i.test(text), 30, "Opens with a word that needs earlier context. Name the subject.");
+    check(words >= 25 && words <= 90, 20, words < 25 ? `Short (${words} words). Add the detail that completes the point.` : `Long (${words} words). Check that it makes one main point.`);
+    check(/\b(is|are|means|refers to|costs|takes|requires|includes|allows)\b/i.test(text.split(/[.!?]\s/)[0]), 20, "First sentence does not state a clear fact or definition.");
+    check(/\d|\b[a-z]+ [A-Z][a-z]+/.test(text), 15, "No number or named entity. Add a specific detail if you have one.");
+    check(!/\b(possibly|perhaps|maybe|somewhat|various|very|really|many things)\b/i.test(text), 10, "Contains vague or hedging words.");
+    check(heading.length > 0, 5, "No heading above this passage.");
+    return { points, notes };
+  }
+
+  function initHighlighter(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const status = q<HTMLElement>("[data-status]");
+    const list = q<HTMLElement>("[data-results]");
+
+    const run = () => {
+      list.replaceChildren();
+      const passages = parse(input.value);
+      let strong = 0;
+      passages.forEach(({ text, heading }) => {
+        const { points, notes } = score(text, heading);
+        const label = points >= 80 ? "Strong" : points >= 55 ? "Fair" : "Weak";
+        if (label === "Strong") strong++;
+        const card = document.createElement("div");
+        card.className = `rounded-xl border-l-4 border p-3 text-sm ${STYLES[label]}`;
+        const head = document.createElement("p");
+        head.className = "text-xs font-semibold uppercase tracking-wide text-gray-500";
+        head.textContent = `${label} - ${points}/100${heading ? " - " + heading : ""}`;
+        const body = document.createElement("p");
+        body.className = "mt-1 text-gray-900";
+        body.textContent = text;
+        card.append(head, body);
+        notes.forEach((note) => {
+          const line = document.createElement("p");
+          line.className = "mt-1 text-xs text-gray-600";
+          line.textContent = note;
+          card.append(line);
+        });
+        list.append(card);
+      });
+      status.textContent = passages.length
+        ? `${strong} of ${passages.length} passage(s) read as strong on their own.`
+        : "Paste text with at least one paragraph of 8 words or more.";
+    };
+
+    q("[data-run]").addEventListener("click", run);
+    q("[data-sample]").addEventListener("click", () => { input.value = SAMPLE; run(); });
+    q("[data-reset]").addEventListener("click", () => { input.value = ""; list.replaceChildren(); status.textContent = ""; });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-ai-citation-friendly-passage-highlighter-widget]").forEach(initHighlighter);
+</script>

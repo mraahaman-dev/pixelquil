@@ -4652,5 +4652,66 @@
         "answer": "No. Everything is processed in your browser."
       }
     ]
+  },
+  {
+    "slug": "ai-citation-friendly-passage-highlighter",
+    "category": "seo-tools",
+    "title": "AI Citation Friendly Passage Highlighter for Writers",
+    "description": "Highlight citation friendly passages in your article and see which paragraphs do not make sense on their own.",
+    "badgeColor": "purple",
+    "iconPath": "M4 6h16M4 12h10M4 18h13",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Some paragraphs make sense when lifted out of an article. Others fall apart because they start with &quot;this&quot; and never say what this is. The AI citation passage highlighter marks each paragraph as strong, fair or weak on how well it stands alone, and tells you why.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>What the score looks for</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>The opening names its subject instead of leaning on the previous paragraph (30 points).</li><li>The length is between 25 and 90 words (20 points).</li><li>The first sentence states a fact or definition (20 points).</li><li>A number or named entity makes it specific (15 points).</li><li>Wording is free of common hedges (10 points), and a heading sits above it (5 points).</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Can a tool predict AI citations?</h3><p class=\"text-slate-600 leading-relaxed\">No. These points are our own editing heuristic, not a ranking factor. Google says there are no additional requirements or special optimizations for appearing in AI Overviews or AI Mode, and no need to chop content into tiny pieces. Use the score to make writing clearer for readers, not to chase a number.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Before and after</h3><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\"><p><strong>Before:</strong> This helps a lot with that problem.</p><p class=\"mt-2\"><strong>After:</strong> A canonical tag tells search engines which of several duplicate URLs you prefer, so signals are less likely to be split between them.</p></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Where the highlighting gets it wrong</h3><p class=\"text-slate-600 leading-relaxed\">The checks are pattern-based and written for English. A good passage may open with &quot;It&quot; when it refers to something in the same sentence, and a clear list item can be marked short. The tool cannot tell whether a claim is true or original.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Editing with it</h3><p class=\"text-slate-600 leading-relaxed\">Fix weak passages that answer a real question first and leave transitions alone. For the technical side of the page, see the other <a href=\"/seo-tools/\" class=\"text-brand-600 hover:underline\">SEO tools</a>, or the <a href=\"/developer-tools/\" class=\"text-brand-600 hover:underline\">developer tools</a> for cleaning markup.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Drafts stay private</h3><p class=\"text-slate-600 leading-relaxed\">Scoring runs in your browser, so unpublished drafts are not uploaded anywhere.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Paste your article",
+        "description": "Use plain text with blank lines between paragraphs, or the page HTML."
+      },
+      {
+        "title": "Highlight the passages",
+        "description": "Select Highlight passages to score each paragraph."
+      },
+      {
+        "title": "Rewrite the weak ones",
+        "description": "Read the notes and name the subject, add specifics or cut hedging."
+      },
+      {
+        "title": "Run it again",
+        "description": "Paste the revised draft and compare."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a citation friendly passage?",
+        "answer": "A paragraph that states a clear point and can be understood without the text around it."
+      },
+      {
+        "question": "Will a high score get my page cited by AI?",
+        "answer": "There is no guarantee. The score measures clarity patterns, not how any AI system chooses sources."
+      },
+      {
+        "question": "What paragraph length is best?",
+        "answer": "There is no official ideal. The 25 to 90 word range is this tool's own editing guide."
+      },
+      {
+        "question": "Do I need to rewrite my content for AI search?",
+        "answer": "Google says no special writing style is needed. Write for readers first."
+      },
+      {
+        "question": "Does it work for other languages?",
+        "answer": "Not reliably. The word patterns are English."
+      },
+      {
+        "question": "Is my draft stored?",
+        "answer": "No. It stays in your browser."
+      }
+    ]
   }
 ]
