@@ -1,0 +1,134 @@
+<div data-canonical-tag-chain-checker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">URLs to trace</p>
+  <p class="mb-2 text-sm text-gray-600">One per line. A single URL is fetched and followed. Two URLs on a line (page, then its canonical) are traced without fetching.</p>
+  <textarea data-input rows="8" spellcheck="false" class="w-full rounded-xl border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">Trace chains</button>
+    <button type="button" data-sample class="rounded-lg border border-indigo-600 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-4 text-sm text-gray-600" aria-live="polite"></p>
+  <ul data-results class="mt-3 space-y-2"></ul>
+</div>
+
+<script>
+  type Step = { canonical: string | null; notes: string[]; failed?: boolean };
+  type Result = { level: "OK" | "Warning" | "Error"; chain: string[]; notes: string[] };
+
+  const STYLES = { OK: "border-green-200 bg-green-50", Warning: "border-amber-200 bg-amber-50", Error: "border-red-200 bg-red-50" };
+  const SAMPLE = `https://example.com/a https://example.com/b
+https://example.com/b https://example.com/c
+https://example.com/c https://example.com/c
+https://example.com/x https://example.com/y
+https://example.com/y https://example.com/x`;
+
+  async function fetchStep(url: string): Promise<Step> {
+    const response = await fetch(`/api/fetch-proxy/?url=${encodeURIComponent(url)}`);
+    if (!response.ok) return { canonical: null, notes: [`Fetch failed (${response.status}) for ${url}`], failed: true };
+    let html = await response.text();
+    try {
+      const data = JSON.parse(html);
+      html = data.html || data.body || data.contents || data.content || "";
+    } catch {
+      // the proxy returned the page itself
+    }
+    if (!html) return { canonical: null, notes: [`No HTML returned for ${url}`], failed: true };
+
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const tags = Array.from(doc.querySelectorAll('link[rel~="canonical"]'));
+    const notes: string[] = [];
+    if (!tags.length) return { canonical: null, notes };
+    if (tags.length > 1) notes.push(`${tags.length} canonical tags on ${url}`);
+    if (!tags[0].closest("head")) notes.push(`Canonical is outside the head on ${url}`);
+    const href = tags[0].getAttribute("href")?.trim() || "";
+    if (!/^https?:\/\//i.test(href)) notes.push(`Relative or empty canonical on ${url}`);
+    try {
+      return { canonical: href ? new URL(href, url).href : null, notes };
+    } catch {
+      return { canonical: null, notes: [...notes, `Invalid canonical value: ${href}`], failed: true };
+    }
+  }
+
+  async function trace(start: string, pairs: Map<string, string>): Promise<Result> {
+    const chain = [start];
+    const notes: string[] = [];
+    const done = (level: Result["level"], note: string): Result => ({
+      level: level === "OK" && notes.length ? "Warning" : level,
+      chain,
+      notes: [...notes, note],
+    });
+    let url = start;
+
+    for (let hop = 0; hop < 10; hop++) {
+      let step: Step;
+      if (pairs.has(url)) step = { canonical: pairs.get(url)!, notes: [] };
+      else if (pairs.size) return done(chain.length > 2 ? "Warning" : "OK", `${url} is not in your list, so the chain stops here unverified.`);
+      else {
+        try {
+          step = await fetchStep(url);
+        } catch {
+          return done("Error", `Could not fetch ${url}`);
+        }
+      }
+      notes.push(...step.notes);
+      if (step.failed) return done("Error", "The chain could not be completed.");
+      if (!step.canonical) return done("Warning", `${url} has no canonical tag.`);
+      if (step.canonical === url) {
+        const hops = chain.length - 1;
+        if (hops === 0) return done("OK", "Self-referencing canonical.");
+        if (hops === 1) return done("OK", "One step to a self-canonical page.");
+        return done("Warning", `Chain of ${hops} steps. Point ${start} straight to ${url}.`);
+      }
+      if (chain.includes(step.canonical)) {
+        chain.push(step.canonical);
+        return done("Error", "Loop: the canonicals point back to an earlier URL.");
+      }
+      url = step.canonical;
+      chain.push(url);
+    }
+    return done("Error", "Stopped after 10 steps.");
+  }
+
+  function initChainChecker(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const status = q<HTMLElement>("[data-status]");
+    const list = q<HTMLElement>("[data-results]");
+    const button = q<HTMLButtonElement>("[data-run]");
+
+    const show = ({ level, chain, notes }: Result) => {
+      const li = document.createElement("li");
+      li.className = `break-all rounded-xl border p-3 text-sm ${STYLES[level]}`;
+      [`${level}: ${chain.join("  \u2192  ")}`, ...notes].forEach((text, i) => {
+        const p = document.createElement("p");
+        p.className = i ? "mt-1 text-gray-600" : "font-semibold text-gray-900";
+        p.textContent = text;
+        li.append(p);
+      });
+      list.append(li);
+    };
+
+    const run = async () => {
+      list.replaceChildren();
+      const rows = input.value.split("\n").map((l) => l.trim().split(/[\s,]+/)).filter((r) => /^https?:\/\//i.test(r[0]));
+      const pairs = new Map(rows.filter((r) => r[1]).map((r) => [r[0], r[1]]));
+      const fetching = !pairs.size;
+      const starts = fetching ? rows.map((r) => r[0]).slice(0, 5) : [...pairs.keys()].slice(0, 500);
+      if (!starts.length) {
+        status.textContent = "Add at least one full URL.";
+        return;
+      }
+      button.disabled = true;
+      status.textContent = "Tracing...";
+      for (const start of starts) show(await trace(start, pairs));
+      status.textContent = `${starts.length} URL(s) traced.${fetching && rows.length > 5 ? " Fetch mode is limited to 5 at a time." : ""}`;
+      button.disabled = false;
+    };
+
+    button.addEventListener("click", run);
+    q("[data-sample]").addEventListener("click", () => { input.value = SAMPLE; run(); });
+    q("[data-reset]").addEventListener("click", () => { input.value = ""; list.replaceChildren(); status.textContent = ""; });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-canonical-tag-chain-checker-widget]").forEach(initChainChecker);
+</script>

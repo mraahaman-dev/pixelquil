@@ -136,6 +136,7 @@ import BatchStrokeToFillConverterWidget from '../../components/tools/BatchStroke
 import SchemaCoverageGapFinderWidget from '../../components/tools/SchemaCoverageGapFinderWidget.astro';
 import InternationalLocaleSignalConsistencyCheckerWidget from '../../components/tools/InternationalLocaleSignalConsistencyCheckerWidget.astro';
 import AiCitationFriendlyPassageHighlighterWidget from '../../components/tools/AiCitationFriendlyPassageHighlighterWidget.astro';
+import CanonicalTagChainCheckerWidget from '../../components/tools/CanonicalTagChainCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -283,6 +284,7 @@ const widgets: Record<string, any> = {
   "schema-coverage-gap-finder": SchemaCoverageGapFinderWidget,
   "international-locale-signal-consistency-checker": InternationalLocaleSignalConsistencyCheckerWidget,
   "ai-citation-friendly-passage-highlighter": AiCitationFriendlyPassageHighlighterWidget,
+  "canonical-tag-chain-checker": CanonicalTagChainCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
