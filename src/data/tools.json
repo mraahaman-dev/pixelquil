@@ -4529,5 +4529,66 @@
         "answer": "Some strokes cannot be converted safely in a standalone file: shapes with markers, text and use elements that inherit a stroke, vector-effect non-scaling-stroke, context-stroke paint, and widths in percent or em. They keep their stroke, the badge shows a skipped count, and the warning under the file says which case it was. Convert text to outlines in your editor first, or expand the use element."
       }
     ]
+  },
+  {
+    "slug": "schema-coverage-gap-finder",
+    "category": "seo-tools",
+    "title": "Schema Coverage Gap Finder: Find Missing Structured Data",
+    "description": "Find missing structured data by comparing the schema markup in your HTML with the content actually on the page.",
+    "badgeColor": "cyan",
+    "iconPath": "M4 4h16v16H4zM8 12l3 3 5-6",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Your page passes a validator, yet something on it may still have no markup at all: a rating, a video, a breadcrumb trail. A validator checks the schema you wrote. This schema coverage gap finder also reads the page itself and lists the structured data that is missing, with the on-page evidence behind each finding.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/></svg>How a schema gap is detected</h3><p class=\"text-slate-600 leading-relaxed\">The tool reads two layers of your HTML. First it collects every type declared in JSON-LD, plus type names from Microdata and RDFa. Then it looks for signals in the content, such as a price next to an add-to-cart button, an embedded video, or ingredient and method headings. A signal with no matching type becomes a gap. Properties are checked for JSON-LD only.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/></svg>Reading your coverage report</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Label</th><th class=\"py-2 pr-4 font-semibold\">Meaning</th><th class=\"py-2 font-semibold\">What to do</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Error</td><td class=\"py-2 pr-4\">Broken JSON-LD, a missing required property, or a marked-up price the page does not show</td><td class=\"py-2\">Fix first</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Gap</td><td class=\"py-2 pr-4\">Visible content with no matching schema type</td><td class=\"py-2\">Add if the content really is that thing</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Improve</td><td class=\"py-2 pr-4\">Recommended properties are absent</td><td class=\"py-2\">Add when you have accurate data</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Note</td><td class=\"py-2 pr-4\">Optional or no longer shown by Google</td><td class=\"py-2\">No action needed</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/></svg>Is it worth adding FAQPage schema now?</h3><p class=\"text-slate-600 leading-relaxed\">Not for a Google rich result. Google stopped showing FAQ rich results on May 7, 2026. The markup is still valid schema.org and does not need to be removed, so the report treats it as a note rather than a gap.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/></svg>False positives and blind spots</h3><p class=\"text-slate-600 leading-relaxed\">Detection is rule-based and tuned mainly to English page wording. A category page showing several prices can look like a product page, and a blog post about recruitment can resemble a job ad. It cannot see content that JavaScript adds later unless you paste the rendered HTML, and text hidden only by CSS still counts as visible. A clean report does not guarantee a rich result, so confirm eligibility in Google's Rich Results Test.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/></svg>Fix gaps in an order that pays off</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Repair JSON-LD that does not parse, because nothing inside it can be read.</li><li>Make marked-up values match what visitors see.</li><li>Fill required properties on types you already use.</li><li>Add new types only where the content genuinely fits.</li></ol><p class=\"text-slate-600 leading-relaxed\">Run the check on one page per template, then explore the other <a href=\"/seo-tools/\" class=\"text-brand-600 hover:underline\">SEO tools</a> for the rest of your audit, or the <a href=\"/developer-tools/\" class=\"text-brand-600 hover:underline\">developer tools</a> when you need to clean up code.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/></svg>Your source stays in this tab</h3><p class=\"text-slate-600 leading-relaxed\">The HTML is parsed by your browser and scripts inside it are not run. Nothing is uploaded, so you can check staging or unpublished pages.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Copy the page HTML",
+        "description": "Use View Source, or copy the outerHTML from DevTools if the page renders with JavaScript."
+      },
+      {
+        "title": "Paste and run",
+        "description": "Paste it into the box and select Find gaps."
+      },
+      {
+        "title": "Fix errors, then review gaps",
+        "description": "Start with Error items, then decide which gaps match your content."
+      },
+      {
+        "title": "Validate the change",
+        "description": "Test the updated page in the Rich Results Test or the Schema Markup Validator."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a schema markup gap?",
+        "answer": "It is content on a page that has a fitting schema.org type, such as a video or a product, but no structured data describing it."
+      },
+      {
+        "question": "How is this different from a schema validator?",
+        "answer": "A validator checks the markup that exists. This tool also looks at the page content to suggest markup that is absent."
+      },
+      {
+        "question": "Does it compare my page with competitors?",
+        "answer": "No. It checks one page against its own content. To compare, run a competitor page separately and read the types found."
+      },
+      {
+        "question": "Will filling every gap give me rich results?",
+        "answer": "No. Google decides whether to show a rich result, and some types have no visible search feature."
+      },
+      {
+        "question": "Can it detect every schema type?",
+        "answer": "No. It covers common page signals only and can miss or misread unusual layouts."
+      },
+      {
+        "question": "Is my HTML uploaded anywhere?",
+        "answer": "No. The analysis runs entirely in your browser."
+      }
+    ]
   }
 ]

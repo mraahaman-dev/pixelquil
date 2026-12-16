@@ -133,6 +133,7 @@ import InteractiveImageMapBuilderWidget from '../../components/tools/Interactive
 import GoogleMerchantFeedFieldValidatorWidget from '../../components/tools/GoogleMerchantFeedFieldValidatorWidget.astro';
 import Soft404DetectorWidget from '../../components/tools/Soft404DetectorWidget.astro';
 import BatchStrokeToFillConverterWidget from '../../components/tools/BatchStrokeToFillConverterWidget.astro';
+import SchemaCoverageGapFinderWidget from '../../components/tools/SchemaCoverageGapFinderWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -277,6 +278,7 @@ const widgets: Record<string, any> = {
   "google-merchant-feed-field-validator": GoogleMerchantFeedFieldValidatorWidget,
   "soft-404-detector": Soft404DetectorWidget,
   "batch-stroke-to-fill-converter": BatchStrokeToFillConverterWidget,
+  "schema-coverage-gap-finder": SchemaCoverageGapFinderWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

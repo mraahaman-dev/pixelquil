@@ -1,0 +1,190 @@
+<div data-schema-coverage-gap-finder-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">1. Paste the page source</p>
+  <textarea data-input rows="10" spellcheck="false" placeholder="Paste the full HTML of one page" class="w-full rounded-xl border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-700">Find gaps</button>
+    <button type="button" data-sample class="rounded-lg border border-cyan-600 px-4 py-2 text-sm font-semibold text-cyan-700 hover:bg-cyan-50">Try a sample</button>
+    <button type="button" data-copy class="hidden rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700">Copy report</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-4 text-sm text-gray-600" aria-live="polite"></p>
+  <ul data-results class="mt-3 space-y-2"></ul>
+</div>
+
+<script>
+  type Finding = { level: "Error" | "Gap" | "Improve" | "Note"; title: string; detail: string };
+
+  const STYLES = {
+    Error: "border-red-200 bg-red-50",
+    Gap: "border-amber-200 bg-amber-50",
+    Improve: "border-cyan-200 bg-cyan-50",
+    Note: "border-gray-200 bg-gray-50",
+  };
+  const RULES: Record<string, { need: string[]; want: string[] }> = {
+    Article: { need: [], want: ["headline", "image", "datePublished", "author"] },
+    Product: { need: ["name"], want: ["image", "offers"] },
+    Recipe: { need: ["name", "image"], want: ["recipeIngredient", "recipeInstructions"] },
+    Event: { need: ["name", "startDate", "location"], want: ["endDate", "offers"] },
+    JobPosting: { need: ["title", "description", "datePosted", "hiringOrganization"], want: ["validThrough", "baseSalary"] },
+    VideoObject: { need: ["name", "thumbnailUrl", "uploadDate"], want: ["description", "duration"] },
+    LocalBusiness: { need: ["name", "address"], want: ["telephone", "openingHoursSpecification"] },
+    BreadcrumbList: { need: ["itemListElement"], want: [] },
+    Organization: { need: [], want: ["name", "url", "logo", "sameAs"] },
+  };
+  const ALIASES: Record<string, string> = {
+    BlogPosting: "Article", NewsArticle: "Article", TechArticle: "Article",
+    ProductGroup: "Product", Restaurant: "LocalBusiness", Store: "LocalBusiness",
+    Dentist: "LocalBusiness", MedicalClinic: "LocalBusiness", ProfessionalService: "LocalBusiness",
+    OnlineStore: "Organization", Corporation: "Organization",
+  };
+  const RETIRED = ["FAQPage", "HowTo", "SpecialAnnouncement", "ClaimReview"];
+
+  const SAMPLE = `<html><head><title>Trail Shoe</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Trail Shoe","offers":{"@type":"Offer","price":"89.00","priceCurrency":"USD"}}<\/script></head>
+<body><nav aria-label="breadcrumb"><a href="/">Home</a> / <a href="/shoes">Shoes</a></nav>
+<h1>Trail Shoe</h1><p>$79.00</p><button>Add to cart</button><p>Rated 4.6 out of 5 from 132 reviews</p>
+<iframe src="https://www.youtube.com/embed/abc"></iframe></body></html>`;
+
+  function analyse(source: string): { findings: Finding[]; types: string[] } {
+    const doc = new DOMParser().parseFromString(source, "text/html");
+    const findings: Finding[] = [];
+    const nodes: any[] = [];
+    const types = new Set<string>();
+    const add = (level: Finding["level"], title: string, detail: string) => findings.push({ level, title, detail });
+    const short = (t: string) => t.replace(/^.*[\/:]/, "");
+
+    const walk = (value: any) => {
+      if (Array.isArray(value)) return value.forEach(walk);
+      if (!value || typeof value !== "object") return;
+      if (value["@type"]) {
+        [value["@type"]].flat().forEach((t: string) => {
+          types.add(short(String(t)));
+          nodes.push({ type: short(String(t)), data: value });
+        });
+      }
+      Object.values(value).forEach(walk);
+    };
+    doc.querySelectorAll('script[type="application/ld+json"]').forEach((el, i) => {
+      try {
+        walk(JSON.parse(el.textContent || ""));
+      } catch (e) {
+        add("Error", `JSON-LD block ${i + 1} does not parse`, (e as Error).message);
+      }
+    });
+    const inline = new Set<string>();
+    doc.querySelectorAll("[itemtype], [typeof]").forEach((el) => {
+      (el.getAttribute("itemtype") || el.getAttribute("typeof") || "").split(/\s+/).filter(Boolean).forEach((t) => inline.add(short(t)));
+    });
+
+    const body = doc.body.cloneNode(true) as HTMLElement;
+    body.querySelectorAll("script, style, noscript, template, [hidden]").forEach((el) => el.remove());
+    body.querySelectorAll("p, div, li, h1, h2, h3, h4, td, br, button, a").forEach((el) => el.append(" "));
+    const text = (body.textContent || "").replace(/\s+/g, " ");
+    const has = (selector: string) => doc.querySelector(selector) !== null;
+    const headings = Array.from(body.querySelectorAll("h1, h2, h3, h4, summary")).map((h) => (h.textContent || "").trim());
+    const covered = (type: string) =>
+      [...types, ...inline].some((t) => t === type || ALIASES[t] === type);
+    const expect = (type: string, evidence: string | false) => {
+      if (evidence && !covered(type)) add("Gap", `${type} markup not found`, `Evidence on the page: ${evidence}`);
+    };
+
+    const price = text.match(/(?:[$\u00a3\u20ac\u09f3]|USD|BDT)\s?\d[\d,]*(?:\.\d{2})?/);
+    const rating = text.match(/\d(?:\.\d)?\s*(?:out of|\/)\s*5\b|\b\d[\d,]*\s+reviews\b/i);
+    const buy = /add to (cart|bag|basket)|buy now/i.test(text);
+    expect("BreadcrumbList", has('[aria-label*="breadcrumb" i], [class*="breadcrumb" i]') && "a breadcrumb trail");
+    expect("Product", buy && price !== null && `a price (${price?.[0]}) and a buy button`);
+    expect("Article", (has('meta[property="og:type"][content="article"]') || has("article time[datetime]")) && "article metadata or a dated article element");
+    expect("VideoObject", has('video, iframe[src*="youtube"], iframe[src*="vimeo"]') && "an embedded video");
+    expect("Recipe", headings.some((h) => /^ingredients/i.test(h)) && headings.some((h) => /^(instructions|method|directions)/i.test(h)) && "ingredients and method headings");
+    expect("JobPosting", /apply now/i.test(text) && headings.some((h) => /responsibilities|requirements/i.test(h)) && "an apply button and job headings");
+    expect("Event", /get tickets|register now|book tickets/i.test(text) && has("time[datetime]") && "a dated ticket or registration call");
+    expect("LocalBusiness", has('a[href^="tel:"]') && has("address") && "a phone link and an address block");
+    expect("Organization", has('footer a[href*="facebook.com"], footer a[href*="linkedin.com"], footer a[href*="instagram.com"]') && "social profile links in the footer");
+
+    if (rating && !nodes.some((n) => n.data.aggregateRating || n.data.review)) {
+      add("Gap", "Visible rating has no rating markup", `Found "${rating[0]}". Mark it up only if the reviews are genuine and about this item.`);
+    }
+    if (headings.filter((h) => h.endsWith("?")).length >= 3 && !covered("FAQPage")) {
+      add("Note", "Q&A content without FAQPage", "Optional. Google no longer shows FAQ rich results, so do not expect a search feature from adding it.");
+    }
+
+    nodes.forEach(({ type, data }) => {
+      if (RETIRED.includes(type)) add("Note", `${type} is present`, "Still valid vocabulary, but Google no longer offers a general rich result for it.");
+      const rule = RULES[ALIASES[type] || type];
+      if (!rule) return;
+      const need = rule.need.filter((p) => !data[p]);
+      const want = rule.want.filter((p) => !data[p]);
+      if (need.length) add("Error", `${type} is missing required properties`, need.join(", "));
+      if (want.length) add("Improve", `${type} could be more complete`, `Recommended: ${want.join(", ")}`);
+      if ((ALIASES[type] || type) === "Product" && !data.offers && !data.review && !data.aggregateRating) {
+        add("Error", `${type} is not eligible for a product snippet`, "Add at least one of offers, review or aggregateRating.");
+      }
+      const headline = type in ALIASES || type === "Article" ? data.headline : null;
+      if (typeof headline === "string" && !text.toLowerCase().includes(headline.toLowerCase())) {
+        add("Improve", "Headline differs from visible text", headline);
+      }
+    });
+    nodes.filter((n) => n.type === "Offer" && n.data.price).forEach((n) => {
+      const value = Number(n.data.price);
+      const visible = (text.match(/\d[\d,]*(?:\.\d+)?/g) || []).map((s) => Number(s.replace(/,/g, "")));
+      if (Number.isFinite(value) && !visible.includes(value)) add("Error", "Marked-up price is not visible on the page", `Markup says ${n.data.price}.`);
+    });
+
+    const order = ["Error", "Gap", "Improve", "Note"];
+    findings.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
+    return { findings, types: [...new Set([...types, ...inline])] };
+  }
+
+  function initGapFinder(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const status = q<HTMLElement>("[data-status]");
+    const list = q<HTMLElement>("[data-results]");
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    let report = "";
+
+    const clear = () => {
+      list.replaceChildren();
+      status.textContent = "";
+      copy.classList.add("hidden");
+    };
+    const run = () => {
+      clear();
+      if (!input.value.trim()) {
+        status.textContent = "Paste some HTML first.";
+        return;
+      }
+      const { findings, types } = analyse(input.value);
+      status.textContent = `Types found: ${types.join(", ") || "none"}. ${findings.length} finding(s).`;
+      findings.forEach((f) => {
+        const li = document.createElement("li");
+        li.className = `rounded-xl border p-3 text-sm ${STYLES[f.level]}`;
+        const title = document.createElement("p");
+        title.className = "font-semibold text-gray-900";
+        title.textContent = `${f.level}: ${f.title}`;
+        const detail = document.createElement("p");
+        detail.className = "mt-1 break-words text-gray-600";
+        detail.textContent = f.detail;
+        li.append(title, detail);
+        list.append(li);
+      });
+      report = [status.textContent, ...findings.map((f) => `[${f.level}] ${f.title} - ${f.detail}`)].join("\n");
+      copy.classList.remove("hidden");
+    };
+
+    q("[data-run]").addEventListener("click", run);
+    q("[data-sample]").addEventListener("click", () => { input.value = SAMPLE; run(); });
+    q("[data-reset]").addEventListener("click", () => { input.value = ""; clear(); });
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(report);
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Copy failed";
+      }
+      setTimeout(() => (copy.textContent = "Copy report"), 1500);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-schema-coverage-gap-finder-widget]").forEach(initGapFinder);
+</script>
