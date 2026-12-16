@@ -4590,5 +4590,67 @@
         "answer": "No. The analysis runs entirely in your browser."
       }
     ]
+  },
+  {
+    "slug": "international-locale-signal-consistency-checker",
+    "category": "seo-tools",
+    "title": "International Locale Signal Consistency Checker for Hreflang",
+    "description": "Check hreflang consistency against canonical, lang, og:locale and structured data across your language versions.",
+    "badgeColor": "teal",
+    "iconPath": "M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">The French page is live, hreflang is in place, and yet the English URL still turns up in France. Often the cause is that the page sends mixed messages. This international SEO locale checker puts hreflang, canonical, language attributes and structured data side by side across your versions and shows where they disagree.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>Five locale signals worth comparing</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Signal</th><th class=\"py-2 font-semibold\">What it declares</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">hreflang</td><td class=\"py-2\">Which URL serves which language or region</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Canonical</td><td class=\"py-2\">Which URL is the preferred copy</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">html lang</td><td class=\"py-2\">The language browsers and screen readers assume</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">og:locale</td><td class=\"py-2\">The locale shown to social platforms</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">JSON-LD inLanguage</td><td class=\"py-2\">The language stated in structured data</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>Why return links decide the result</h3><p class=\"text-slate-600 leading-relaxed\">Hreflang works as a two-way agreement. If the English page lists the French page, the French page has to list the English one back, or Google can ignore the pair. That is why this checker takes several pages at once: a single page cannot prove that its partners point back.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>Language codes that look right but fail</h3><p class=\"text-slate-600 leading-relaxed\">Use an ISO 639-1 language code, optionally followed by an ISO 3166-1 Alpha 2 region. The United Kingdom is <code>en-GB</code>, not <code>en-UK</code>. Latin American Spanish written as <code>es-419</code> is not supported, and a region code cannot stand alone.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>Does Google read the lang attribute?</h3><p class=\"text-slate-600 leading-relaxed\">Not to work out a page&#39;s language. Google says it uses its own algorithms rather than hreflang or the HTML lang attribute for that. A mismatch is still worth fixing for accessibility and because it usually points to a template bug, so it is reported as a warning.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>What this check cannot see</h3><p class=\"text-slate-600 leading-relaxed\">It reads only the HTML you paste. Hreflang sent through HTTP headers or XML sitemaps is not included, and redirects or status codes are not tested. It does not judge whether the visible text is really in the declared language. URLs are compared exactly, so a missing trailing slash counts as a different address.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>Fixing a multilingual template</h3><p class=\"text-slate-600 leading-relaxed\">Fix the template, not single pages: most mismatches repeat across every URL it builds. Then recheck one set of versions and look through the other <a href=\"/seo-tools/\" class=\"text-brand-600 hover:underline\">SEO tools</a> for the next audit step. For tidying markup, see the <a href=\"/developer-tools/\" class=\"text-brand-600 hover:underline\">developer tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>Local comparison only</h3><p class=\"text-slate-600 leading-relaxed\">Parsing and comparison happen in your browser. The pasted pages are not uploaded and their scripts are not run.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Collect the versions",
+        "description": "Open each language or region version and copy its page source."
+      },
+      {
+        "title": "Label each page",
+        "description": "Put === and the full URL on its own line above each page's HTML."
+      },
+      {
+        "title": "Run the check",
+        "description": "Select Check signals and start with the errors."
+      },
+      {
+        "title": "Recheck after fixing",
+        "description": "Paste the updated source and confirm the errors are gone."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do hreflang pages need to link to each other?",
+        "answer": "Yes. Each version should list itself and the others, and the links need to be returned."
+      },
+      {
+        "question": "Is x-default required?",
+        "answer": "No. It is recommended as the fallback for visitors whose language you do not target."
+      },
+      {
+        "question": "Should a translated page canonicalise to the English one?",
+        "answer": "Generally no. A localized page should usually be canonical to itself."
+      },
+      {
+        "question": "Is en-UK a valid hreflang value?",
+        "answer": "No. Use en-GB for English aimed at the United Kingdom."
+      },
+      {
+        "question": "Can it check my XML sitemap hreflang?",
+        "answer": "No. It reads link tags in pasted HTML only."
+      },
+      {
+        "question": "Are my pages uploaded?",
+        "answer": "No. Everything is processed in your browser."
+      }
+    ]
   }
 ]

@@ -1,0 +1,138 @@
+<div data-international-locale-signal-consistency-checker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Paste each language version</p>
+  <p class="mb-2 text-sm text-gray-600">Start every page with a line: === followed by its full URL, then paste its HTML below.</p>
+  <textarea data-input rows="12" spellcheck="false" class="w-full rounded-xl border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">Check signals</button>
+    <button type="button" data-sample class="rounded-lg border border-teal-600 px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50">Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-4 text-sm text-gray-600" aria-live="polite"></p>
+  <ul data-results class="mt-3 space-y-2"></ul>
+</div>
+
+<script>
+  type Finding = { level: "Error" | "Warning" | "Note"; page: string; text: string };
+
+  const STYLES = { Error: "border-red-200 bg-red-50", Warning: "border-amber-200 bg-amber-50", Note: "border-gray-200 bg-gray-50" };
+
+  const SAMPLE = `=== https://example.com/en/
+<html lang="en"><head><link rel="canonical" href="https://example.com/en/">
+<link rel="alternate" hreflang="en-UK" href="https://example.com/en/">
+<link rel="alternate" hreflang="fr" href="https://example.com/fr/"></head></html>
+=== https://example.com/fr/
+<html lang="en"><head><link rel="canonical" href="https://example.com/en/">
+<meta property="og:locale" content="de_DE">
+<link rel="alternate" hreflang="fr" href="https://example.com/fr/"></head></html>`;
+
+  function validCode(code: string): boolean {
+    if (code.toLowerCase() === "x-default") return true;
+    const match = code.match(/^([a-z]{2})(-[a-z]{4})?(?:-([a-z]{2}))?$/i);
+    if (!match) return false;
+    const known = (type: "language" | "region", value: string) =>
+      new Intl.DisplayNames(["en"], { type, fallback: "none" }).of(value) !== undefined;
+    const region = match[3]?.toUpperCase();
+    return known("language", match[1].toLowerCase()) && (!region || (region !== "UK" && known("region", region)));
+  }
+
+  function analyse(source: string): { findings: Finding[]; count: number } {
+    const findings: Finding[] = [];
+    const add = (level: Finding["level"], page: string, text: string) => findings.push({ level, page, text });
+    const parts = source.split(/^===[ \t]*(\S+)[ \t]*$/m);
+    const pages = new Map<string, { doc: Document; alternates: Map<string, string> }>();
+
+    for (let i = 1; i < parts.length; i += 2) {
+      const url = parts[i];
+      if (!/^https?:\/\//i.test(url)) {
+        add("Error", url, "The line after === must be a full URL starting with http or https.");
+        continue;
+      }
+      const doc = new DOMParser().parseFromString(parts[i + 1], "text/html");
+      const alternates = new Map<string, string>();
+      doc.querySelectorAll('link[rel~="alternate"][hreflang]').forEach((el) => {
+        const code = el.getAttribute("hreflang")!.trim().toLowerCase();
+        const href = el.getAttribute("href") || "";
+        if (!/^https?:\/\//i.test(href)) add("Error", url, `hreflang ${code} needs a fully qualified URL, found "${href}".`);
+        if (alternates.has(code) && alternates.get(code) !== href) add("Error", url, `hreflang ${code} points to two different URLs.`);
+        alternates.set(code, href);
+      });
+      pages.set(url, { doc, alternates });
+    }
+
+    pages.forEach(({ doc, alternates }, url) => {
+      if (!alternates.size) add("Warning", url, "No hreflang link tags found in this HTML.");
+      alternates.forEach((target, code) => {
+        if (!validCode(code)) add("Error", url, `"${code}" is not a supported language or language-region code.`);
+        const other = pages.get(target);
+        if (other && target !== url && ![...other.alternates.values()].includes(url)) {
+          add("Error", url, `${target} does not link back to this page.`);
+        }
+        if (!other) add("Note", url, `Not pasted, so the return link is unchecked: ${target}`);
+      });
+
+      const own = [...alternates].filter(([code, href]) => href === url && code !== "x-default").map(([code]) => code);
+      if (alternates.size && !own.length) add("Error", url, "No self-referencing hreflang for this URL (it must match exactly).");
+      if (alternates.size && !alternates.has("x-default")) add("Note", url, "No x-default fallback. It is optional but recommended.");
+
+      const canonical = doc.querySelector('link[rel~="canonical"]')?.getAttribute("href");
+      if (!canonical) add("Warning", url, "No canonical tag.");
+      else if (canonical !== url) add("Error", url, `Canonical points elsewhere (${canonical}), which conflicts with listing this page as an alternate.`);
+
+      const languages = own.map((code) => code.split("-")[0]);
+      const compare = (label: string, value: string | null | undefined) => {
+        if (!value || !languages.length) return;
+        if (!languages.includes(value.split(/[-_]/)[0].toLowerCase())) {
+          add("Warning", url, `${label} says "${value}" but hreflang for this page says "${own.join(", ")}".`);
+        }
+      };
+      const htmlLang = doc.documentElement.getAttribute("lang");
+      if (!htmlLang) add("Warning", url, "The html element has no lang attribute.");
+      compare("html lang", htmlLang);
+      compare("og:locale", doc.querySelector('meta[property="og:locale"]')?.getAttribute("content"));
+      compare("content-language", doc.querySelector('meta[http-equiv="content-language" i]')?.getAttribute("content"));
+      doc.querySelectorAll('script[type="application/ld+json"]').forEach((el) => {
+        const json = el.textContent || "";
+        compare("JSON-LD inLanguage", json.match(/"inLanguage"\s*:\s*"([^"]+)"/)?.[1]);
+        const currency = json.match(/"priceCurrency"\s*:\s*"([^"]+)"/)?.[1];
+        if (currency) add("Note", url, `Price currency is ${currency}. Confirm it suits ${own.join(", ") || "this locale"}.`);
+      });
+    });
+
+    const order = ["Error", "Warning", "Note"];
+    findings.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
+    return { findings, count: pages.size };
+  }
+
+  function initLocaleChecker(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const status = q<HTMLElement>("[data-status]");
+    const list = q<HTMLElement>("[data-results]");
+
+    const run = () => {
+      list.replaceChildren();
+      const { findings, count } = analyse(input.value);
+      status.textContent = count || findings.length
+        ? `${count} page(s) checked, ${findings.length} finding(s).`
+        : "Add at least one === URL line followed by HTML.";
+      findings.forEach((f) => {
+        const li = document.createElement("li");
+        li.className = `break-words rounded-xl border p-3 text-sm ${STYLES[f.level]}`;
+        const head = document.createElement("p");
+        head.className = "font-semibold text-gray-900";
+        head.textContent = `${f.level}: ${f.page}`;
+        const body = document.createElement("p");
+        body.className = "mt-1 text-gray-600";
+        body.textContent = f.text;
+        li.append(head, body);
+        list.append(li);
+      });
+    };
+
+    q("[data-run]").addEventListener("click", run);
+    q("[data-sample]").addEventListener("click", () => { input.value = SAMPLE; run(); });
+    q("[data-reset]").addEventListener("click", () => { input.value = ""; list.replaceChildren(); status.textContent = ""; });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-international-locale-signal-consistency-checker-widget]").forEach(initLocaleChecker);
+</script>
