@@ -1,0 +1,146 @@
+<div data-hreflang-return-tag-validator-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Paste a hreflang sitemap, or page HTML</p>
+  <p class="mb-2 text-sm text-gray-600">For HTML, start each page with a line: === followed by its full URL.</p>
+  <textarea data-input rows="12" spellcheck="false" class="w-full rounded-xl border border-gray-300 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-lime-600"></textarea>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-lime-700 px-4 py-2 text-sm font-semibold text-white hover:bg-lime-800">Validate return tags</button>
+    <button type="button" data-sample class="rounded-lg border border-lime-700 px-4 py-2 text-sm font-semibold text-lime-800 hover:bg-lime-50">Try a sample</button>
+    <button type="button" data-copy class="hidden rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700">Copy fixes</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-4 text-sm text-gray-600" aria-live="polite"></p>
+  <ul data-results class="mt-3 space-y-2"></ul>
+</div>
+
+<script>
+  type Alt = { code: string; href: string };
+
+  const SAMPLE = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>https://example.com/en</loc>
+<xhtml:link rel="alternate" hreflang="en" href="https://example.com/en"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://example.com/de"/></url>
+<url><loc>https://example.com/de</loc>
+<xhtml:link rel="alternate" hreflang="de" href="https://example.com/de"/></url>
+</urlset>`;
+
+  function readPages(source: string): { pages: Map<string, Alt[]>; sitemap: boolean } {
+    const pages = new Map<string, Alt[]>();
+    const alts = (elements: Element[]) =>
+      elements
+        .filter((e) => e.getAttribute("rel") === "alternate" && e.getAttribute("hreflang"))
+        .map((e) => ({ code: e.getAttribute("hreflang")!.trim(), href: (e.getAttribute("href") || "").trim() }));
+    const sitemap = /^\s*(<\?xml|<urlset)/i.test(source);
+
+    if (sitemap) {
+      const doc = new DOMParser().parseFromString(source.trim(), "application/xml");
+      if (doc.querySelector("parsererror")) throw new Error("The XML does not parse. Check that xmlns:xhtml is declared.");
+      Array.from(doc.getElementsByTagName("*")).filter((e) => e.localName === "url").forEach((url) => {
+        const children = Array.from(url.children);
+        const loc = children.find((c) => c.localName === "loc")?.textContent?.trim();
+        if (loc) pages.set(loc, alts(children.filter((c) => c.localName === "link")));
+      });
+    } else {
+      const parts = source.split(/^===[ \t]*(\S+)[ \t]*$/m);
+      for (let i = 1; i < parts.length; i += 2) {
+        const doc = new DOMParser().parseFromString(parts[i + 1], "text/html");
+        pages.set(parts[i], alts(Array.from(doc.querySelectorAll("link[hreflang]"))));
+      }
+    }
+    return { pages, sitemap };
+  }
+
+  function validate(source: string) {
+    const { pages, sitemap } = readPages(source);
+    const issues = new Map<string, string[]>();
+    const fixes = new Map<string, Set<string>>();
+    const unchecked = new Set<string>();
+    const add = (url: string, text: string) => issues.set(url, [...(issues.get(url) || []), text]);
+    const selfCode = (url: string) => pages.get(url)?.find((a) => a.href === url && a.code.toLowerCase() !== "x-default")?.code;
+    const tag = (code: string, href: string) =>
+      `<${sitemap ? "xhtml:link" : "link"} rel="alternate" hreflang="${code}" href="${href}" />`;
+    const fix = (url: string, line: string) => fixes.set(url, (fixes.get(url) || new Set()).add(line));
+
+    pages.forEach((alternates, url) => {
+      if (!alternates.length) return add(url, "No hreflang annotations found.");
+      if (!selfCode(url)) add(url, "Missing self-referencing hreflang. Add one with this page's own language code.");
+      alternates.forEach(({ href }) => {
+        if (href === url) return;
+        const target = pages.get(href);
+        if (!target) return unchecked.add(href);
+        if (target.some((a) => a.href === url)) return;
+        const code = selfCode(url) || "REPLACE-CODE";
+        add(href, `Missing return tag to ${url}`);
+        fix(href, tag(code, url));
+      });
+    });
+    return { issues, fixes, unchecked, count: pages.size };
+  }
+
+  function initValidator(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const status = q<HTMLElement>("[data-status]");
+    const list = q<HTMLElement>("[data-results]");
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    let patch = "";
+
+    const clear = () => {
+      list.replaceChildren();
+      status.textContent = "";
+      copy.classList.add("hidden");
+    };
+    const card = (style: string, title: string, lines: string[], code: string[] = []) => {
+      const li = document.createElement("li");
+      li.className = `break-all rounded-xl border p-3 text-sm ${style}`;
+      const head = document.createElement("p");
+      head.className = "font-semibold text-gray-900";
+      head.textContent = title;
+      li.append(head);
+      lines.forEach((text) => {
+        const p = document.createElement("p");
+        p.className = "mt-1 text-gray-600";
+        p.textContent = text;
+        li.append(p);
+      });
+      if (code.length) {
+        const pre = document.createElement("pre");
+        pre.className = "mt-2 overflow-x-auto rounded-lg bg-white p-2 text-xs";
+        pre.textContent = code.join("\n");
+        li.append(pre);
+      }
+      list.append(li);
+    };
+    const run = () => {
+      clear();
+      try {
+        const { issues, fixes, unchecked, count } = validate(input.value);
+        if (!count) {
+          status.textContent = "Paste a sitemap, or HTML with === URL lines.";
+          return;
+        }
+        status.textContent = `${count} page(s) read, ${issues.size} with problems, ${unchecked.size} linked URL(s) not checked.`;
+        issues.forEach((lines, url) => card("border-red-200 bg-red-50", url, lines, [...(fixes.get(url) || [])]));
+        if (unchecked.size) card("border-amber-200 bg-amber-50", "Not in your input, so return tags are unverified", [...unchecked].slice(0, 20));
+        patch = [...fixes].map(([url, lines]) => `# Add to ${url}\n${[...lines].join("\n")}`).join("\n\n");
+        copy.classList.toggle("hidden", !patch);
+      } catch (error) {
+        status.textContent = (error as Error).message;
+      }
+    };
+
+    q("[data-run]").addEventListener("click", run);
+    q("[data-sample]").addEventListener("click", () => { input.value = SAMPLE; run(); });
+    q("[data-reset]").addEventListener("click", () => { input.value = ""; clear(); });
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(patch);
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Copy failed";
+      }
+      setTimeout(() => (copy.textContent = "Copy fixes"), 1500);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-hreflang-return-tag-validator-widget]").forEach(initValidator);
+</script>

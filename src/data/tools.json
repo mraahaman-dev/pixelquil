@@ -4835,5 +4835,66 @@
         "answer": "No. Only the sampled page URLs go through the proxy, and only if you choose that option."
       }
     ]
+  },
+  {
+    "slug": "hreflang-return-tag-validator",
+    "category": "seo-tools",
+    "title": "Hreflang Return Tag Validator for Sitemaps and HTML",
+    "description": "Validate hreflang return tags in your sitemap or HTML and copy the missing tags that fix them.",
+    "badgeColor": "lime",
+    "iconPath": "M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">A &quot;no return tags&quot; error means one page names another as its alternate and gets no answer. This hreflang return tag validator reads a hreflang sitemap or several pages of HTML, lists every one-way link and writes the tag needed to close it.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3\"/></svg>What a return tag is</h3><p class=\"text-slate-600 leading-relaxed\">If the English URL lists the German URL, the German URL must list the English one. Google says that when two pages do not both point to each other, the tags are ignored.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3\"/></svg>A complete two-page sitemap set</h3><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\">Both <code>&lt;url&gt;</code> entries need the same two <code>xhtml:link</code> lines: one for <code>en</code> and one for <code>de</code>. Listing only the other language is not enough, because each page must also list itself.</div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3\"/></svg>Using the generated fixes</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Find the page named above each block of tags.</li><li>Add the lines to its sitemap entry or its head.</li><li>Replace any <code>REPLACE-CODE</code> marker with the right language code.</li><li>Validate again after deploying.</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3\"/></svg>Scope of the validation</h3><p class=\"text-slate-600 leading-relaxed\">Only pages you paste can be verified; other linked URLs are listed as unchecked. URLs are compared character for character. Language codes, canonicals, redirects and HTTP header hreflang are not checked here.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3\"/></svg>Sitemap or head tags?</h3><p class=\"text-slate-600 leading-relaxed\">Use whichever your site can generate reliably. After return tags pass, continue with the other <a href=\"/seo-tools/\" class=\"text-brand-600 hover:underline\">SEO tools</a>, or visit the <a href=\"/developer-tools/\" class=\"text-brand-600 hover:underline\">developer tools</a> when your template code needs cleaning.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3\"/></svg>No upload step</h3><p class=\"text-slate-600 leading-relaxed\">Your sitemap and HTML are read by the browser and are not sent anywhere.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Choose your source",
+        "description": "Copy the hreflang sitemap, or the HTML of each version with a === URL line above it."
+      },
+      {
+        "title": "Validate",
+        "description": "Select Validate return tags."
+      },
+      {
+        "title": "Copy the fixes",
+        "description": "Use Copy fixes and add each block to the page named."
+      },
+      {
+        "title": "Run it again",
+        "description": "Confirm no pages are listed with problems."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What does no return tag mean?",
+        "answer": "A page points to an alternate that does not point back."
+      },
+      {
+        "question": "Do I need a self-referencing tag?",
+        "answer": "Yes. Each version should list itself as well as the others."
+      },
+      {
+        "question": "Can sitemap hreflang be checked?",
+        "answer": "Yes. Paste a sitemap that uses xhtml:link entries."
+      },
+      {
+        "question": "Why are some URLs unchecked?",
+        "answer": "Their page or sitemap entry was not in what you pasted."
+      },
+      {
+        "question": "Does it validate language codes?",
+        "answer": "No. It focuses on return and self-referencing links."
+      },
+      {
+        "question": "Is my sitemap uploaded?",
+        "answer": "No. It stays in your browser."
+      }
+    ]
   }
 ]
