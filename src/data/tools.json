@@ -4896,5 +4896,66 @@
         "answer": "No. It stays in your browser."
       }
     ]
+  },
+  {
+    "slug": "google-discover-eligibility-checker",
+    "category": "seo-tools",
+    "title": "Google Discover Eligibility Checker for Articles",
+    "description": "Check Google Discover eligibility basics: indexing rules, large image previews and preview image size.",
+    "badgeColor": "sky",
+    "iconPath": "M12 22a10 10 0 100-20 10 10 0 000 20zM16 8l-2 6-6 2 2-6z",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Your article is indexed, yet the Discover report stays empty. No tool can switch Discover on, but a few technical faults can hold a page back. This Google Discover checker looks for them in your page source and measures the preview image.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22a10 10 0 100-20 10 10 0 000 20zM16 8l-2 6-6 2 2-6z\"/></svg>Eligible is not the same as shown</h3><p class=\"text-slate-600 leading-relaxed\">Google needs no special tags or structured data for Discover. A page that is indexed and follows the content policies can be eligible, and even then appearing is not guaranteed.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22a10 10 0 100-20 10 10 0 000 20zM16 8l-2 6-6 2 2-6z\"/></svg>Image rules worth checking first</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Item</th><th class=\"py-2 font-semibold\">Google recommends</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Width</td><td class=\"py-2\">At least 1200px</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Total pixels</td><td class=\"py-2\">More than 300,000</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Shape</td><td class=\"py-2\">16:9</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Permission</td><td class=\"py-2\"><code>max-image-preview:large</code> or AMP</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22a10 10 0 100-20 10 10 0 000 20zM16 8l-2 6-6 2 2-6z\"/></svg>The one line many templates miss</h3><div class=\"mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900\"><code>&lt;meta name=\"robots\" content=\"max-image-preview:large\"&gt;</code></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22a10 10 0 100-20 10 10 0 000 20zM16 8l-2 6-6 2 2-6z\"/></svg>What this checker cannot judge</h3><p class=\"text-slate-600 leading-relaxed\">Content quality, originality, reader interest and policy compliance decide far more than tags, and none of them can be measured here. The title and filename checks are simple English pattern matches. Robots rules sent in HTTP headers are not seen. For real performance, use the Discover report in Search Console.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22a10 10 0 100-20 10 10 0 000 20zM16 8l-2 6-6 2 2-6z\"/></svg>After the technical pass</h3><p class=\"text-slate-600 leading-relaxed\">Fix failures in your article template so new posts inherit the fix. More audits are in the <a href=\"/seo-tools/\" class=\"text-brand-600 hover:underline\">SEO tools</a>, and template work is easier with the <a href=\"/developer-tools/\" class=\"text-brand-600 hover:underline\">developer tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22a10 10 0 100-20 10 10 0 000 20zM16 8l-2 6-6 2 2-6z\"/></svg>What leaves your browser</h3><p class=\"text-slate-600 leading-relaxed\">Your HTML is analysed locally. To measure the preview image, your browser requests that image from its host, which can see that request.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Copy the article source",
+        "description": "Use View Source on the published page."
+      },
+      {
+        "title": "Run the check",
+        "description": "Paste it and select Check readiness."
+      },
+      {
+        "title": "Fix failures first",
+        "description": "Then review the warnings and decide which apply."
+      },
+      {
+        "title": "Watch Search Console",
+        "description": "Use the Discover report to see real impressions."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I submit a page to Google Discover?",
+        "answer": "There is no submission. Indexed pages that meet the policies can be considered automatically."
+      },
+      {
+        "question": "What image size does Discover need?",
+        "answer": "Google recommends at least 1200px wide, over 300,000 pixels, in 16:9."
+      },
+      {
+        "question": "Do I need structured data?",
+        "answer": "No. It is not required, though it can help specify your preferred image."
+      },
+      {
+        "question": "Do I need AMP?",
+        "answer": "No. The max-image-preview:large setting also allows large previews."
+      },
+      {
+        "question": "Does passing every check guarantee traffic?",
+        "answer": "No. It only means these technical checks found no blocker."
+      },
+      {
+        "question": "Is my page source uploaded?",
+        "answer": "No. Only the preview image is requested from its own host."
+      }
+    ]
   }
 ]

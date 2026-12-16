@@ -139,6 +139,7 @@ import AiCitationFriendlyPassageHighlighterWidget from '../../components/tools/A
 import CanonicalTagChainCheckerWidget from '../../components/tools/CanonicalTagChainCheckerWidget.astro';
 import SitemapLastmodAccuracyAuditorWidget from '../../components/tools/SitemapLastmodAccuracyAuditorWidget.astro';
 import HreflangReturnTagValidatorWidget from '../../components/tools/HreflangReturnTagValidatorWidget.astro';
+import GoogleDiscoverEligibilityCheckerWidget from '../../components/tools/GoogleDiscoverEligibilityCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -289,6 +290,7 @@ const widgets: Record<string, any> = {
   "canonical-tag-chain-checker": CanonicalTagChainCheckerWidget,
   "sitemap-lastmod-accuracy-auditor": SitemapLastmodAccuracyAuditorWidget,
   "hreflang-return-tag-validator": HreflangReturnTagValidatorWidget,
+  "google-discover-eligibility-checker": GoogleDiscoverEligibilityCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
