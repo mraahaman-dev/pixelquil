@@ -143,6 +143,7 @@ import GoogleDiscoverEligibilityCheckerWidget from '../../components/tools/Googl
 import MobileDesktopContentParityCheckerWidget from '../../components/tools/MobileDesktopContentParityCheckerWidget.astro';
 import HeaderVsMetaRobotsConflictCheckerWidget from '../../components/tools/HeaderVsMetaRobotsConflictCheckerWidget.astro';
 import UrlCaseDuplicateCheckerWidget from '../../components/tools/UrlCaseDuplicateCheckerWidget.astro';
+import FeaturedSnippetFormatMatcherWidget from '../../components/tools/FeaturedSnippetFormatMatcherWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -297,6 +298,7 @@ const widgets: Record<string, any> = {
   "mobile-desktop-content-parity-checker": MobileDesktopContentParityCheckerWidget,
   "header-vs-meta-robots-conflict-checker": HeaderVsMetaRobotsConflictCheckerWidget,
   "url-case-duplicate-checker": UrlCaseDuplicateCheckerWidget,
+  "featured-snippet-format-matcher": FeaturedSnippetFormatMatcherWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

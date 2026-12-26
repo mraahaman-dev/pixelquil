@@ -1,0 +1,132 @@
+<div data-featured-snippet-format-matcher-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Query and your answer</p>
+  <label class="mt-3 block text-sm font-medium text-gray-700">Target search query
+    <input data-query type="text" class="mt-1 w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+  </label>
+  <label class="mt-3 block text-sm font-medium text-gray-700">Format you see in the live results
+    <select data-serp class="mt-1 block w-full rounded-xl border border-gray-200 p-3 text-sm">
+      <option value="">Not checked (guess from the query)</option>
+      <option value="paragraph">Paragraph</option>
+      <option value="ordered">Numbered list</option>
+      <option value="unordered">Bulleted list</option>
+      <option value="table">Table</option>
+    </select>
+  </label>
+  <label class="mt-3 block text-sm font-medium text-gray-700">Your answer block (HTML or plain text, without the heading)
+    <textarea data-answer rows="9" spellcheck="false" class="mt-1 w-full rounded-xl border border-gray-200 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+  </label>
+  <label class="mt-3 block text-sm font-medium text-gray-700">Heading directly above it
+    <input data-heading type="text" class="mt-1 w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+  </label>
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700">Match format</button>
+    <button type="button" data-sample class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:border-violet-500">Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-3 text-sm font-semibold text-gray-700" aria-live="polite"></p>
+  <ul data-results class="mt-3 space-y-2"></ul>
+</div>
+
+<script>
+  function initSnippet(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const query = q<HTMLInputElement>("[data-query]");
+    const serp = q<HTMLSelectElement>("[data-serp]");
+    const answer = q<HTMLTextAreaElement>("[data-answer]");
+    const heading = q<HTMLInputElement>("[data-heading]");
+    const status = q<HTMLElement>("[data-status]");
+    const results = q<HTMLElement>("[data-results]");
+    const NAMES: Record<string, string> = { paragraph: "paragraph", ordered: "numbered list", unordered: "bulleted list", table: "table" };
+
+    const words = (s: string) => s.split(/\s+/).filter(Boolean);
+
+    function guess(text: string) {
+      const t = text.toLowerCase();
+      if (/\b(vs|versus|compare|comparison|price|prices|cost|rates|chart|sizes)\b/.test(t)) return "table";
+      if (/\b(how to|how do|how can|steps|recipe|install|setup|set up)\b/.test(t)) return "ordered";
+      if (/\b(best|top|types|examples|ideas|list of|tools|ways)\b/.test(t)) return "unordered";
+      return "paragraph";
+    }
+
+    function detect(raw: string) {
+      const doc = new DOMParser().parseFromString(raw, "text/html");
+      doc.querySelectorAll("script,style").forEach((n) => n.remove());
+      const table = doc.querySelector("table");
+      if (table) return { type: "table", count: table.querySelectorAll("tr").length, text: table.textContent || "" };
+      const list = doc.querySelector("ol,ul");
+      if (list) {
+        const items = list.querySelectorAll(":scope > li");
+        return { type: list.tagName === "OL" ? "ordered" : "unordered", count: items.length, text: list.textContent || "" };
+      }
+      const text = (doc.body.textContent || "").trim();
+      const lines = text.split(/\n/).map((l) => l.trim()).filter(Boolean);
+      const count = (re: RegExp) => lines.filter((l) => re.test(l)).length;
+      if (count(/^\|.*\|$/) >= 2) return { type: "table", count: count(/^\|.*\|$/) - count(/^\|[\s:|-]+\|$/), text };
+      if (count(/^\d+[.)]\s/) >= 2) return { type: "ordered", count: count(/^\d+[.)]\s/), text };
+      if (count(/^[-*\u2022]\s/) >= 2) return { type: "unordered", count: count(/^[-*\u2022]\s/), text };
+      return { type: "paragraph", count: doc.querySelectorAll("p").length || lines.length, text };
+    }
+
+    function clear() {
+      status.textContent = "";
+      results.replaceChildren();
+    }
+
+    function item(ok: boolean, text: string) {
+      const li = document.createElement("li");
+      li.className = "rounded-xl border p-3 text-sm " + (ok ? "border-green-200 bg-green-50 text-green-900" : "border-amber-200 bg-amber-50 text-amber-900");
+      li.textContent = (ok ? "\u2713 " : "! ") + text;
+      results.append(li);
+      return ok ? 1 : 0;
+    }
+
+    function run() {
+      clear();
+      if (!query.value.trim() || !answer.value.trim()) {
+        status.textContent = "Add a query and an answer block first.";
+        return;
+      }
+      const target = serp.value || guess(query.value);
+      const found = detect(answer.value);
+      const total = words(found.text).length;
+      let passed = 0;
+      let checks = 2;
+      passed += item(found.type === target, "Your block is a " + NAMES[found.type] + ". " + (serp.value ? "The live result shows a " : "The query wording suggests a ") + NAMES[target] + ".");
+
+      if (found.type === "paragraph") {
+        passed += item(total >= 40 && total <= 60, "Answer length: " + total + " words. A common working range is 40 to 60 (industry estimate).");
+      } else if (found.type === "table") {
+        passed += item(found.count >= 3, "Table rows including the header: " + found.count + ". Give at least two rows of data.");
+      } else {
+        passed += item(found.count >= 3, "List items: " + found.count + ". Three or more reads as a real list; long lists may be shown cut off.");
+      }
+
+      const stop = ["how", "what", "why", "when", "which", "who", "is", "are", "do", "does", "can", "to", "a", "an", "the", "of", "in", "for", "i", "you", "and", "or"];
+      const norm = (s: string) => words(s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " "));
+      const terms = norm(query.value).filter((w) => !stop.includes(w));
+      if (terms.length) {
+        checks++;
+        const head = norm(heading.value);
+        const lost = terms.filter((w) => !head.includes(w));
+        passed += item(!lost.length, lost.length ? "Heading is missing: " + lost.join(", ") : "Heading contains the main query words.");
+      }
+      status.textContent = passed + " of " + checks + " checks passed. This does not predict whether Google will show a snippet.";
+    }
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", run);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      query.value = "how to descale a kettle";
+      serp.value = "";
+      heading.value = "How to descale a kettle";
+      answer.value = "<p>Fill the kettle with equal parts water and white vinegar, boil it, let it soak, then rinse well.</p>";
+      run();
+    });
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      query.value = serp.value = answer.value = heading.value = "";
+      clear();
+    });
+    [query, serp, answer, heading].forEach((el) => el.addEventListener("input", clear));
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-featured-snippet-format-matcher-widget]").forEach(initSnippet);
+</script>

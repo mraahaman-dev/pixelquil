@@ -5164,5 +5164,70 @@
         "answer": "No. Everything is processed in your browser."
       }
     ]
+  },
+  {
+    "slug": "featured-snippet-format-matcher",
+    "category": "seo-tools",
+    "title": "Featured Snippet Format Matcher for Paragraph, List and Table Answers",
+    "description": "Featured snippet format matcher that checks whether your answer block has the right shape for your target query.",
+    "badgeColor": "violet",
+    "iconPath": "M4 4h16v10H4zM7 8h10M7 11h6M4 18h16",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You rank on page one, but the box at the top quotes someone else. Sometimes the gap is shape: the searcher wants steps and your page offers a long paragraph. This featured snippet format matcher compares your answer block with the format your query calls for.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Paragraph, list or table?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Query wording</th><th class=\"py-2 font-semibold\">Format to try first</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">what is, why, can I</td><td class=\"py-2\">Paragraph</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">how to, steps, install</td><td class=\"py-2\">Numbered list</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">best, types, examples</td><td class=\"py-2\">Bulleted list</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">vs, price, chart, sizes</td><td class=\"py-2\">Table</td></tr></tbody></table></div><p class=\"text-slate-600 leading-relaxed\">This mapping is a starting guess from English query words. The live results page is the better evidence, so search the query and pick what you see in the format menu.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Writing an answer block that stands alone</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Use a heading that names the question.</li><li>Put the answer directly under it, before background.</li><li>Use real <code>&lt;ol&gt;</code>, <code>&lt;ul&gt;</code> or <code>&lt;table&gt;</code> markup.</li><li>For paragraphs, try 40 to 60 words, a common industry estimate.</li></ol>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Can you mark a page as a featured snippet?</h3><p class=\"text-slate-600 leading-relaxed\">No. Google says its systems decide which page suits a search. It also gives no exact minimum length. A passing result here means your block is tidy, not that it will be chosen.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Snippet controls that can rule you out</h3><p class=\"text-slate-600 leading-relaxed\">A <code>nosnippet</code> rule blocks featured snippets along with regular ones, and text under <code>data-nosnippet</code> will not appear in them. A low <code>max-snippet</code> value makes a featured snippet less likely. Check response headers with the <a href=\"slug:http-header-checker\" class=\"text-brand-600 hover:underline\">HTTP header checker</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>After the format is right</h3><p class=\"text-slate-600 leading-relaxed\">Review how the regular result looks in the <a href=\"slug:serp-snippet-preview\" class=\"text-brand-600 hover:underline\">SERP snippet preview</a>, or explore other <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h13\"/></svg>Drafts stay private</h3><p class=\"text-slate-600 leading-relaxed\">Your query and text are processed in the browser and are not uploaded.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Enter the query",
+        "description": "Type the search phrase you want to answer."
+      },
+      {
+        "title": "Check the live results",
+        "description": "If a snippet exists, choose its format."
+      },
+      {
+        "title": "Paste your block and heading",
+        "description": "Use HTML or plain text."
+      },
+      {
+        "title": "Fix and recheck",
+        "description": "Adjust the format, length or heading and run it again."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What are the main featured snippet formats?",
+        "answer": "This tool checks the three you will most often shape on a page: paragraphs, lists and tables."
+      },
+      {
+        "question": "How long should a paragraph snippet answer be?",
+        "answer": "40 to 60 words is a common industry estimate. Google does not publish an ideal length."
+      },
+      {
+        "question": "Do I need schema markup?",
+        "answer": "There is no markup that marks a page as a featured snippet."
+      },
+      {
+        "question": "Does this tool read the live search results?",
+        "answer": "No. You search the query yourself and select the format."
+      },
+      {
+        "question": "Why can a correct format still not be shown?",
+        "answer": "Google chooses snippets itself, and relevance and quality matter beyond format."
+      },
+      {
+        "question": "Does it work for Bangla or other languages?",
+        "answer": "Format detection works on the markup, but the query guess reads English words, so choose the format yourself."
+      },
+      {
+        "question": "Is my draft saved or uploaded?",
+        "answer": "No. It stays in your browser and is cleared on reload."
+      }
+    ]
   }
 ]
