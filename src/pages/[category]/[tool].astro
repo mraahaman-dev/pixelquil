@@ -1,6 +1,7 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import toolsData from '../../data/tools.json';
+import { resolveLinks } from '../../lib/resolveLinks';
 import categoriesData from '../../data/categories.json';
 import SvgEditorWidget from '../../components/tools/SvgEditorWidget.astro';
 import SvgViewerWidget from '../../components/tools/SvgViewerWidget.astro';
@@ -149,6 +150,7 @@ import AiOverviewReadinessCheckerWidget from '../../components/tools/AiOverviewR
 import HttpsDowngradeRedirectChainCheckerWidget from '../../components/tools/HttpsDowngradeRedirectChainCheckerWidget.astro';
 import OrphanPageFinderWidget from '../../components/tools/OrphanPageFinderWidget.astro';
 import AuthorSchemaConflictCheckerWidget from '../../components/tools/AuthorSchemaConflictCheckerWidget.astro';
+import PaginatedSeriesCanonicalCheckerWidget from '../../components/tools/PaginatedSeriesCanonicalCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -309,6 +311,7 @@ const widgets: Record<string, any> = {
   "https-downgrade-redirect-chain-checker": HttpsDowngradeRedirectChainCheckerWidget,
   "orphan-page-finder": OrphanPageFinderWidget,
   "author-schema-conflict-checker": AuthorSchemaConflictCheckerWidget,
+  "paginated-series-canonical-checker": PaginatedSeriesCanonicalCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
@@ -330,7 +333,7 @@ const Widget = widgets[tool.slug] ?? ComingSoonWidget;
   <Fragment slot="content">
     <h2 class="text-2xl font-bold text-slate-900">About the {tool.title}</h2>
     {tool.content.map((section: string) => (
-      <div set:html={section} />
+      <div set:html={resolveLinks(section)} />
     ))}
   </Fragment>
 </ToolLayout>
