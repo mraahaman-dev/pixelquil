@@ -5229,5 +5229,70 @@
         "answer": "No. It stays in your browser and is cleared on reload."
       }
     ]
+  },
+  {
+    "slug": "broken-json-ld-reference-checker",
+    "category": "seo-tools",
+    "title": "Broken JSON-LD Reference Checker",
+    "description": "Find broken JSON-LD references where an @id points to a missing node, with typo matching and suggested fixes.",
+    "badgeColor": "purple",
+    "iconPath": "M9 4H7a2 2 0 00-2 2v4l-2 2 2 2v4a2 2 0 002 2h2M15 4h2a2 2 0 012 2v4l2 2-2 2v4a2 2 0 01-2 2h-2M10 10l4 4M14 10l-4 4",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Your markup can pass a JSON syntax check while the author, publisher or breadcrumb it points to does not exist. This broken JSON-LD reference checker reads every structured data block on a page, matches each <code>@id</code> reference to the node that defines it, and lists the ones that lead nowhere. Find it with the other <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1M4 4l16 16\"/></svg>What is a broken @id reference?</h3><p class=\"text-slate-600 leading-relaxed\">A node definition carries an <code>@id</code> plus properties such as a type and name. A reference is an object holding only the <code>@id</code>. The reference works when a definition with exactly the same identifier is available. One changed character creates a second, empty node instead of a link.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>Common causes of missing nodes</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Cause</th><th class=\"py-2 pr-4 font-semibold\">Example</th><th class=\"py-2 pr-4 font-semibold\">What to do</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Letter case</td><td class=\"py-2 pr-4\">#Organization and #organization</td><td class=\"py-2 pr-4\">Pick one spelling</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Trailing slash</td><td class=\"py-2 pr-4\">/about#jane and /about/#jane</td><td class=\"py-2 pr-4\">Copy the identifier exactly</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">http or www mismatch</td><td class=\"py-2 pr-4\">http://site.com/#org</td><td class=\"py-2 pr-4\">Use your canonical host</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Node removed by a plugin or theme</td><td class=\"py-2 pr-4\">Breadcrumb setting switched off</td><td class=\"py-2 pr-4\">Restore the node or drop the reference</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Plain text instead of a reference</td><td class=\"py-2 pr-4\">\"publisher\": \"#org\"</td><td class=\"py-2 pr-4\">Wrap it in an object with @id</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Another block is invalid</td><td class=\"py-2 pr-4\">A trailing comma</td><td class=\"py-2 pr-4\">Fix the JSON first</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3h8l4 4v10H7zM5 7v14h10\"/></svg>Can you reference a node on another page?</h3><p class=\"text-slate-600 leading-relaxed\">The identifier can be a URL on another page, but do not assume Google will fetch that page to fill in the details. Yoast, for example, outputs the pieces each page needs on that same page. This checker marks a reference to a different page on your site as a warning, and an identifier on another domain as a note. Enter the page URL so it can tell them apart.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3 8-8M4 4h9M4 4v16h16v-6\"/></svg>How to fix references without creating new breaks</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Repair any block that is not valid JSON and run the check again.</li><li>Choose one identifier pattern, such as a full URL ending in #organization.</li><li>Change it in the template or plugin setting that generates it, not on one page.</li><li>Check a second page type, such as a product and an article.</li><li>Then test rich result eligibility in a search engine testing tool.</li></ol><p class=\"mt-3 text-slate-600 leading-relaxed\">For other code cleanup jobs, see the <a href=\"cat:developer-tools\" class=\"text-brand-600 hover:underline\">developer tools</a>. Store owners editing theme markup may also want <a href=\"cat:shopify-tools\" class=\"text-brand-600 hover:underline\">Shopify and Liquid tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 8v5M12 16h.01M12 3a9 9 0 100 18 9 9 0 000-18\"/></svg>What this check does not cover</h3><p class=\"text-slate-600 leading-relaxed\">It checks how identifiers connect. It does not validate schema.org types or required properties, or predict rich results. It reads JSON-LD only, not Microdata or RDFa, and it does not load remote contexts. It sees only what you paste, so copy the rendered HTML from your browser inspector when scripts inject the markup.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg>Is your markup kept private?</h3><p class=\"text-slate-600 leading-relaxed\">Yes. The page source you paste is parsed by your browser and is not uploaded. Full source can hold tokens or customer details, so review a report before sharing it.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Copy the markup",
+        "description": "Paste the full page source or one JSON-LD object. You can also open an HTML or JSON file."
+      },
+      {
+        "title": "Add the page URL",
+        "description": "This lets relative identifiers match full ones and flags links to other pages."
+      },
+      {
+        "title": "Run the check",
+        "description": "Press Check references and read errors first, then warnings."
+      },
+      {
+        "title": "Apply and retest",
+        "description": "Make each identifier match or add the missing node, then paste the new source and check again."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What does @id do in JSON-LD?",
+        "answer": "It gives a node a name, so other parts of the markup can point to it without repeating its properties."
+      },
+      {
+        "question": "Does an @id need to be a real web page?",
+        "answer": "No. It is an identifier. A page URL with a fragment such as #organization is a common, readable pattern."
+      },
+      {
+        "question": "Are @id values case sensitive?",
+        "answer": "Yes. Identifiers that differ only by a capital letter name different nodes."
+      },
+      {
+        "question": "Can references span two script blocks?",
+        "answer": "Yes, when both blocks are on the same page. This tool reads all blocks together."
+      },
+      {
+        "question": "Is this the same as a schema validator?",
+        "answer": "No. A validator checks types and properties. This tool focuses on whether references reach their target, so use both."
+      },
+      {
+        "question": "Why is a reference flagged when the node is on my home page?",
+        "answer": "The node is not in the source you pasted. Add the properties you need to the current page."
+      },
+      {
+        "question": "Is anything uploaded?",
+        "answer": "No. The check runs in your browser."
+      }
+    ]
   }
 ]

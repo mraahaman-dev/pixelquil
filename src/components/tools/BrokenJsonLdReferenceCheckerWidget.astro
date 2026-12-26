@@ -1,0 +1,322 @@
+---
+const label = "text-xs font-semibold uppercase tracking-wide text-gray-400";
+const field = "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500";
+const quiet = "rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:border-purple-400 hover:bg-purple-50";
+---
+
+<div data-broken-json-ld-reference-checker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class={label}>1. Paste your page source or JSON-LD</p>
+  <textarea data-input rows="12" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="Full HTML source (every ld+json block is read) or a single JSON-LD object"></textarea>
+  <label class="mt-3 block text-sm text-gray-600">Page URL (recommended)
+    <input data-page type="text" class={field} placeholder="https://www.yoursite.com/blog/post/" />
+  </label>
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <button type="button" data-run class="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700">Check references</button>
+    <button type="button" data-sample class={quiet}>Try a sample</button>
+    <label class={`cursor-pointer ${quiet}`}>Open file<input data-file type="file" accept=".html,.htm,.json,.jsonld,.txt" class="sr-only" /></label>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-message role="status" class="mt-2 text-sm text-gray-500"></p>
+
+  <div data-results class="hidden">
+    <p class={`${label} mt-6`}>2. Findings</p>
+    <div data-stats class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+    <div data-findings class="mt-3 max-h-96 space-y-2 overflow-y-auto"></div>
+    <p class={`${label} mt-6`}>3. All identifiers</p>
+    <div data-ids class="mt-2 max-h-64 space-y-1 overflow-y-auto"></div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button type="button" data-copy class="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700">
+        <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h11v11H9zM5 15H4V4h11v1" /></svg>
+        <svg data-check-icon class="hidden h-4 w-4 text-green-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7" /></svg>
+        <span data-copy-label>Copy report</span>
+      </button>
+      <button type="button" data-download class={quiet}>Download report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Level = "error" | "warning" | "note";
+  interface Finding { level: Level; title: string; where: string; fix: string; code?: string; }
+  interface Use { id: string; raw: string; where: string; prop: string; types: string[]; props: Record<string, string>; }
+
+  const NOBASE = "https://page.invalid/";
+  // Properties where a plain string is usually meant to be a node reference.
+  const LINK_PROPS = ["author", "publisher", "isPartOf", "hasPart", "about", "mainEntity", "provider", "brand", "seller", "offeredBy", "parentOrganization", "worksFor", "founder", "breadcrumb", "primaryImageOfPage", "itemReviewed", "manufacturer", "organizer"];
+  const GUESS: Record<string, string> = { publisher: "Organization", provider: "Organization", seller: "Organization", parentOrganization: "Organization", worksFor: "Organization", author: "Person", founder: "Person", isPartOf: "WebSite", breadcrumb: "BreadcrumbList", image: "ImageObject", logo: "ImageObject", primaryImageOfPage: "ImageObject", brand: "Brand" };
+
+  function extract(raw: string) {
+    if (!/<[a-z!]/i.test(raw.trim().slice(0, 2))) return [{ text: raw, line: 1 }];
+    const clean = raw.replace(/<!--[\s\S]*?-->(?![^<]*<\/script)/g, (c) => c.replace(/[^\n]/g, " "));
+    const re = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
+    return [...clean.matchAll(re)].map((m) => ({ text: m[1], line: clean.slice(0, m.index).split("\n").length }));
+  }
+
+  function analyse(raw: string, pageUrl: string) {
+    let page = "";
+    try { if (pageUrl.trim()) page = new URL(pageUrl.trim()).href; } catch { /* reported below */ }
+    const findings: Finding[] = [];
+    if (pageUrl.trim() && !page) findings.push({ level: "warning", title: "The page URL is not valid", where: pageUrl, fix: "Use a full address starting with https://." });
+    const defs: Use[] = [];
+    const refs: Use[] = [];
+    const strings: Use[] = [];
+    const blocks = extract(raw);
+    let relative = false;
+
+    blocks.forEach((block, n) => {
+      let data: unknown;
+      try {
+        data = JSON.parse(block.text.trim());
+      } catch (error) {
+        const msg = (error as Error).message.replace(/ \(line \d+ column \d+\)/, "");
+        const pos = msg.match(/position (\d+)/);
+        const lead = block.text.length - block.text.trimStart().length;
+        const line = pos ? block.line + block.text.slice(0, lead + Number(pos[1])).split("\n").length - 1 : block.line;
+        findings.push({ level: "error", title: `Block ${n + 1} is not valid JSON`, where: `Near line ${line}: ${msg.replace(/ (in JSON )?at position \d+/, "")}`, fix: "Fix this first. Nodes inside a broken block cannot be read, so references to them will show as missing. Look for trailing commas, single quotes, comments and unescaped quotes." });
+        return;
+      }
+      const walk = (node: unknown, where: string, prop: string, base: string) => {
+        if (Array.isArray(node)) { node.forEach((child, i) => walk(child, `${where}[${i}]`, prop, base)); return; }
+        if (typeof node === "string") {
+          if (LINK_PROPS.includes(prop)) strings.push({ id: resolve(node, base), raw: node, where, prop, types: [], props: {} });
+          return;
+        }
+        if (!node || typeof node !== "object") return;
+        const obj = node as Record<string, unknown>;
+        if ("@value" in obj) return;
+        const ctx = ([] as unknown[]).concat(obj["@context"] ?? []);
+        for (const c of ctx) {
+          const b = (c as Record<string, unknown> | null)?.["@base"];
+          if (typeof b === "string") base = resolve(b, base);
+        }
+        const keys = Object.keys(obj).filter((k) => k !== "@context");
+        if ("@id" in obj) {
+          const rawId = obj["@id"];
+          if (typeof rawId !== "string" || !rawId.trim()) {
+            findings.push({ level: "error", title: "Empty or non-text @id", where, fix: "Give the node a text identifier such as a full URL with a #fragment, or remove @id." });
+          } else {
+            if (rawId !== rawId.trim() || /\s/.test(rawId)) findings.push({ level: "warning", title: "@id contains a space", where: `${where}: "${rawId}"`, fix: "Remove the space so every use is spelled the same way." });
+            if (!/^([a-z][a-z0-9+.-]*:|_:)/i.test(rawId)) relative = true;
+            const props: Record<string, string> = {};
+            for (const k of keys) if (typeof obj[k] === "string" && k[0] !== "@") props[k] = obj[k] as string;
+            const use: Use = { id: resolve(rawId, base), raw: rawId, where, prop, types: ([] as string[]).concat((obj["@type"] as string | string[]) ?? []), props };
+            (keys.length === 1 ? refs : defs).push(use);
+          }
+        }
+        for (const k of keys) {
+          if (k === "@id" || k === "@type") continue;
+          const special = k === "@graph" || k === "@list" || k === "@set";
+          walk(obj[k], `${where}.${k}`, special ? prop : k, base);
+        }
+      };
+      walk(data, `Block ${n + 1}`, "", page || NOBASE);
+    });
+
+    const defined = new Map<string, Use[]>();
+    for (const d of defs) defined.set(d.id, [...(defined.get(d.id) ?? []), d]);
+
+    const missing = new Map<string, Use[]>();
+    for (const r of refs) if (!defined.has(r.id)) missing.set(r.id, [...(missing.get(r.id) ?? []), r]);
+    for (const [id, uses] of missing) {
+      const where = uses.map((u) => u.where).join(", ");
+      const shown = show(id);
+      const near = closest(id, [...defined.keys()]);
+      const host = hostOf(id);
+      if (near) {
+        findings.push({ level: "error", title: `Broken reference: ${shown}`, where, fix: `No node has this @id, but ${show(near.id)} exists (${near.why}). If you meant that node, use exactly the same text in both places.`, code: `{ "@id": ${JSON.stringify(defined.get(near.id)![0].raw)} }` });
+      } else if (page && host !== "page.invalid" && id.split("#")[0] !== page.split("#")[0]) {
+        const outside = host !== hostOf(page);
+        findings.push({ level: outside ? "note" : "warning", title: `${outside ? "External identifier" : "Reference to another page"}: ${shown}`, where, fix: outside ? "Nothing on this page describes it. If you need its name or other properties read, add them here." : "Google may not fetch another page to complete this node. Include the properties you need on this page too." });
+      } else {
+        const type = GUESS[uses[0].prop] ?? "Thing";
+        findings.push({ level: "error", title: `Broken reference: ${shown}`, where, fix: "No node on this page defines this @id. Add the node or remove the reference. Template to fill in:", code: JSON.stringify({ "@type": type, "@id": uses[0].raw, name: "" }, null, 2) });
+      }
+    }
+
+    for (const s of strings) {
+      if (defined.has(s.id) || s.raw.startsWith("#")) {
+        findings.push({ level: "warning", title: `Text used where a reference looks intended: ${s.raw}`, where: s.where, fix: "Wrap it in an object so it clearly points at the node.", code: `"${s.prop}": { "@id": ${JSON.stringify(s.raw)} }` });
+      }
+    }
+
+    for (const [id, list] of defined) {
+      if (list.length < 2) continue;
+      const clash = new Set<string>();
+      const seen: Record<string, string> = {};
+      for (const d of list) for (const [k, v] of Object.entries(d.props)) {
+        if (k in seen && seen[k] !== v) clash.add(k);
+        seen[k] = v;
+      }
+      const typed = list.filter((d) => d.types.length);
+      const mixed = typed.some((a) => typed.some((b) => !a.types.some((t) => b.types.includes(t))));
+      if (clash.size || mixed) {
+        const what = [mixed ? "different @type values" : "", clash.size ? `different values for ${[...clash].join(", ")}` : ""].filter(Boolean).join(" and ");
+        findings.push({ level: "warning", title: `Conflicting definitions: ${show(id)}`, where: list.map((d) => d.where).join(", "), fix: `Parsers merge nodes that share an @id, and these have ${what}. Give separate things separate identifiers, or make the values match.` });
+      }
+    }
+
+    if (relative && !page) findings.push({ level: "note", title: "Relative @id values found", where: "They depend on the address of the page", fix: "Add the page URL above so relative and full identifiers can be matched." });
+
+    const order = { error: 0, warning: 1, note: 2 };
+    findings.sort((a, b) => order[a.level] - order[b.level]);
+    const ids = [...new Set([...defined.keys(), ...refs.map((r) => r.id)])].map((id) => ({
+      id: show(id),
+      types: [...new Set((defined.get(id) ?? []).flatMap((d) => d.types))].join(", "),
+      defs: defined.get(id)?.length ?? 0,
+      refs: refs.filter((r) => r.id === id).length,
+    }));
+    return { blocks: blocks.length, findings, ids, refCount: refs.length, broken: missing.size };
+  }
+
+  function resolve(id: string, base: string): string {
+    if (id.startsWith("_:")) return id;
+    try { return new URL(id, base).href; } catch { return id; }
+  }
+  function hostOf(id: string): string {
+    try { return new URL(id).host; } catch { return ""; }
+  }
+  function show(id: string): string {
+    return id.startsWith(NOBASE) ? id.slice(NOBASE.length) || "/" : id;
+  }
+
+  function closest(id: string, known: string[]): { id: string; why: string } | null {
+    const slash = (s: string) => s.replace(/\/+(?=#|$)/, "");
+    const tests: [string, (s: string) => string][] = [
+      ["they differ only in letter case", (s) => s.toLowerCase()],
+      ["one uses http and the other https", (s) => s.replace(/^http:/, "https:")],
+      ["one has www and the other does not", (s) => s.replace("://www.", "://")],
+      ["they differ by a trailing slash", slash],
+    ];
+    for (const [why, f] of tests) {
+      const hit = known.find((k) => f(k) === f(id));
+      if (hit) return { id: hit, why };
+    }
+    const frag = (s: string) => s.split("#")[1] ?? "";
+    if (frag(id)) {
+      const same = known.find((k) => frag(k) === frag(id) && hostOf(k) === hostOf(id));
+      if (same) return { id: same, why: "same #fragment on a different path" };
+      if (hostOf(id) === "page.invalid") {
+        const local = known.find((k) => frag(k) === frag(id));
+        if (local) return { id: local, why: "same #fragment, but one is relative and one is a full URL" };
+      }
+      const typo = known.find((k) => k.split("#")[0] === id.split("#")[0] && frag(id).length > 3 && oneEdit(frag(k), frag(id)));
+      if (typo) return { id: typo, why: "the fragments differ by one character" };
+    }
+    return null;
+  }
+
+  function oneEdit(a: string, b: string): boolean {
+    if (Math.abs(a.length - b.length) > 1 || /\d/.test(a + b)) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  }
+
+  function initChecker(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const input = q<HTMLTextAreaElement>("[data-input]");
+    const page = q<HTMLInputElement>("[data-page]");
+    const message = q<HTMLElement>("[data-message]");
+    const results = q<HTMLElement>("[data-results]");
+    const statsBox = q<HTMLElement>("[data-stats]");
+    const findingsBox = q<HTMLElement>("[data-findings]");
+    const idsBox = q<HTMLElement>("[data-ids]");
+    const styles: Record<Level, string> = { error: "border-red-200 bg-red-50", warning: "border-amber-200 bg-amber-50", note: "border-gray-200 bg-gray-50" };
+    let report = "";
+
+    const el = (tag: string, cls: string, text = "") => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.textContent = text;
+      return node;
+    };
+
+    function clear() {
+      results.classList.add("hidden");
+      message.textContent = "";
+      report = "";
+    }
+
+    function run() {
+      clear();
+      if (!input.value.trim()) { message.textContent = "Paste some markup first."; return; }
+      const r = analyse(input.value, page.value);
+      if (!r.blocks) { message.textContent = "No application/ld+json script was found in this HTML."; return; }
+      results.classList.remove("hidden");
+      message.textContent = `Read ${r.blocks} JSON-LD block${r.blocks === 1 ? "" : "s"}.`;
+      const errors = r.findings.filter((f) => f.level === "error").length;
+
+      statsBox.replaceChildren();
+      for (const [name, value] of [["Identifiers", r.ids.length], ["References", r.refCount], ["Missing targets", r.broken], ["Errors", errors]] as [string, number][]) {
+        const card = el("div", "rounded-xl border border-gray-200 bg-gray-50 p-3");
+        card.append(el("div", "text-xl font-bold text-gray-900", String(value)), el("div", "text-xs text-gray-500", name));
+        statsBox.append(card);
+      }
+
+      findingsBox.replaceChildren();
+      if (!r.findings.length) findingsBox.append(el("p", "rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800", r.refCount ? "Every reference points to a node on this page." : "No @id references to check in this markup."));
+      for (const f of r.findings) {
+        const box = el("div", `rounded-xl border p-3 text-sm ${styles[f.level]}`);
+        box.append(el("p", "break-all font-semibold text-gray-900", `${f.level.toUpperCase()}: ${f.title}`), el("p", "mt-1 break-all font-mono text-xs text-gray-500", f.where), el("p", "mt-1 text-gray-700", f.fix));
+        if (f.code) box.append(el("pre", "mt-2 overflow-x-auto rounded-lg bg-white p-2 text-xs text-gray-800", f.code));
+        findingsBox.append(box);
+      }
+
+      idsBox.replaceChildren();
+      for (const i of r.ids) {
+        const row = el("div", "flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 px-2 py-1 text-xs");
+        row.append(el("span", "min-w-0 flex-1 break-all font-mono text-gray-800", i.id), el("span", "text-gray-500", i.types), el("span", i.defs ? "text-gray-500" : "font-semibold text-red-600", `defined ${i.defs}, referenced ${i.refs}`));
+        idsBox.append(row);
+      }
+
+      report = ["JSON-LD reference report", page.value.trim(), ""]
+        .concat(r.findings.length ? r.findings.map((f) => `${f.level.toUpperCase()}: ${f.title}\n  Where: ${f.where}\n  Fix: ${f.fix}${f.code ? "\n" + f.code : ""}\n`) : ["No problems found."])
+        .concat("", "Identifiers:", r.ids.map((i) => `${i.id} (defined ${i.defs}, referenced ${i.refs})`))
+        .join("\n");
+    }
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", run);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      page.value = "https://www.example.com/blog/post/";
+      const graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "Organization", "@id": "https://www.example.com/#organization", name: "Example Co" },
+          { "@type": "WebSite", "@id": "https://www.example.com/#website", publisher: { "@id": "https://www.example.com/#Organization" } },
+          { "@type": "WebPage", "@id": "https://www.example.com/blog/post/#webpage", isPartOf: { "@id": "https://www.example.com/#website" }, breadcrumb: { "@id": "https://www.example.com/blog/post/#breadcrumb" } },
+          { "@type": "Article", headline: "Sample post", author: { "@id": "https://www.example.com/about/#jane" }, mainEntityOfPage: { "@id": "https://www.example.com/blog/post/#webpage" } },
+        ],
+      };
+      input.value = JSON.stringify(graph, null, 2);
+      run();
+    });
+    q<HTMLInputElement>("[data-file]").addEventListener("change", async (event) => {
+      const picker = event.target as HTMLInputElement;
+      const file = picker.files?.[0];
+      if (!file) return;
+      input.value = await file.text();
+      picker.value = "";
+      run();
+    });
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => { input.value = ""; page.value = ""; clear(); });
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const icon = q<SVGElement>("[data-copy-icon]");
+      const check = q<SVGElement>("[data-check-icon]");
+      const text = q<HTMLElement>("[data-copy-label]");
+      try { await navigator.clipboard.writeText(report); } catch { text.textContent = "Copy not supported"; return; }
+      icon.classList.add("hidden");
+      check.classList.remove("hidden");
+      text.textContent = "Copied";
+      setTimeout(() => { icon.classList.remove("hidden"); check.classList.add("hidden"); text.textContent = "Copy report"; }, 1500);
+    });
+    q<HTMLButtonElement>("[data-download]").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([report], { type: "text/plain" }));
+      link.download = "json-ld-reference-report.txt";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-broken-json-ld-reference-checker-widget]").forEach(initChecker);
+</script>

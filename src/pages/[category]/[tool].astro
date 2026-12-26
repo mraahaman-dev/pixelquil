@@ -144,6 +144,7 @@ import MobileDesktopContentParityCheckerWidget from '../../components/tools/Mobi
 import HeaderVsMetaRobotsConflictCheckerWidget from '../../components/tools/HeaderVsMetaRobotsConflictCheckerWidget.astro';
 import UrlCaseDuplicateCheckerWidget from '../../components/tools/UrlCaseDuplicateCheckerWidget.astro';
 import FeaturedSnippetFormatMatcherWidget from '../../components/tools/FeaturedSnippetFormatMatcherWidget.astro';
+import BrokenJsonLdReferenceCheckerWidget from '../../components/tools/BrokenJsonLdReferenceCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -299,6 +300,7 @@ const widgets: Record<string, any> = {
   "header-vs-meta-robots-conflict-checker": HeaderVsMetaRobotsConflictCheckerWidget,
   "url-case-duplicate-checker": UrlCaseDuplicateCheckerWidget,
   "featured-snippet-format-matcher": FeaturedSnippetFormatMatcherWidget,
+  "broken-json-ld-reference-checker": BrokenJsonLdReferenceCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
