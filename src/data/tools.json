@@ -5489,5 +5489,70 @@
         "answer": "No. Everything runs in your browser."
       }
     ]
+  },
+  {
+    "slug": "author-schema-conflict-checker",
+    "category": "seo-tools",
+    "title": "Author Schema Conflict Checker for Article and BlogPosting JSON-LD",
+    "description": "Author schema conflict checker that compares JSON-LD authors with your visible byline and meta author tag.",
+    "badgeColor": "indigo",
+    "iconPath": "M12 11a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0M17 8l4 4M21 8l-4 4",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Your byline says one name, the theme's meta tag says <code>Admin</code>, and an SEO plugin adds a third version in JSON-LD. This author schema conflict checker puts them side by side and lists where they disagree.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0\"/></svg>Where two author identities come from</h3><p class=\"text-slate-600 leading-relaxed\">Themes and SEO plugins can each print their own Article markup. Template defaults, old user accounts and guest posts also leave names behind. Fix the source that generates the wrong value, otherwise it returns on the next page load.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0\"/></svg>Clean author.name values</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Instead of</th><th class=\"py-2 font-semibold\">Use</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>\"name\": \"Dr. Sara Khan\"</code></td><td class=\"py-2\"><code>\"name\": \"Sara Khan\"</code></td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>\"name\": \"Sara Khan, Editor\"</code></td><td class=\"py-2\"><code>\"name\": \"Sara Khan\"</code></td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>\"name\": \"Sara Khan, Omar Ali\"</code></td><td class=\"py-2\"><code>Two separate Person objects</code></td></tr></tbody></table></div><p class=\"text-slate-600 leading-relaxed\">Google's Article guidance says <code>author.name</code> should hold only the name, each author should have a separate entry, and all authors shown on the page should be in the markup. It also recommends a type with <code>url</code> or <code>sameAs</code>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0\"/></svg>What an error means here</h3><p class=\"text-slate-600 leading-relaxed\">Errors are disagreements such as a visible author missing from schema or two names under one <code>@id</code>. Warnings are recommendations or weak signals. These labels are this tool's own and are not Google penalties.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0\"/></svg>Where the check can be wrong</h3><p class=\"text-slate-600 leading-relaxed\">Byline detection only reads <code>rel=\"author\"</code> links and <code>itemprop=\"author\"</code>, so type the names if your theme uses other markup. Pen names and name order can look like conflicts. Passing does not guarantee any search feature.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0\"/></svg>Validate the rest of the markup</h3><p class=\"text-slate-600 leading-relaxed\">For wider schema checks use the <a href=\"slug:schema-markup-validator\" class=\"text-brand-600 hover:underline\">schema markup validator</a>, or build a fresh block with the <a href=\"slug:json-ld-schema-generator\" class=\"text-brand-600 hover:underline\">JSON-LD schema generator</a>. Related utilities are under <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0\"/></svg>Unpublished drafts are safe</h3><p class=\"text-slate-600 leading-relaxed\">The source you paste is parsed in your browser and is not uploaded.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Copy the page source",
+        "description": "Copy the full HTML, including JSON-LD scripts."
+      },
+      {
+        "title": "Add the visible names",
+        "description": "Type them if the page does not use standard author markup."
+      },
+      {
+        "title": "Check authors",
+        "description": "Read errors first, then warnings."
+      },
+      {
+        "title": "Fix at the source",
+        "description": "Update the theme or plugin and check the new source."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Should the schema author match the byline?",
+        "answer": "Yes. Authors presented on the page should be included in the markup."
+      },
+      {
+        "question": "Can one article have several authors?",
+        "answer": "Yes. List each one separately, not as a single combined name."
+      },
+      {
+        "question": "Is an Organization allowed as author?",
+        "answer": "Yes, when an organization is the author."
+      },
+      {
+        "question": "Is url required?",
+        "answer": "No. It is recommended, and sameAs can be used to identify the author."
+      },
+      {
+        "question": "Does it read microdata or RDFa schema?",
+        "answer": "Only JSON-LD is checked as schema. Author microdata is used as a byline hint."
+      },
+      {
+        "question": "Will fixing conflicts raise rankings?",
+        "answer": "There is no guarantee. It makes authorship clearer."
+      },
+      {
+        "question": "Is my HTML uploaded?",
+        "answer": "No. It stays in your browser."
+      }
+    ]
   }
 ]
