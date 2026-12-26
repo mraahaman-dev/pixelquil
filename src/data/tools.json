@@ -5424,5 +5424,70 @@
         "answer": "No. They stay in your browser."
       }
     ]
+  },
+  {
+    "slug": "orphan-page-finder",
+    "category": "seo-tools",
+    "title": "Orphan Page Finder",
+    "description": "Find orphan pages by comparing your sitemap with your internal links, with click depth and unreachable page checks.",
+    "badgeColor": "teal",
+    "iconPath": "M6 3h8l4 4v6M6 3v18h6M14 3v4h4M16 17a3 3 0 100 6 3 3 0 000-6z",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">A page can sit in your sitemap for years while no menu, article or category links to it. This orphan page finder compares the pages you know about with the pages your site actually links to, then lists the ones left out. It is one of our <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a3 3 0 100 6 3 3 0 000-6zM5 15a3 3 0 100 6 3 3 0 000-6zM19 15a3 3 0 100 6 3 3 0 000-6zM10 9l-3 6\"/></svg>What counts as an orphan page?</h3><p class=\"text-slate-600 leading-relaxed\">Here it is a known URL with no internal link from another page. Google advises that every page you care about should have a link from at least one other page on your site. A sitemap entry helps discovery, but it is not an internal link.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Status</th><th class=\"py-2 pr-4 font-semibold\">Meaning</th><th class=\"py-2 pr-4 font-semibold\">Typical action</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Orphan</td><td class=\"py-2 pr-4\">No internal link points to it</td><td class=\"py-2 pr-4\">Add a relevant link, redirect or retire it</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Unreachable</td><td class=\"py-2 pr-4\">Linked, but no path from the home page</td><td class=\"py-2 pr-4\">Link into the cluster from a reachable page</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Deep</td><td class=\"py-2 pr-4\">More than 3 clicks from home</td><td class=\"py-2 pr-4\">Consider a shorter path for important pages</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Not in your list</td><td class=\"py-2 pr-4\">Linked but absent from your page list</td><td class=\"py-2 pr-4\">Check the sitemap, or whether it is a broken or redirected URL</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg>Where to get the two lists</h3><p class=\"text-slate-600 leading-relaxed\">For the first box, combine several sources: XML sitemaps, a CMS export, analytics page paths and the Search Console pages report. A page missing from every source cannot be found by any comparison. For the second, export all internal links from a site crawler with Source and Destination columns. Screaming Frog style Type and Follow columns are read when present, so images and canonicals are not counted as links.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>How is click depth worked out?</h3><p class=\"text-slate-600 leading-relaxed\">Starting at your home page, the tool follows links one level at a time and records the fewest clicks to each URL. This exposes a common blind spot: two forgotten landing pages that link only to each other have inbound links, yet no visitor browsing from the home page can reach them. The limit of 3 clicks is a rule of thumb, not a Google rule.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3 8-8M4 4h9M4 4v16h16v-6\"/></svg>Before you add or delete links</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Leave intentional orphans, such as thank-you and ad landing pages, alone or set them to noindex.</li><li>Open each URL to confirm it loads and is not redirected.</li><li>Link from a page on a related topic, not only from a footer list.</li><li>Crawl again and rerun the comparison.</li></ol><p class=\"mt-3 text-slate-600 leading-relaxed\">If you see the same path in two spellings, run it through the <a href=\"slug:url-case-duplicate-checker\" class=\"text-brand-600 hover:underline\">URL case duplicate checker</a>. Store owners can find theme helpers under <a href=\"cat:shopify-tools\" class=\"text-brand-600 hover:underline\">Shopify and Liquid</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>What the results cannot prove</h3><p class=\"text-slate-600 leading-relaxed\">This tool does not crawl your site. A partial crawl export produces false orphans, and links added by scripts are missed if your crawler does not render JavaScript. The suggested linking page is picked from the URL folder, so check that the topic really matches.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg>Your URLs stay on your device</h3><p class=\"text-slate-600 leading-relaxed\">Both lists are compared in your browser and nothing is uploaded. Very large exports depend on your device memory, so split them by site section if the page slows down.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Paste your page list",
+        "description": "Add sitemap XML or one URL per line from your CMS, analytics or Search Console."
+      },
+      {
+        "title": "Paste your internal links",
+        "description": "Use a crawler export with Source and Destination columns, or a plain list of linked URLs."
+      },
+      {
+        "title": "Set the home page",
+        "description": "This is where click depth starts, and it resolves relative paths."
+      },
+      {
+        "title": "Review and export",
+        "description": "Press Find orphan pages, filter by status, then copy the URLs or download the CSV."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Are orphan pages bad for SEO?",
+        "answer": "They can be. Search engines and visitors have fewer ways to find them. Some, such as thank-you pages, are intentional."
+      },
+      {
+        "question": "Can I use only my sitemap?",
+        "answer": "A sitemap gives the page list, but you also need internal link data to compare against."
+      },
+      {
+        "question": "Does this tool crawl my website?",
+        "answer": "No. It compares the lists you paste."
+      },
+      {
+        "question": "Do external backlinks count?",
+        "answer": "No. Only links between pages on your own site are counted."
+      },
+      {
+        "question": "Why is a linked page shown as an orphan?",
+        "answer": "The link may be missing from your export, injected by JavaScript the crawler did not render, or written with a different URL. Check the matching settings."
+      },
+      {
+        "question": "What if I only have a list of linked URLs?",
+        "answer": "Orphans are still found. Click depth and unreachable pages need Source and Destination pairs."
+      },
+      {
+        "question": "Is my data uploaded?",
+        "answer": "No. Everything runs in your browser."
+      }
+    ]
   }
 ]

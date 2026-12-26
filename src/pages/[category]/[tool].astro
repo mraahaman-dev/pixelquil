@@ -147,6 +147,7 @@ import FeaturedSnippetFormatMatcherWidget from '../../components/tools/FeaturedS
 import BrokenJsonLdReferenceCheckerWidget from '../../components/tools/BrokenJsonLdReferenceCheckerWidget.astro';
 import AiOverviewReadinessCheckerWidget from '../../components/tools/AiOverviewReadinessCheckerWidget.astro';
 import HttpsDowngradeRedirectChainCheckerWidget from '../../components/tools/HttpsDowngradeRedirectChainCheckerWidget.astro';
+import OrphanPageFinderWidget from '../../components/tools/OrphanPageFinderWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -305,6 +306,7 @@ const widgets: Record<string, any> = {
   "broken-json-ld-reference-checker": BrokenJsonLdReferenceCheckerWidget,
   "ai-overview-readiness-checker": AiOverviewReadinessCheckerWidget,
   "https-downgrade-redirect-chain-checker": HttpsDowngradeRedirectChainCheckerWidget,
+  "orphan-page-finder": OrphanPageFinderWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

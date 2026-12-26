@@ -1,0 +1,322 @@
+---
+const label = "text-xs font-semibold uppercase tracking-wide text-gray-400";
+const field = "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500";
+const quiet = "rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:border-teal-400 hover:bg-teal-50";
+---
+
+<div data-orphan-page-finder-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class={label}>1. All pages you know about</p>
+  <textarea data-known rows="7" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="Sitemap XML, or one URL per line from your CMS, analytics or Search Console"></textarea>
+  <label class="mt-2 inline-block cursor-pointer text-sm text-teal-700 underline">Open file<input data-known-file type="file" accept=".xml,.csv,.tsv,.txt" class="sr-only" /></label>
+
+  <p class={`${label} mt-6`}>2. Your internal links</p>
+  <textarea data-links rows="7" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="Crawler export with Source and Destination columns (CSV or tab separated), or just a list of linked URLs"></textarea>
+  <label class="mt-2 inline-block cursor-pointer text-sm text-teal-700 underline">Open file<input data-links-file type="file" accept=".csv,.tsv,.txt" class="sr-only" /></label>
+
+  <p class={`${label} mt-6`}>3. Settings</p>
+  <label class="mt-1 block text-sm text-gray-600">Home page URL
+    <input data-home type="text" class={field} placeholder="https://www.yoursite.com/" />
+  </label>
+  <div class="mt-3 grid gap-2 text-sm text-gray-600 sm:grid-cols-2">
+    <label class="flex items-center gap-2"><input data-slash type="checkbox" checked /> Treat /page and /page/ as one</label>
+    <label class="flex items-center gap-2"><input data-host type="checkbox" checked /> Treat http, https and www as one</label>
+    <label class="flex items-center gap-2"><input data-query type="checkbox" checked /> Ignore query strings</label>
+    <label class="flex items-center gap-2"><input data-nofollow type="checkbox" checked /> Do not count nofollow links</label>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button type="button" data-run class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">Find orphan pages</button>
+    <button type="button" data-sample class={quiet}>Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-message role="status" class="mt-2 text-sm text-gray-500"></p>
+
+  <div data-results class="hidden">
+    <p class={`${label} mt-6`}>4. Results</p>
+    <div data-stats class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+    <label class="mt-3 block text-sm text-gray-600">Show
+      <select data-filter class={field}>
+        <option value="problems">All problems</option>
+        <option value="Orphan">Orphan pages</option>
+        <option value="Unreachable">Unreachable from home</option>
+        <option value="Deep">More than 3 clicks deep</option>
+        <option value="Not in your list">Linked but not in your list</option>
+      </select>
+    </label>
+    <div data-list class="mt-3 max-h-96 space-y-2 overflow-y-auto"></div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button type="button" data-copy class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">
+        <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h11v11H9zM5 15H4V4h11v1" /></svg>
+        <svg data-check-icon class="hidden h-4 w-4 text-green-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7" /></svg>
+        <span data-copy-label>Copy list</span>
+      </button>
+      <button type="button" data-download class={quiet}>Download CSV</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface Options { slash: boolean; host: boolean; query: boolean; nofollow: boolean; }
+  interface Row { url: string; status: string; inlinks: number; depth: string; suggest: string; }
+
+  function table(raw: string): string[][] {
+    const first = raw.split("\n", 1)[0];
+    const sep = first.includes("\t") ? "\t" : first.includes(";") && !first.includes(",") ? ";" : ",";
+    const rows: string[][] = [];
+    let row: string[] = [], cell = "", quoted = false;
+    for (let i = 0; i < raw.length; i++) {
+      const c = raw[i];
+      if (quoted) {
+        if (c === '"' && raw[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else cell += c;
+      } else if (c === '"' && !cell) quoted = true;
+      else if (c === sep) { row.push(cell.trim()); cell = ""; }
+      else if (c === "\n") { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
+      else if (c !== "\r") cell += c;
+    }
+    if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+    return rows.filter((r) => r.some(Boolean));
+  }
+
+  const looksLikeUrl = (s: string) => /^(https?:\/\/|\/)\S*$/i.test(s);
+
+  function urlList(raw: string): string[] {
+    if (/<loc>/i.test(raw)) {
+      return [...raw.matchAll(/<loc>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/loc>/gi)].map((m) => m[1].replace(/&amp;/g, "&").trim());
+    }
+    return raw.split(/\r?\n/).map((l) => {
+      const first = l.trim().match(/^"([^"]*)"|^([^\s,;]+)/);
+      return first ? first[1] ?? first[2] : "";
+    }).filter(looksLikeUrl);
+  }
+
+  function normaliser(home: URL | null, o: Options) {
+    return (value: string): { key: string; url: string; host: string } | null => {
+      if (!looksLikeUrl(value)) return null;
+      let u: URL;
+      try { u = home ? new URL(value, home) : new URL(value); } catch { return null; }
+      u.hash = "";
+      if (o.query) u.search = "";
+      else for (const k of [...u.searchParams.keys()]) if (/^(utm_|gclid$|fbclid$)/i.test(k)) u.searchParams.delete(k);
+      const host = o.host ? u.host.replace(/^www\./, "") : u.host;
+      const path = o.slash ? u.pathname.replace(/(.)\/+$/, "$1") : u.pathname;
+      return { key: (o.host ? "" : u.protocol) + "//" + host + path + u.search, url: u.href, host };
+    };
+  }
+
+  function analyse(knownRaw: string, linksRaw: string, homeRaw: string, o: Options) {
+    const notes: string[] = [];
+    let home: URL | null = null;
+    if (homeRaw.trim()) {
+      try { home = new URL(/^https?:\/\//i.test(homeRaw.trim()) ? homeRaw.trim() : "https://" + homeRaw.trim()); }
+      catch { return { error: "The home page URL is not valid." }; }
+    }
+    const norm = normaliser(home, o);
+    const known = new Map<string, string>();
+    const hosts = new Map<string, number>();
+    for (const value of urlList(knownRaw)) {
+      const n = norm(value);
+      if (!n) continue;
+      if (!known.has(n.key)) known.set(n.key, n.url);
+      hosts.set(n.host, (hosts.get(n.host) ?? 0) + 1);
+    }
+    if (!known.size) return { error: "No page URLs found in box 1. Use full URLs, or add the home page URL to resolve paths." };
+    if (/<sitemapindex/i.test(knownRaw)) notes.push("This is a sitemap index, so it lists sitemap files, not pages. Paste the page sitemaps instead.");
+    const site = home ? norm(home.href)!.host : [...hosts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+
+    const rows = table(linksRaw.replace(/^\uFEFF/, ""));
+    const head = (rows[0] ?? []).map((c) => c.toLowerCase());
+    const col = (...names: string[]) => head.findIndex((h) => names.includes(h));
+    let from = col("source", "from", "source url"), to = col("destination", "to", "target", "destination url", "target url");
+    const type = col("type"), follow = col("follow");
+    let body = rows;
+    if (from >= 0 && to >= 0) body = rows.slice(1);
+    else if (rows.length && looksLikeUrl(rows[0][0]) && looksLikeUrl(rows[0][1] ?? "")) { from = 0; to = 1; }
+    const pairs = from >= 0 && to >= 0;
+
+    const links = new Map<string, Set<string>>();
+    const incoming = new Map<string, Set<string>>();
+    const linked = new Map<string, string>();
+    const add = (source: string, target: string, url: string) => {
+      linked.set(target, url);
+      if (!incoming.has(target)) incoming.set(target, new Set());
+      if (source) {
+        incoming.get(target)!.add(source);
+        if (!links.has(source)) links.set(source, new Set());
+        links.get(source)!.add(target);
+      }
+    };
+    if (pairs) {
+      for (const r of body) {
+        if (type >= 0 && r[type] && !/^(hyperlink|a|ahref|link)$/i.test(r[type])) continue;
+        if (o.nofollow && follow >= 0 && /^(false|no|nofollow)$/i.test(r[follow] ?? "")) continue;
+        const s = norm(r[from] ?? ""), t = norm(r[to] ?? "");
+        if (!s || !t || s.host !== site || t.host !== site || s.key === t.key) continue;
+        add(s.key, t.key, t.url);
+      }
+    } else {
+      for (const value of urlList(linksRaw)) {
+        const n = norm(value);
+        if (n && n.host === site) add("", n.key, n.url);
+      }
+    }
+    if (!linked.size) return { error: "No internal links found in box 2 for this site. Check the columns and the home page URL." };
+
+    const homeKey = home ? norm(home.href)!.key : "";
+    const depth = new Map<string, number>();
+    if (pairs && homeKey && links.has(homeKey)) {
+      depth.set(homeKey, 0);
+      const queue = [homeKey];
+      for (let i = 0; i < queue.length; i++) {
+        for (const next of links.get(queue[i]) ?? []) {
+          if (!depth.has(next)) { depth.set(next, depth.get(queue[i])! + 1); queue.push(next); }
+        }
+      }
+    } else {
+      notes.push(pairs ? "Click depth was skipped: add a home page URL that appears as a Source in your links." : "Box 2 is a plain list, so only orphans can be found. Use Source and Destination columns for click depth.");
+    }
+    if (!home) notes.push("Without a home page URL, your home page may be listed as an orphan.");
+
+    const folder = (key: string) => key.split("?")[0].replace(/\/+$/, "").replace(/\/[^/]*$/, "");
+    const byFolder = new Map<string, string>();
+    for (const [key, url] of known) {
+      const usable = depth.size ? depth.has(key) : linked.has(key);
+      if (usable && !byFolder.has(folder(key))) byFolder.set(folder(key), url);
+    }
+    const suggest = (key: string) => {
+      const parent = folder(key);
+      const hub = known.get(parent) ?? known.get(parent + "/");
+      const hubKey = known.has(parent) ? parent : parent + "/";
+      if (hub && (depth.size ? depth.has(hubKey) : linked.has(hubKey))) return hub;
+      return byFolder.get(parent) ?? home?.href ?? "";
+    };
+
+    const out: Row[] = [];
+    let orphans = 0;
+    for (const [key, url] of known) {
+      if (key === homeKey) continue;
+      const inlinks = incoming.get(key)?.size ?? 0;
+      const d = depth.get(key);
+      let status = "";
+      if (!linked.has(key)) { status = "Orphan"; orphans++; }
+      else if (depth.size && d === undefined) status = "Unreachable";
+      else if (d !== undefined && d > 3) status = "Deep";
+      if (status) out.push({ url, status, inlinks, depth: d === undefined ? "" : String(d), suggest: suggest(key) });
+    }
+    for (const [key, url] of linked) {
+      if (!known.has(key) && key !== homeKey) out.push({ url, status: "Not in your list", inlinks: incoming.get(key)?.size ?? 0, depth: depth.has(key) ? String(depth.get(key)) : "", suggest: "" });
+    }
+    return { rows: out, notes, pairs, known: known.size, orphans };
+  }
+
+  function initFinder(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const known = q<HTMLTextAreaElement>("[data-known]");
+    const links = q<HTMLTextAreaElement>("[data-links]");
+    const home = q<HTMLInputElement>("[data-home]");
+    const filter = q<HTMLSelectElement>("[data-filter]");
+    const message = q<HTMLElement>("[data-message]");
+    const results = q<HTMLElement>("[data-results]");
+    const statsBox = q<HTMLElement>("[data-stats]");
+    const list = q<HTMLElement>("[data-list]");
+    const ticked = (name: string) => q<HTMLInputElement>(`[data-${name}]`).checked;
+    let all: Row[] = [];
+    let shown: Row[] = [];
+
+    const el = (tag: string, cls: string, text = "") => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.textContent = text;
+      return node;
+    };
+    const clear = () => { results.classList.add("hidden"); message.textContent = ""; all = []; shown = []; };
+
+    function paint() {
+      shown = filter.value === "problems" ? all : all.filter((r) => r.status === filter.value);
+      list.replaceChildren();
+      if (!shown.length) list.append(el("p", "rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800", "Nothing in this view."));
+      for (const r of shown.slice(0, 200)) {
+        const box = el("div", "rounded-xl border border-gray-200 p-3 text-sm");
+        const info = `${r.status} | ${r.inlinks} linking page(s)` + (r.depth ? ` | depth ${r.depth}` : "");
+        box.append(el("p", "break-all font-mono text-xs text-gray-900", r.url), el("p", "mt-1 text-gray-500", info));
+        if (r.suggest) box.append(el("p", "mt-1 break-all text-gray-600", `Possible page to link from: ${r.suggest}`));
+        list.append(box);
+      }
+      if (shown.length > 200) list.append(el("p", "text-sm text-gray-500", `Showing 200 of ${shown.length}. The CSV has all of them.`));
+    }
+
+    function run() {
+      clear();
+      if (!known.value.trim() || !links.value.trim()) { message.textContent = "Fill in both boxes 1 and 2."; return; }
+      const r = analyse(known.value, links.value, home.value, { slash: ticked("slash"), host: ticked("host"), query: ticked("query"), nofollow: ticked("nofollow") });
+      if (!r.rows) { message.textContent = r.error!; return; }
+      all = r.rows;
+      results.classList.remove("hidden");
+      message.textContent = r.notes.join(" ");
+      const count = (s: string) => all.filter((x) => x.status === s).length;
+      statsBox.replaceChildren();
+      for (const [name, value] of [["Known pages", r.known], ["Orphans", r.orphans], ["Unreachable", r.pairs ? count("Unreachable") : "n/a"], ["Not in your list", count("Not in your list")]] as [string, string | number][]) {
+        const card = el("div", "rounded-xl border border-gray-200 bg-gray-50 p-3");
+        card.append(el("div", "text-xl font-bold text-gray-900", String(value)), el("div", "text-xs text-gray-500", name));
+        statsBox.append(card);
+      }
+      paint();
+    }
+
+    const csvCell = (v: string | number) => {
+      let s = String(v);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", run);
+    filter.addEventListener("change", paint);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      const s = "https://www.example.com";
+      const paths = ["/", "/shop", "/shop/shirts", "/shop/shirts/blue", "/shop/shirts/old-sale", "/blog", "/blog/care-guide", "/landing/summer", "/landing/summer-thanks"];
+      known.value = paths.map((p) => s + p).join("\n");
+      const pairs = [["/", "/shop"], ["/", "/blog"], ["/shop", "/shop/shirts"], ["/shop/shirts", "/shop/shirts/blue"], ["/blog", "/blog/care-guide"], ["/landing/summer", "/landing/summer-thanks"], ["/blog/care-guide", "/blog/washing-tips"]];
+      links.value = "Source,Destination\n" + pairs.map(([a, b]) => `${s}${a},${s}${b}`).join("\n");
+      home.value = s + "/";
+      filter.value = "problems";
+      run();
+    });
+    for (const [name, box] of [["known-file", known], ["links-file", links]] as [string, HTMLTextAreaElement][]) {
+      q<HTMLInputElement>(`[data-${name}]`).addEventListener("change", async (event) => {
+        const picker = event.target as HTMLInputElement;
+        const file = picker.files?.[0];
+        if (!file) return;
+        box.value = await file.text();
+        picker.value = "";
+        clear();
+      });
+    }
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      known.value = links.value = home.value = "";
+      filter.value = "problems";
+      clear();
+    });
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const icon = q<SVGElement>("[data-copy-icon]");
+      const check = q<SVGElement>("[data-check-icon]");
+      const text = q<HTMLElement>("[data-copy-label]");
+      try { await navigator.clipboard.writeText(shown.map((r) => r.url).join("\n")); } catch { text.textContent = "Copy not supported"; return; }
+      icon.classList.add("hidden");
+      check.classList.remove("hidden");
+      text.textContent = "Copied";
+      setTimeout(() => { icon.classList.remove("hidden"); check.classList.add("hidden"); text.textContent = "Copy list"; }, 1500);
+    });
+    q<HTMLButtonElement>("[data-download]").addEventListener("click", () => {
+      const csv = ["url,status,linking_pages,click_depth,possible_link_from"]
+        .concat(shown.map((r) => [r.url, r.status, r.inlinks, r.depth, r.suggest].map(csvCell).join(",")))
+        .join("\n");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      link.download = "orphan-pages.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-orphan-page-finder-widget]").forEach(initFinder);
+</script>
