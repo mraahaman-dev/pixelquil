@@ -1,0 +1,108 @@
+<div data-https-downgrade-redirect-chain-checker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Paste the redirect chain</p>
+  <label class="mt-3 block text-sm font-medium text-gray-700">Starting URL
+    <input data-start type="url" class="mt-1 w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+  </label>
+  <label class="mt-3 block text-sm font-medium text-gray-700">Output of curl.exe -sIL (all response headers)
+    <textarea data-headers rows="10" spellcheck="false" class="mt-1 w-full rounded-xl border border-gray-200 p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+  </label>
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">Check the chain</button>
+    <button type="button" data-sample class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:border-rose-500">Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-status class="mt-3 text-sm font-semibold text-gray-700" aria-live="polite"></p>
+  <ol data-results class="mt-3 space-y-2"></ol>
+</div>
+
+<script>
+  function initDowngrade(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const start = q<HTMLInputElement>("[data-start]");
+    const headers = q<HTMLTextAreaElement>("[data-headers]");
+    const status = q<HTMLElement>("[data-status]");
+    const results = q<HTMLElement>("[data-results]");
+
+    function clear() {
+      status.textContent = "";
+      results.replaceChildren();
+    }
+
+    function card(text: string, level: "bad" | "warn" | "ok") {
+      const li = document.createElement("li");
+      li.className = "break-all rounded-xl border p-3 text-sm " + (level === "bad" ? "border-red-200 bg-red-50 text-red-900"
+        : level === "warn" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-green-200 bg-green-50 text-green-900");
+      li.textContent = text;
+      results.append(li);
+    }
+
+    function run() {
+      clear();
+      let current: URL;
+      try {
+        current = new URL(start.value.trim());
+        if (!/^https?:$/.test(current.protocol)) throw new Error();
+      } catch {
+        status.textContent = "Enter a full starting URL beginning with http:// or https://.";
+        return;
+      }
+      const blocks = headers.value.split(/^(?=HTTP\/)/im)
+        .filter((b) => /^HTTP\/\S+\s+\d{3}/i.test(b) && !/connection established/i.test(b.split("\n")[0]));
+      if (!blocks.length) {
+        status.textContent = "No HTTP status lines found in the pasted text.";
+        return;
+      }
+
+      let downgrades = 0;
+      let insecure = 0;
+      let complete = false;
+      const seen = new Set<string>();
+      for (let i = 0; i < blocks.length; i++) {
+        const block = blocks[i];
+        const code = Number(block.match(/^HTTP\/\S+\s+(\d{3})/i)![1]);
+        if (code < 200) continue;
+        const location = block.match(/^location:[ \t]*(\S+)/im)?.[1];
+        const secure = current.protocol === "https:";
+        const hsts = /^strict-transport-security:.*max-age="?[1-9]/im.test(block);
+        const notes: string[] = [];
+        let level: "bad" | "warn" | "ok" = "ok";
+        if (!secure) { insecure++; level = "warn"; notes.push("Sent without encryption"); }
+        if (secure && !hsts) notes.push("No active HSTS header");
+        seen.add(current.href);
+
+        if (code >= 300 && code < 400 && location) {
+          let next: URL;
+          try { next = new URL(location, current); }
+          catch { card(code + " " + current.href + " | Invalid Location header", "bad"); break; }
+          if (secure && next.protocol === "http:") { downgrades++; level = "bad"; notes.unshift("HTTPS DOWNGRADE"); }
+          if (seen.has(next.href)) { level = "bad"; notes.push("Redirect loop"); }
+          card(code + " " + current.href + " \u2192 " + next.href + (notes.length ? " | " + notes.join("; ") : ""), level);
+          current = next;
+        } else {
+          complete = true;
+          card(code + " " + current.href + " (final)" + (notes.length ? " | " + notes.join("; ") : ""), level);
+          break;
+        }
+      }
+
+      const summary = downgrades ? downgrades + " HTTPS to HTTP downgrade(s) found."
+        : insecure ? "No HTTPS to HTTP downgrade, but " + insecure + " request(s) used plain HTTP."
+        : "No downgrade found in the pasted hops.";
+      status.textContent = summary + (complete ? "" : " The chain has no final response, so later hops are unchecked.");
+    }
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", run);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      start.value = "https://example.com/old";
+      headers.value = "HTTP/2 301\nlocation: http://example.com/new\n\nHTTP/1.1 301 Moved Permanently\nLocation: https://example.com/new/\n\nHTTP/2 200\ncontent-type: text/html";
+      run();
+    });
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      start.value = headers.value = "";
+      clear();
+    });
+    [start, headers].forEach((el) => el.addEventListener("input", clear));
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-https-downgrade-redirect-chain-checker-widget]").forEach(initDowngrade);
+</script>

@@ -146,6 +146,7 @@ import UrlCaseDuplicateCheckerWidget from '../../components/tools/UrlCaseDuplica
 import FeaturedSnippetFormatMatcherWidget from '../../components/tools/FeaturedSnippetFormatMatcherWidget.astro';
 import BrokenJsonLdReferenceCheckerWidget from '../../components/tools/BrokenJsonLdReferenceCheckerWidget.astro';
 import AiOverviewReadinessCheckerWidget from '../../components/tools/AiOverviewReadinessCheckerWidget.astro';
+import HttpsDowngradeRedirectChainCheckerWidget from '../../components/tools/HttpsDowngradeRedirectChainCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -303,6 +304,7 @@ const widgets: Record<string, any> = {
   "featured-snippet-format-matcher": FeaturedSnippetFormatMatcherWidget,
   "broken-json-ld-reference-checker": BrokenJsonLdReferenceCheckerWidget,
   "ai-overview-readiness-checker": AiOverviewReadinessCheckerWidget,
+  "https-downgrade-redirect-chain-checker": HttpsDowngradeRedirectChainCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
