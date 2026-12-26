@@ -5095,5 +5095,74 @@
         "answer": "No. They are processed in your browser."
       }
     ]
+  },
+  {
+    "slug": "url-case-duplicate-checker",
+    "category": "seo-tools",
+    "title": "URL Case Sensitivity Duplicate Checker",
+    "description": "Check URL case sensitivity duplicates in a list or sitemap, pick the version to keep and copy redirect rules or canonical tags.",
+    "badgeColor": "indigo",
+    "iconPath": "M3 18l5-12 5 12M5 14h6M21 11v7M21 14.5a3 3 0 10-6 0 3 3 0 006 0z",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">Your crawl report lists /Products/Blue-Shirt and /products/blue-shirt as two pages, and your analytics splits their visits. This URL case sensitivity duplicate checker reads a list of addresses, groups the ones that differ only by upper and lower case, lets you pick the version to keep and writes the redirect rules. It sits with our other <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h10M4 12h16M4 17h7\"/></svg>Are URLs case sensitive for SEO?</h3><p class=\"text-slate-600 leading-relaxed\">Partly. Under the URI standard (RFC 3986), the scheme and hostname ignore case, so WWW.Example.com and www.example.com are the same host. The path and query string are assumed to be case sensitive, and Google treats them that way. Two spellings that return the same page can therefore be crawled as two URLs.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Part of the URL</th><th class=\"py-2 pr-4 font-semibold\">Does case matter?</th><th class=\"py-2 pr-4 font-semibold\">How this checker treats it</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">https://</td><td class=\"py-2 pr-4\">No</td><td class=\"py-2 pr-4\">Lowercased</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Hostname</td><td class=\"py-2 pr-4\">No</td><td class=\"py-2 pr-4\">Lowercased, never reported</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Path</td><td class=\"py-2 pr-4\">Yes</td><td class=\"py-2 pr-4\">Grouped and redirected</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Query string</td><td class=\"py-2 pr-4\">Yes, though your app may not care</td><td class=\"py-2 pr-4\">Your choice of three modes</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Fragment after #</td><td class=\"py-2 pr-4\">Not sent to the server</td><td class=\"py-2 pr-4\">Removed</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 13l4 4L19 7\"/></svg>Which spelling should you keep?</h3><p class=\"text-slate-600 leading-relaxed\">Lowercase is the usual choice because it is easy to type and hard to get wrong. It is not a ranking requirement. If a mixed-case address already earns most of your clicks or links, choose Highest count and include that number in your list. You can also click any URL in a group to override the suggestion. Path variants get one shared winner even across different query strings, so the generated rules never point at each other.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">Before redirecting, open both versions. If they show different content, such as two short links or two file IDs, they are not duplicates and must not be merged.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>Redirect or canonical tag?</h3><p class=\"text-slate-600 leading-relaxed\">A permanent redirect moves visitors and crawlers to one address. A canonical tag leaves both addresses working and only states your preference, which search engines may override. Use the redirect where you control the server, and the canonical tag where your platform does not allow server rules.</p><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Server or platform</th><th class=\"py-2 pr-4 font-semibold\">Matching behaviour to watch</th><th class=\"py-2 pr-4 font-semibold\">Output here</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Apache</td><td class=\"py-2 pr-4\">RewriteRule is case sensitive unless you add [NC]</td><td class=\"py-2 pr-4\">.htaccess rules</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Nginx</td><td class=\"py-2 pr-4\">map compares plain strings ignoring case, which can cause a loop</td><td class=\"py-2 pr-4\">Exact location blocks</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">IIS</td><td class=\"py-2 pr-4\">URL Rewrite needs ignoreCase set to false</td><td class=\"py-2 pr-4\">web.config rules</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Cloudflare</td><td class=\"py-2 pr-4\">Test one row before importing the full file</td><td class=\"py-2 pr-4\">Bulk Redirects CSV</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Netlify</td><td class=\"py-2 pr-4\">Staff have said paths are normalised to lowercase</td><td class=\"py-2 pr-4\">None: check your live behaviour first</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Hosted stores such as Shopify</td><td class=\"py-2 pr-4\">You cannot edit server rewrite rules</td><td class=\"py-2 pr-4\">Canonical tags or the report</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3 8-8M4 4h9M4 4v16h16v-6\"/></svg>A safe order for the fix</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Confirm each pair returns the same content.</li><li>Change internal links, menus and your sitemap to the preferred spelling.</li><li>Add the redirects on a staging site, or one rule first.</li><li>Test both spellings: the duplicate should answer 301 once, the preferred one 200.</li><li>Keep the redirects in place for old links.</li></ol><p class=\"mt-3 text-slate-600 leading-relaxed\">If you also need rules for pages that moved, browse the <a href=\"cat:developer-tools\" class=\"text-brand-600 hover:underline\">developer tools</a>; shop owners can find theme helpers under <a href=\"cat:shopify-tools\" class=\"text-brand-600 hover:underline\">Shopify and Liquid</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>What this checker cannot see</h3><p class=\"text-slate-600 leading-relaxed\">It compares the text of the URLs you give it. It does not visit your site, so it cannot tell whether two spellings return the same page, already redirect or show a 404. It also does not report trailing slash, http versus https or www differences as case duplicates. A URL that ends in a comma followed by digits may be read as a URL with a count.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg>Where your URL list goes</h3><p class=\"text-slate-600 leading-relaxed\">Nowhere. Parsing, grouping and rule writing all run in your browser, and nothing is uploaded. This matters when an export holds private paths or query strings with email addresses or tokens. Remove those before you share a downloaded report.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Add your URLs",
+        "description": "Paste one address per line, paste sitemap XML, or open a TXT, CSV, TSV or XML file. A number after a URL is read as its click or link count."
+      },
+      {
+        "title": "Set the rules",
+        "description": "Choose the preferred version and how query strings are compared. Enter your site if the list holds relative paths."
+      },
+      {
+        "title": "Review each group",
+        "description": "Press Find case duplicates, then click any URL you would rather keep."
+      },
+      {
+        "title": "Copy the fix",
+        "description": "Pick Apache, Nginx, IIS, Cloudflare, canonical tags or the CSV report, then copy or download it."
+      },
+      {
+        "title": "Test before going live",
+        "description": "Try one duplicate address and check that it redirects once to a working page."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do uppercase URLs hurt SEO?",
+        "answer": "Capital letters alone are not a problem. The risk is the same content loading at several spellings, which splits crawling, links and reporting between them."
+      },
+      {
+        "question": "Is the domain name case sensitive?",
+        "answer": "No. Hostnames ignore case, so this tool lowercases them and does not report them as duplicates."
+      },
+      {
+        "question": "Should every URL be lowercase?",
+        "answer": "Not necessarily. Consistency matters more than the style. Lowercase is simply the easiest rule to keep."
+      },
+      {
+        "question": "Why not use one rule that lowercases everything?",
+        "answer": "A blanket rule can break case-sensitive file names, tokens and IDs. This tool writes one rule for each duplicate it found, so you can read every change."
+      },
+      {
+        "question": "Where can I get a URL list?",
+        "answer": "Use a site crawler export, your Search Console pages export, analytics page paths, server logs or your XML sitemap. Sitemaps alone often miss the bad spellings."
+      },
+      {
+        "question": "Does it check my live pages?",
+        "answer": "No. It only compares the text you paste, so open the addresses yourself before adding redirects."
+      },
+      {
+        "question": "Is my data uploaded?",
+        "answer": "No. Everything is processed in your browser."
+      }
+    ]
   }
 ]

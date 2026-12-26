@@ -142,6 +142,7 @@ import HreflangReturnTagValidatorWidget from '../../components/tools/HreflangRet
 import GoogleDiscoverEligibilityCheckerWidget from '../../components/tools/GoogleDiscoverEligibilityCheckerWidget.astro';
 import MobileDesktopContentParityCheckerWidget from '../../components/tools/MobileDesktopContentParityCheckerWidget.astro';
 import HeaderVsMetaRobotsConflictCheckerWidget from '../../components/tools/HeaderVsMetaRobotsConflictCheckerWidget.astro';
+import UrlCaseDuplicateCheckerWidget from '../../components/tools/UrlCaseDuplicateCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -295,6 +296,7 @@ const widgets: Record<string, any> = {
   "google-discover-eligibility-checker": GoogleDiscoverEligibilityCheckerWidget,
   "mobile-desktop-content-parity-checker": MobileDesktopContentParityCheckerWidget,
   "header-vs-meta-robots-conflict-checker": HeaderVsMetaRobotsConflictCheckerWidget,
+  "url-case-duplicate-checker": UrlCaseDuplicateCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;
