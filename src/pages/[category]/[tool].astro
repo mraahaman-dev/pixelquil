@@ -151,6 +151,7 @@ import HttpsDowngradeRedirectChainCheckerWidget from '../../components/tools/Htt
 import OrphanPageFinderWidget from '../../components/tools/OrphanPageFinderWidget.astro';
 import AuthorSchemaConflictCheckerWidget from '../../components/tools/AuthorSchemaConflictCheckerWidget.astro';
 import PaginatedSeriesCanonicalCheckerWidget from '../../components/tools/PaginatedSeriesCanonicalCheckerWidget.astro';
+import RobotsTxtVersionDiffWidget from '../../components/tools/RobotsTxtVersionDiffWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -312,6 +313,7 @@ const widgets: Record<string, any> = {
   "orphan-page-finder": OrphanPageFinderWidget,
   "author-schema-conflict-checker": AuthorSchemaConflictCheckerWidget,
   "paginated-series-canonical-checker": PaginatedSeriesCanonicalCheckerWidget,
+  "robots-txt-version-diff": RobotsTxtVersionDiffWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

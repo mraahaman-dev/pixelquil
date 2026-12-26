@@ -5554,5 +5554,69 @@
         "answer": "No. It stays in your browser."
       }
     ]
+  },
+  {
+    "slug": "robots-txt-version-diff",
+    "category": "seo-tools",
+    "title": "Robots.txt Version Diff Tool",
+    "description": "Run a robots.txt diff that shows changed rules and which crawlers and URLs become blocked or allowed.",
+    "badgeColor": "amber",
+    "iconPath": "M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M12 9v6M9 18h6",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">One new line in robots.txt can stop search engines crawling a whole section, and a plain text comparison will not tell you which pages are hit. This robots.txt version diff tool compares the old and new file line by line, then shows which crawlers and URLs switch between allowed and blocked. It belongs to our <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3v18M16 3v18M4 8h8M12 16h8\"/></svg>Why is a text diff not enough?</h3><p class=\"text-slate-600 leading-relaxed\">Google chooses one group for each crawler and then the most specific matching rule. So adding a named group can quietly drop every rule the crawler used to inherit from the asterisk group, even though no line was deleted. The crawl impact list catches that by testing both versions against the same addresses.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3 8-8M4 4h9M4 4v16h16v-6\"/></svg>How are the rules matched?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Situation</th><th class=\"py-2 pr-4 font-semibold\">Result</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">A crawler has its own group</td><td class=\"py-2 pr-4\">The * group is ignored for it</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Several groups name one crawler</td><td class=\"py-2 pr-4\">Their rules are combined</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Allow and Disallow both match</td><td class=\"py-2 pr-4\">The longer path wins; a tie goes to Allow</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">* in a path</td><td class=\"py-2 pr-4\">Matches any run of characters</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">$ at the end</td><td class=\"py-2 pr-4\">The URL must end there</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Crawl-delay or noindex lines</td><td class=\"py-2 pr-4\">Not supported by Google, so reported</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>What should you check before publishing?</h3><ol class=\"mt-3 list-decimal space-y-1 pl-6 text-slate-600\"><li>Add your money pages, blog, category pages, CSS and JavaScript to the URL box.</li><li>Look for red results on anything that should rank or render.</li><li>Confirm that sitemap lines survived the edit.</li><li>Keep a copy of the old file so you can restore it.</li><li>Upload, then open /robots.txt on the live host to confirm it.</li></ol><p class=\"mt-3 text-slate-600 leading-relaxed\">Google generally caches the file for up to 24 hours, so a fix may not apply at once. If you are changing URLs too, the <a href=\"slug:url-case-duplicate-checker\" class=\"text-brand-600 hover:underline\">URL case duplicate checker</a> helps with spelling variants.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 100 18 9 9 0 000-18zM6 6l12 12\"/></svg>Where this comparison stops</h3><p class=\"text-slate-600 leading-relaxed\">Matching follows Google's published behaviour, and other crawlers may read a file differently or ignore it. Rule samples are made-up addresses built from the rules, so your own URL list is the stronger test. Blocking crawling does not reliably remove a page from search results, and robots.txt is not access control.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg>Are your files uploaded?</h3><p class=\"text-slate-600 leading-relaxed\">No. Both versions and your URL list are compared inside your browser. Theme editors who keep other crawl files can also browse the <a href=\"cat:developer-tools\" class=\"text-brand-600 hover:underline\">developer tools</a>.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Paste the old file",
+        "description": "Use the live file or your last backup."
+      },
+      {
+        "title": "Paste the new file",
+        "description": "Add the version you plan to publish, or one changed by a plugin or theme."
+      },
+      {
+        "title": "List important URLs",
+        "description": "One path or full URL per line. This step is optional but useful."
+      },
+      {
+        "title": "Compare and export",
+        "description": "Read blocked results first, then warnings and the line diff, and save the report."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does the order of rules matter?",
+        "answer": "Not for Google. It picks the most specific matching rule, so reordering lines inside a group does not change the result."
+      },
+      {
+        "question": "Why did a crawler change when I did not edit its lines?",
+        "answer": "It may have gained or lost its own group, which changes whether it follows the general rules."
+      },
+      {
+        "question": "Does Disallow remove a page from Google?",
+        "answer": "No. A blocked URL can still be indexed from links. Use noindex on a crawlable page to keep it out."
+      },
+      {
+        "question": "Does it fetch my live robots.txt?",
+        "answer": "No. Paste both versions or open them as files."
+      },
+      {
+        "question": "What does a rule sample mean?",
+        "answer": "It is a test address created from a rule, with x in place of each wildcard."
+      },
+      {
+        "question": "Are blocked AI crawlers covered?",
+        "answer": "Any crawler named in either file is tested, using the same matching rules."
+      },
+      {
+        "question": "Is my data private?",
+        "answer": "Yes. Nothing is sent to a server."
+      }
+    ]
   }
 ]

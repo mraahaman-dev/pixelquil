@@ -1,0 +1,289 @@
+---
+const label = "text-xs font-semibold uppercase tracking-wide text-gray-400";
+const field = "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500";
+const quiet = "rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:border-amber-400 hover:bg-amber-50";
+---
+
+<div data-robots-txt-version-diff-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class={label}>1. Paste both versions</p>
+  <div class="mt-1 grid gap-3 md:grid-cols-2">
+    <div>
+      <label class="block text-sm text-gray-600">Old version (live or backup)
+        <textarea data-old rows="11" wrap="off" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="User-agent: *"></textarea>
+      </label>
+      <label class="mt-1 inline-block cursor-pointer text-sm text-amber-700 underline">Open file<input data-old-file type="file" accept=".txt" class="sr-only" /></label>
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600">New version (proposed)
+        <textarea data-new rows="11" wrap="off" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="User-agent: *"></textarea>
+      </label>
+      <label class="mt-1 inline-block cursor-pointer text-sm text-amber-700 underline">Open file<input data-new-file type="file" accept=".txt" class="sr-only" /></label>
+    </div>
+  </div>
+  <p class={`${label} mt-5`}>2. URLs that matter (optional)</p>
+  <textarea data-urls rows="4" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="/products/blue-shirt&#10;/blog/&#10;/assets/theme.css"></textarea>
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <button type="button" data-run class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Compare versions</button>
+    <button type="button" data-sample class={quiet}>Try a sample</button>
+    <button type="button" data-swap class={quiet}>Swap</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-message role="status" class="mt-2 text-sm text-gray-500"></p>
+
+  <div data-results class="hidden">
+    <p class={`${label} mt-6`}>3. Crawl impact</p>
+    <div data-impact class="mt-2 max-h-96 space-y-2 overflow-y-auto"></div>
+    <p class={`${label} mt-6`}>4. Rule changes and warnings</p>
+    <div data-changes class="mt-2 max-h-72 space-y-2 overflow-y-auto"></div>
+    <p class={`${label} mt-6`}>5. Line diff</p>
+    <div data-diff class="mt-2 max-h-96 overflow-auto rounded-xl border border-gray-200 py-2 font-mono text-xs"></div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button type="button" data-copy class="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+        <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h11v11H9zM5 15H4V4h11v1" /></svg>
+        <svg data-check-icon class="hidden h-4 w-4 text-green-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7" /></svg>
+        <span data-copy-label>Copy report</span>
+      </button>
+      <button type="button" data-download class={quiet}>Download report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface Rule { allow: boolean; path: string; }
+  interface Parsed { groups: Map<string, Rule[]>; sitemaps: string[]; ignored: string[]; orphanRules: number; }
+  interface Note { level: "bad" | "warn" | "info" | "good"; text: string; }
+
+  const encode = (s: string) => s.replace(/[^\x00-\x7F]+/g, (c) => { try { return encodeURIComponent(c); } catch { return c; } }).replace(/%[0-9a-f]{2}/gi, (m) => m.toUpperCase());
+
+  function parse(text: string): Parsed {
+    const out: Parsed = { groups: new Map(), sitemaps: [], ignored: [], orphanRules: 0 };
+    let agents: string[] = [];
+    let collecting = false;
+    for (const line of text.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/)) {
+      const m = line.replace(/#.*/, "").match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i);
+      if (!m) { if (line.replace(/#.*/, "").trim()) out.ignored.push(line.trim()); continue; }
+      const key = m[1].toLowerCase();
+      const value = m[2];
+      if (key === "user-agent") {
+        if (!collecting) agents = [];
+        collecting = true;
+        const token = value.toLowerCase().match(/^(\*|[^\s\/*]+)/)?.[1];
+        if (!token) continue;
+        agents.push(token);
+        if (!out.groups.has(token)) out.groups.set(token, []);
+      } else if (key === "allow" || key === "disallow") {
+        collecting = false;
+        if (!agents.length) { out.orphanRules++; continue; }
+        if (!value) continue;
+        for (const a of agents) out.groups.get(a)!.push({ allow: key === "allow", path: encode(value) });
+      } else if (key === "sitemap") {
+        out.sitemaps.push(value);
+      } else {
+        out.ignored.push(line.trim());
+      }
+    }
+    return out;
+  }
+
+  function groupFor(p: Parsed, agent: string): Rule[] {
+    const token = agent.toLowerCase();
+    if (p.groups.has(token)) return p.groups.get(token)!;
+    if (/^googlebot-(image|news|video)$/.test(token) && p.groups.has("googlebot")) return p.groups.get("googlebot")!;
+    return p.groups.get("*") ?? [];
+  }
+
+  // Linear wildcard match, so a rule full of * cannot freeze the page.
+  function matches(pattern: string, path: string): boolean {
+    const end = pattern.endsWith("$");
+    const parts = (end ? pattern.slice(0, -1) : pattern).split("*");
+    if (!path.startsWith(parts[0])) return false;
+    let pos = parts[0].length;
+    if (parts.length === 1) return !end || pos === path.length;
+    const last = parts.pop()!;
+    for (const part of parts.slice(1)) {
+      const at = path.indexOf(part, pos);
+      if (at < 0) return false;
+      pos = at + part.length;
+    }
+    return end ? path.length - last.length >= pos && path.endsWith(last) : path.indexOf(last, pos) >= 0;
+  }
+
+  function decide(rules: Rule[], path: string): { allowed: boolean; rule: string } {
+    if (path === "/robots.txt") return { allowed: true, rule: "always crawlable" };
+    let best: Rule | null = null;
+    for (const r of rules) {
+      if (!matches(r.path, path)) continue;
+      if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
+    }
+    return best ? { allowed: best.allow, rule: `${best.allow ? "Allow" : "Disallow"}: ${best.path}` } : { allowed: true, rule: "no matching rule" };
+  }
+
+  function toPath(line: string): string {
+    let s = line.trim().split("#")[0];
+    if (!s) return "";
+    if (/^https?:\/\//i.test(s)) { try { const u = new URL(s); s = u.pathname + u.search; } catch { return ""; } }
+    return encode(s.startsWith("/") ? s : "/" + s);
+  }
+
+  function lineDiff(a: string[], b: string[]): [string, string][] {
+    const w = b.length + 1;
+    const lcs = new Uint16Array((a.length + 1) * w);
+    for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) {
+      lcs[i * w + j] = a[i] === b[j] ? lcs[(i + 1) * w + j + 1] + 1 : Math.max(lcs[(i + 1) * w + j], lcs[i * w + j + 1]);
+    }
+    const out: [string, string][] = [];
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && a[i] === b[j]) { out.push([" ", a[i]]); i++; j++; }
+      else if (i < a.length && (j >= b.length || lcs[(i + 1) * w + j] >= lcs[i * w + j + 1])) out.push(["-", a[i++]]);
+      else out.push(["+", b[j++]]);
+    }
+    return out;
+  }
+
+  function compare(oldText: string, newText: string, urlText: string) {
+    const a = parse(oldText), b = parse(newText);
+    const notes: Note[] = [];
+    const add = (level: Note["level"], text: string) => notes.push({ level, text });
+
+    if (/<(!doctype|html)/i.test(newText)) add("bad", "The new version looks like an HTML page, not a robots.txt file.");
+    if (new TextEncoder().encode(newText).length > 500 * 1024) add("bad", "The new file is over 500 KiB. Google ignores content past that limit.");
+    for (const agent of ["*", "googlebot"]) {
+      const now = groupFor(b, agent);
+      if (!decide(now, "/").allowed) add("bad", `The new version blocks the home page for ${agent}.`);
+    }
+    if (b.orphanRules) add("warn", `${b.orphanRules} rule(s) in the new version come before any User-agent line and are ignored.`);
+
+    for (const agent of new Set([...a.groups.keys(), ...b.groups.keys()])) {
+      const key = (r: Rule) => `${r.allow ? "Allow" : "Disallow"}: ${r.path}`;
+      const before = new Set((a.groups.get(agent) ?? []).map(key));
+      const after = new Set((b.groups.get(agent) ?? []).map(key));
+      if (!a.groups.has(agent)) add("info", `New group for ${agent}. It now follows only its own rules, not the * group.`);
+      if (!b.groups.has(agent)) add("warn", `Group for ${agent} was removed. It now falls back to other rules.`);
+      for (const r of after) if (!before.has(r)) add("info", `${agent}: added ${r}`);
+      for (const r of before) if (!after.has(r)) add("info", `${agent}: removed ${r}`);
+    }
+    for (const s of a.sitemaps) if (!b.sitemaps.includes(s)) add("warn", `Sitemap removed: ${s}`);
+    for (const s of b.sitemaps) if (!a.sitemaps.includes(s)) add("good", `Sitemap added: ${s}`);
+    for (const s of b.ignored) if (!a.ignored.includes(s)) add("warn", `New line that Google does not support: ${s}`);
+
+    const mine = urlText.split(/\r?\n/).map(toPath).filter(Boolean);
+    // Sample addresses built from every rule, so changes show up even without a URL list.
+    const made = [...a.groups.values(), ...b.groups.values()].flat()
+      .map((r) => r.path.replace(/\$$/, "").replace(/\*/g, "x"))
+      .map((p) => (p.startsWith("/") ? p : "/" + p));
+    const paths = [...new Set([...mine, "/", ...made])].slice(0, 2000);
+    const agents = [...new Set(["*", "googlebot", "googlebot-image", "bingbot", ...a.groups.keys(), ...b.groups.keys()])].slice(0, 60);
+
+    const changes = new Map<string, { path: string; blocked: boolean; rule: string; mine: boolean; agents: string[] }>();
+    for (const agent of agents) {
+      const ga = groupFor(a, agent), gb = groupFor(b, agent);
+      for (const path of paths) {
+        const x = decide(ga, path), y = decide(gb, path);
+        if (x.allowed === y.allowed) continue;
+        const rule = y.allowed ? (y.rule === "no matching rule" ? `no longer matches ${x.rule}` : y.rule) : y.rule;
+        const id = `${path}\n${y.allowed}\n${rule}`;
+        const c = changes.get(id) ?? { path, blocked: !y.allowed, rule, mine: mine.includes(path), agents: [] };
+        c.agents.push(agent);
+        changes.set(id, c);
+      }
+    }
+    const impact = [...changes.values()].sort((x, y) => Number(y.mine) - Number(x.mine) || Number(y.blocked) - Number(x.blocked));
+    const rank = { bad: 0, warn: 1, good: 2, info: 3 };
+    notes.sort((x, y) => rank[x.level] - rank[y.level]);
+    return { notes, impact, tested: mine.length };
+  }
+
+  function initDiff(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const oldBox = q<HTMLTextAreaElement>("[data-old]");
+    const newBox = q<HTMLTextAreaElement>("[data-new]");
+    const urls = q<HTMLTextAreaElement>("[data-urls]");
+    const message = q<HTMLElement>("[data-message]");
+    const results = q<HTMLElement>("[data-results]");
+    const impactBox = q<HTMLElement>("[data-impact]");
+    const changesBox = q<HTMLElement>("[data-changes]");
+    const diffBox = q<HTMLElement>("[data-diff]");
+    const styles = { bad: "border-red-200 bg-red-50", warn: "border-amber-200 bg-amber-50", info: "border-gray-200 bg-gray-50", good: "border-green-200 bg-green-50" };
+    let report = "";
+
+    const el = (tag: string, cls: string, text = "") => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.textContent = text;
+      return node;
+    };
+    const card = (level: Note["level"], text: string) => el("div", `break-words rounded-xl border p-3 text-sm text-gray-800 ${styles[level]}`, text);
+    const clear = () => { results.classList.add("hidden"); message.textContent = ""; report = ""; };
+
+    function run() {
+      clear();
+      if (!oldBox.value.trim() && !newBox.value.trim()) { message.textContent = "Paste both versions first."; return; }
+      const a = oldBox.value.replace(/\r/g, "").replace(/\n$/, "").split("\n");
+      const b = newBox.value.replace(/\r/g, "").replace(/\n$/, "").split("\n");
+      const r = compare(oldBox.value, newBox.value, urls.value);
+      results.classList.remove("hidden");
+      const blocked = r.impact.filter((c) => c.blocked).length;
+      const allowed = r.impact.length - blocked;
+      const summary = `${blocked} newly blocked and ${allowed} newly allowed result(s) across your URLs and rule samples.`;
+      message.textContent = summary + (!oldBox.value.trim() || !newBox.value.trim() ? " One side is empty, which means everything is allowed there." : "");
+
+      const describe = (c: (typeof r.impact)[number]) => `${c.blocked ? "NOW BLOCKED" : "NOW ALLOWED"}: ${c.path} ${c.mine ? "(your URL)" : "(rule sample)"} | ${c.agents.join(", ")} | ${c.rule}`;
+      impactBox.replaceChildren(...r.impact.slice(0, 150).map((c) => card(c.blocked ? "bad" : "good", describe(c))));
+      if (!r.impact.length) impactBox.append(card("good", "No change in allowed or blocked status for the addresses tested."));
+      if (r.impact.length > 150) impactBox.append(card("info", `Showing 150 of ${r.impact.length}. The report has all of them.`));
+      changesBox.replaceChildren(...r.notes.map((n) => card(n.level, n.text)));
+      if (!r.notes.length) changesBox.append(card("good", "No rule or sitemap changes."));
+
+      let lines: [string, string][] = [];
+      if (a.length > 4000 || b.length > 4000) diffBox.replaceChildren(el("p", "px-3", "Line diff is skipped above 4,000 lines. The results above are still complete."));
+      else {
+        lines = lineDiff(a, b);
+        diffBox.replaceChildren(...lines.map(([sign, text]) => el("div", `whitespace-pre px-3 ${sign === "+" ? "bg-green-100 text-green-900" : sign === "-" ? "bg-red-100 text-red-900" : "text-gray-600"}`, `${sign} ${text}`)));
+      }
+      report = ["robots.txt comparison report", summary, "", "Crawl impact", ...r.impact.map(describe), "", "Rule changes and warnings", ...r.notes.map((n) => n.text), "", "Line diff", ...lines.map(([s, t]) => `${s} ${t}`)].join("\n");
+    }
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", run);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      oldBox.value = "User-agent: *\nDisallow: /cart\nDisallow: /search\n\nSitemap: https://www.example.com/sitemap.xml";
+      newBox.value = "User-agent: *\nDisallow: /cart\nDisallow: /search\nDisallow: /products\nAllow: /products/featured/\nCrawl-delay: 10\n\nUser-agent: GPTBot\nDisallow: /";
+      urls.value = "/products/blue-shirt\n/products/featured/hat\n/blog/care-guide";
+      run();
+    });
+    q<HTMLButtonElement>("[data-swap]").addEventListener("click", () => {
+      [oldBox.value, newBox.value] = [newBox.value, oldBox.value];
+      if (oldBox.value || newBox.value) run();
+    });
+    for (const [name, box] of [["old-file", oldBox], ["new-file", newBox]] as [string, HTMLTextAreaElement][]) {
+      q<HTMLInputElement>(`[data-${name}]`).addEventListener("change", async (event) => {
+        const picker = event.target as HTMLInputElement;
+        const file = picker.files?.[0];
+        if (!file) return;
+        box.value = await file.text();
+        picker.value = "";
+        clear();
+      });
+    }
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => { oldBox.value = newBox.value = urls.value = ""; clear(); });
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const icon = q<SVGElement>("[data-copy-icon]");
+      const check = q<SVGElement>("[data-check-icon]");
+      const text = q<HTMLElement>("[data-copy-label]");
+      try { await navigator.clipboard.writeText(report); } catch { text.textContent = "Copy not supported"; return; }
+      icon.classList.add("hidden");
+      check.classList.remove("hidden");
+      text.textContent = "Copied";
+      setTimeout(() => { icon.classList.remove("hidden"); check.classList.add("hidden"); text.textContent = "Copy report"; }, 1500);
+    });
+    q<HTMLButtonElement>("[data-download]").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([report], { type: "text/plain" }));
+      link.download = "robots-txt-diff-report.txt";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-robots-txt-version-diff-widget]").forEach(initDiff);
+</script>
