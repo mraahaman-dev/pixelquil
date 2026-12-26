@@ -145,6 +145,7 @@ import HeaderVsMetaRobotsConflictCheckerWidget from '../../components/tools/Head
 import UrlCaseDuplicateCheckerWidget from '../../components/tools/UrlCaseDuplicateCheckerWidget.astro';
 import FeaturedSnippetFormatMatcherWidget from '../../components/tools/FeaturedSnippetFormatMatcherWidget.astro';
 import BrokenJsonLdReferenceCheckerWidget from '../../components/tools/BrokenJsonLdReferenceCheckerWidget.astro';
+import AiOverviewReadinessCheckerWidget from '../../components/tools/AiOverviewReadinessCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -301,6 +302,7 @@ const widgets: Record<string, any> = {
   "url-case-duplicate-checker": UrlCaseDuplicateCheckerWidget,
   "featured-snippet-format-matcher": FeaturedSnippetFormatMatcherWidget,
   "broken-json-ld-reference-checker": BrokenJsonLdReferenceCheckerWidget,
+  "ai-overview-readiness-checker": AiOverviewReadinessCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

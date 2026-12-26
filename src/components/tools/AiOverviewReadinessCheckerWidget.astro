@@ -1,0 +1,267 @@
+---
+const label = "text-xs font-semibold uppercase tracking-wide text-gray-400";
+const field = "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-cyan-500";
+const quiet = "rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:border-cyan-400 hover:bg-cyan-50";
+---
+
+<div data-ai-overview-readiness-checker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class={label}>1. Paste your page</p>
+  <label class="mt-3 block text-sm text-gray-600">HTML source (View source or the rendered HTML)
+    <textarea data-html rows="10" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="&lt;!doctype html&gt; ..."></textarea>
+  </label>
+  <p class={`${label} mt-6`}>2. Optional checks</p>
+  <label class="mt-3 block text-sm text-gray-600">Page URL
+    <input data-page type="text" class={field} placeholder="https://www.yoursite.com/guide/" />
+  </label>
+  <label class="mt-3 block text-sm text-gray-600">robots.txt
+    <textarea data-robots rows="4" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="Paste the file from yoursite.com/robots.txt"></textarea>
+  </label>
+  <label class="mt-3 block text-sm text-gray-600">HTTP response headers
+    <textarea data-headers rows="3" spellcheck="false" class={`${field} font-mono text-xs`} placeholder="X-Robots-Tag: ..."></textarea>
+  </label>
+  <label class="mt-3 flex items-start gap-2 text-sm text-gray-600">
+    <input data-optout type="checkbox" class="mt-1" /> My site is excluded in Search Console under Settings, Search generative AI
+  </label>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button type="button" data-run class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-700">Check readiness</button>
+    <button type="button" data-sample class={quiet}>Try a sample</button>
+    <label class={`cursor-pointer ${quiet}`}>Open HTML file<input data-file type="file" accept=".html,.htm,.txt" class="sr-only" /></label>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <p data-message role="status" class="mt-2 text-sm text-gray-500"></p>
+
+  <div data-results class="hidden">
+    <div data-verdict class="mt-4 rounded-xl border p-4"></div>
+    <p class={`${label} mt-6`}>3. Eligibility checks (from Google's documentation)</p>
+    <div data-gates class="mt-2 space-y-2"></div>
+    <p class={`${label} mt-6`}>4. Content heuristics (our rules of thumb, not Google's)</p>
+    <div data-hints class="mt-2 space-y-2"></div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button type="button" data-copy class="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-700">
+        <svg data-copy-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h11v11H9zM5 15H4V4h11v1" /></svg>
+        <svg data-check-icon class="hidden h-4 w-4 text-green-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7" /></svg>
+        <span data-copy-label>Copy report</span>
+      </button>
+      <button type="button" data-download class={quiet}>Download report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  type State = "pass" | "fail" | "review";
+  interface Check { state: State; title: string; detail: string; }
+
+  // Returns the robots.txt rule that blocks a path for an agent, or an empty string.
+  function blockedBy(robots: string, agent: string, path: string): string {
+    const groups: { agents: string[]; rules: { allow: boolean; path: string }[] }[] = [];
+    let open = false;
+    for (const line of robots.split(/\r?\n/)) {
+      const m = line.replace(/#.*/, "").match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i);
+      if (!m) continue;
+      const key = m[1].toLowerCase();
+      if (key === "user-agent") {
+        if (!open) groups.push({ agents: [], rules: [] });
+        groups[groups.length - 1].agents.push(m[2].toLowerCase());
+        open = true;
+      } else if (key === "allow" || key === "disallow") {
+        open = false;
+        if (groups.length && m[2]) groups[groups.length - 1].rules.push({ allow: key === "allow", path: m[2] });
+      }
+    }
+    let mine = groups.filter((g) => g.agents.includes(agent));
+    if (!mine.length) mine = groups.filter((g) => g.agents.includes("*"));
+    const hits = mine.flatMap((g) => g.rules).filter((r) => {
+      const end = r.path.endsWith("$");
+      const parts = (end ? r.path.slice(0, -1) : r.path).split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&"));
+      return new RegExp("^" + parts.join(".*") + (end ? "$" : "")).test(path);
+    });
+    hits.sort((a, b) => b.path.length - a.path.length || Number(b.allow) - Number(a.allow));
+    return hits.length && !hits[0].allow ? `Disallow: ${hits[0].path}` : "";
+  }
+
+  const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+
+  function analyse(source: string, pageUrl: string, robots: string, headers: string, optedOut: boolean) {
+    const doc = new DOMParser().parseFromString(source, "text/html");
+    const gates: Check[] = [];
+    const hints: Check[] = [];
+    const gate = (state: State, title: string, detail: string) => gates.push({ state, title, detail });
+    const hint = (ok: boolean, title: string, detail: string) => hints.push({ state: ok ? "pass" : "review", title, detail });
+
+    const directives: string[] = [];
+    doc.querySelectorAll("meta[name]").forEach((m) => {
+      if (/^(robots|googlebot)$/i.test(m.getAttribute("name")!)) directives.push(m.getAttribute("content") ?? "");
+    });
+    for (const line of headers.split(/\r?\n/)) {
+      const m = line.match(/^\s*x-robots-tag\s*:\s*(.*)$/i);
+      if (!m) continue;
+      const scoped = m[1].match(/^\s*([a-z0-9_-]+)\s*:\s*(.*)$/i);
+      if (scoped && !/^(max-|unavailable_after)/i.test(scoped[1])) {
+        if (scoped[1].toLowerCase() === "googlebot") directives.push(scoped[2]);
+      } else directives.push(m[1]);
+    }
+    const tokens = directives.join(",").toLowerCase().split(",").map((t) => t.trim().replace(/\s*:\s*/, ":"));
+
+    const noindex = tokens.includes("noindex") || tokens.includes("none");
+    gate(noindex ? "fail" : "pass", "Indexing allowed", noindex ? "A noindex rule keeps this page out of Search. Remove it if the page should appear." : "No noindex rule found in what you pasted.");
+    const noSnippet = tokens.includes("nosnippet") || tokens.includes("max-snippet:0");
+    const limit = tokens.map((t) => t.match(/^max-snippet:(\d+)$/)).find((m) => m && m[1] !== "0");
+    gate(noSnippet ? "fail" : limit ? "review" : "pass", "Snippet allowed", noSnippet ? "nosnippet or max-snippet:0 stops Google showing a snippet, which a supporting link needs." : limit ? `max-snippet is ${limit[1]} characters. A tight limit restricts how much text Google may use.` : "No rule blocking snippets was found.");
+
+    const body = doc.body;
+    body.querySelectorAll("script,style,noscript,template,svg").forEach((n) => n.remove());
+    const main = (body.querySelector("main") ?? body.querySelector("article") ?? body).cloneNode(true) as HTMLElement;
+    main.querySelectorAll("nav,footer,aside").forEach((n) => n.remove());
+    const blocks = "p,li,h1,h2,h3,h4,h5,h6,td,th,div,br,section,dt,dd,blockquote,pre";
+    main.querySelectorAll(blocks).forEach((n) => n.after(doc.createTextNode(" ")));
+    const total = words(main.textContent ?? "");
+    let hidden = 0;
+    main.querySelectorAll("[data-nosnippet]").forEach((n) => {
+      if (!n.parentElement?.closest("[data-nosnippet]")) hidden += words(n.textContent ?? "");
+    });
+    const share = total ? Math.min(100, Math.round((hidden / total) * 100)) : 0;
+    gate(share >= 90 ? "fail" : share > 25 ? "review" : "pass", "data-nosnippet coverage", `${share}% of the main text is excluded from snippets.`);
+
+    let path = "";
+    try { const u = new URL(pageUrl.trim()); path = u.pathname + u.search; } catch { /* optional */ }
+    if (robots.trim() && path) {
+      const rule = blockedBy(robots, "googlebot", path);
+      gate(rule ? "fail" : "pass", "Googlebot can crawl", rule ? `robots.txt blocks this path with "${rule}".` : "robots.txt does not block this path for Googlebot.");
+      if (blockedBy(robots, "google-extended", path)) gate("pass", "Google-Extended is blocked", "This is a separate control for AI training and some other Google systems. It does not remove you from AI Overviews.");
+    } else {
+      gate("review", "Googlebot can crawl", "Not checked. Add both the page URL and robots.txt.");
+    }
+    if (!headers.trim()) gate("review", "X-Robots-Tag header", "Not checked. A header can block indexing even when the HTML looks fine.");
+    gate(optedOut ? "fail" : "review", "Search Console AI setting", optedOut ? "You marked the site as excluded, so it will not be shown or linked in AI Overviews." : "Sites are included by default. Confirm under Settings, Search generative AI.");
+    gate("review", "Actually indexed", "Pasted code cannot show this. Use URL Inspection in Search Console.");
+
+    hint(total >= 150, "Readable text in the HTML", `${total} words in the main content.${total < 150 ? " If the page shows much more in a browser, it may depend on JavaScript. Check the rendered HTML in URL Inspection." : ""}`);
+    const title = (doc.querySelector("title")?.textContent ?? "").trim();
+    hint(!!title, "Page title", title || "No title element found.");
+    const h1 = doc.querySelectorAll("h1").length;
+    hint(h1 === 1, "One clear main heading", `${h1} H1 heading${h1 === 1 ? "" : "s"} found. Google does not require exactly one; this is for clarity.`);
+    const subs = [...main.querySelectorAll("h2,h3")];
+    hint(total < 300 || subs.length >= 2, "Sections have headings", `${subs.length} H2 or H3 headings.`);
+    const paragraphs = [...main.querySelectorAll("p")].map((p) => words(p.textContent ?? "")).filter((n) => n >= 8);
+    hint(paragraphs.length > 0 && paragraphs[0] <= 80, "Opening gets to the point", paragraphs.length ? `First real paragraph is ${paragraphs[0]} words. Read it: does it answer the page's main question?` : "No paragraph of 8 words or more found.");
+    const long = paragraphs.filter((n) => n > 150).length;
+    hint(long === 0, "Paragraphs are easy to scan", long ? `${long} paragraph(s) over 150 words.` : "No very long paragraphs.");
+    const asks = subs.filter((h) => /[?？]\s*$|^(how|what|why|when|which|who|can|does|is|are|should)\b/i.test((h.textContent ?? "").trim()));
+    const empty = asks.filter((h) => !/^(P|UL|OL|TABLE|DIV)$/.test(h.nextElementSibling?.tagName ?? ""));
+    if (asks.length) hint(!empty.length, "Questions are followed by answers", empty.length ? `No text block directly after: ${empty.map((h) => h.textContent!.trim()).join("; ")}` : `${asks.length} question heading(s) with text directly after.`);
+
+    const meta = source.match(/"(datePublished|dateModified)"|article:(published|modified)_time|<time[\s>]/i);
+    hint(!!meta, "Date signal", meta ? "A date is marked up. Keep it honest and visible to readers." : "No date markup found. Add one where freshness matters.");
+    const author = doc.querySelector('meta[name="author"],[rel="author"],[itemprop="author"]') || /"author"\s*:/.test(source);
+    hint(!!author, "Author or source is named", author ? "Author markup found. Make sure readers can see who wrote it." : "No author markup found. Say who is behind the content.");
+    const images = [...main.querySelectorAll("img")];
+    const noAlt = images.filter((i) => !i.hasAttribute("alt")).length;
+    hint(images.length > 0 && !noAlt, "Useful images with alt text", images.length ? `${images.length} image(s), ${noAlt} without an alt attribute.` : "No images in the main content. Add some only if they help.");
+    const links = [...main.querySelectorAll("a[href]")].filter((a) => !/^(#|javascript:|mailto:|tel:)/i.test(a.getAttribute("href")!)).length;
+    hint(links > 0, "Links to related pages or sources", `${links} link(s) in the main content.`);
+
+    return { gates, hints };
+  }
+
+  const SAMPLE = `<!doctype html>
+<html><head><title>How to Water a Snake Plant</title>
+<meta name="robots" content="index, follow, max-snippet:50">
+</head><body><main>
+<h1>How to Water a Snake Plant</h1>
+<p>Water a snake plant only when the soil has dried out completely, and let the extra water drain away.</p>
+<h2>How often should you water it?</h2>
+<p>It depends on light, pot size and season. Check the soil with a finger before watering.</p>
+<h2>What are the signs of overwatering?</h2>
+<img src="leaf.jpg">
+<p>Soft, yellow leaves and a sour smell from the pot are the usual warnings.</p>
+</main></body></html>`;
+
+  function initChecker(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const html = q<HTMLTextAreaElement>("[data-html]");
+    const page = q<HTMLInputElement>("[data-page]");
+    const robots = q<HTMLTextAreaElement>("[data-robots]");
+    const headers = q<HTMLTextAreaElement>("[data-headers]");
+    const optout = q<HTMLInputElement>("[data-optout]");
+    const message = q<HTMLElement>("[data-message]");
+    const results = q<HTMLElement>("[data-results]");
+    const verdict = q<HTMLElement>("[data-verdict]");
+    const styles: Record<State, string> = { pass: "border-green-200 bg-green-50", fail: "border-red-200 bg-red-50", review: "border-amber-200 bg-amber-50" };
+    const names: Record<State, string> = { pass: "PASS", fail: "BLOCKED", review: "CHECK" };
+    let report = "";
+
+    const el = (tag: string, cls: string, text = "") => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.textContent = text;
+      return node;
+    };
+    const clear = () => { results.classList.add("hidden"); message.textContent = ""; report = ""; };
+
+    function run() {
+      clear();
+      if (!/<[a-z!]/i.test(html.value)) { message.textContent = "Paste the HTML source of a page first."; return; }
+      const r = analyse(html.value, page.value, robots.value, headers.value, optout.checked);
+      results.classList.remove("hidden");
+      const blocked = r.gates.filter((c) => c.state === "fail").length;
+      const passed = r.hints.filter((c) => c.state === "pass").length;
+      const headline = blocked ? `Blocked: ${blocked} eligibility problem${blocked === 1 ? "" : "s"}` : "No blocker found in what you pasted";
+      const sub = `${passed} of ${r.hints.length} content heuristics passed. This does not predict whether Google will cite the page.`;
+      verdict.className = `mt-4 rounded-xl border p-4 ${styles[blocked ? "fail" : "pass"]}`;
+      verdict.replaceChildren(el("p", "text-lg font-bold text-gray-900", headline), el("p", "mt-1 text-sm text-gray-700", sub));
+      for (const [selector, list] of [["[data-gates]", r.gates], ["[data-hints]", r.hints]] as [string, Check[]][]) {
+        const host = q<HTMLElement>(selector);
+        host.replaceChildren();
+        for (const c of list) {
+          const box = el("div", `rounded-xl border p-3 text-sm ${styles[c.state]}`);
+          box.append(el("p", "font-semibold text-gray-900", `${names[c.state]}: ${c.title}`), el("p", "mt-1 break-words text-gray-700", c.detail));
+          host.append(box);
+        }
+      }
+      const lines = (list: Check[]) => list.map((c) => `${names[c.state]}: ${c.title} - ${c.detail}`);
+      report = ["AI Overview readiness report", page.value.trim(), headline, sub, "", "Eligibility", ...lines(r.gates), "", "Content heuristics", ...lines(r.hints)].join("\n");
+    }
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", run);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      html.value = SAMPLE;
+      page.value = "https://www.example.com/guides/snake-plant/";
+      robots.value = "User-agent: *\nDisallow: /cart/";
+      headers.value = "";
+      optout.checked = false;
+      run();
+    });
+    q<HTMLInputElement>("[data-file]").addEventListener("change", async (event) => {
+      const picker = event.target as HTMLInputElement;
+      const file = picker.files?.[0];
+      if (!file) return;
+      html.value = await file.text();
+      picker.value = "";
+      run();
+    });
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      html.value = page.value = robots.value = headers.value = "";
+      optout.checked = false;
+      clear();
+    });
+    q<HTMLButtonElement>("[data-copy]").addEventListener("click", async () => {
+      const icon = q<SVGElement>("[data-copy-icon]");
+      const check = q<SVGElement>("[data-check-icon]");
+      const text = q<HTMLElement>("[data-copy-label]");
+      try { await navigator.clipboard.writeText(report); } catch { text.textContent = "Copy not supported"; return; }
+      icon.classList.add("hidden");
+      check.classList.remove("hidden");
+      text.textContent = "Copied";
+      setTimeout(() => { icon.classList.remove("hidden"); check.classList.add("hidden"); text.textContent = "Copy report"; }, 1500);
+    });
+    q<HTMLButtonElement>("[data-download]").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([report], { type: "text/plain" }));
+      link.download = "ai-overview-readiness-report.txt";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-ai-overview-readiness-checker-widget]").forEach(initChecker);
+</script>

@@ -5294,5 +5294,70 @@
         "answer": "No. The check runs in your browser."
       }
     ]
+  },
+  {
+    "slug": "ai-overview-readiness-checker",
+    "category": "seo-tools",
+    "title": "AI Overview Readiness Heuristic Checker",
+    "description": "Run an AI Overview readiness check for snippet and indexing blockers, plus clearly labelled content heuristics.",
+    "badgeColor": "cyan",
+    "iconPath": "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4M8 11l2 2 4-4",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">You want your page to be a supporting link in Google AI Overviews, but there is no official readiness score. This AI Overview readiness checker tests two separate things: whether anything in your page blocks eligibility, and whether the content passes a few plain rules of thumb. Only the first group comes from Google. It is one of our <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11l3 3 8-8M4 4h9M4 4v16h16v-6\"/></svg>What does a page need to appear in AI Overviews?</h3><p class=\"text-slate-600 leading-relaxed\">Google says a supporting link must be indexed and eligible to show a snippet in Search, with no extra technical requirements. Crawling must be allowed, including by your CDN or host. Site owners also have a Search Console setting that can exclude a site from generative AI features. Meeting every condition still does not guarantee inclusion.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a9 9 0 100 18 9 9 0 000-18zM6 6l12 12\"/></svg>Which controls can block you?</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Control</th><th class=\"py-2 pr-4 font-semibold\">Effect</th><th class=\"py-2 pr-4 font-semibold\">Checked here</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">noindex</td><td class=\"py-2 pr-4\">Keeps the page out of Search</td><td class=\"py-2 pr-4\">Meta tags and pasted headers</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">nosnippet or max-snippet:0</td><td class=\"py-2 pr-4\">Removes snippet eligibility</td><td class=\"py-2 pr-4\">Meta tags and pasted headers</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">data-nosnippet</td><td class=\"py-2 pr-4\">Excludes marked sections from snippets</td><td class=\"py-2 pr-4\">Share of main text</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">robots.txt Disallow</td><td class=\"py-2 pr-4\">Stops Googlebot crawling the path</td><td class=\"py-2 pr-4\">Pasted file</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Search Console AI setting</td><td class=\"py-2 pr-4\">Excludes the site from AI features</td><td class=\"py-2 pr-4\">Your own tick box</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\">Google-Extended</td><td class=\"py-2 pr-4\">Separate AI training control</td><td class=\"py-2 pr-4\">Reported, not counted</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18L18 6M6 6l12 12\"/></svg>What you do not need</h3><p class=\"text-slate-600 leading-relaxed\">Google's guide says Search does not require llms.txt, special AI markup, content split into tiny chunks or writing in a special style. Structured data is not required for AI features either, though it can still help with rich results. This checker gives no points for any of these.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16M4 12h10M4 18h7\"/></svg>How should you read the content heuristics?</h3><p class=\"text-slate-600 leading-relaxed\">The word counts, heading checks, date and author signals are our editing prompts, not ranking factors. A short page can be the right answer. Google's advice is broader: publish original, accurate content with real expertise or first-hand experience, organised with clear headings. No script can judge that, so read the page as a visitor would.</p><p class=\"mt-3 text-slate-600 leading-relaxed\">Fix blockers first, then improve only what helps readers. Shop owners can also browse <a href=\"cat:shopify-tools\" class=\"text-brand-600 hover:underline\">Shopify and Liquid tools</a>, and theme editors the <a href=\"cat:developer-tools\" class=\"text-brand-600 hover:underline\">developer tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4M12 17h.01M10 3L2 20h20L14 3z\"/></svg>What this checker cannot tell you</h3><p class=\"text-slate-600 leading-relaxed\">It cannot see your rankings, whether the page is indexed, what competitors publish or whether a query triggers an AI Overview. It reads only the code you paste. Server headers and robots.txt are checked only if you add them.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/></svg>Your code stays with you</h3><p class=\"text-slate-600 leading-relaxed\">The page source, robots.txt and headers are processed in your browser and are not uploaded. Remove cookies and tokens from headers before pasting or sharing a report.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Paste the HTML",
+        "description": "View your page source, or copy the rendered HTML from your browser inspector, and paste it in."
+      },
+      {
+        "title": "Add the optional details",
+        "description": "Enter the page URL, robots.txt and response headers, and tick the box if the site is excluded in Search Console."
+      },
+      {
+        "title": "Fix blockers first",
+        "description": "Any BLOCKED item can stop the page being used, so deal with those before editing content."
+      },
+      {
+        "title": "Review the heuristics",
+        "description": "Treat CHECK items as questions to consider, then copy or download the report."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does a pass mean my page will appear in AI Overviews?",
+        "answer": "No. It only means no blocker was found in what you pasted. Google does not guarantee inclusion."
+      },
+      {
+        "question": "Is there an official AI Overview score?",
+        "answer": "This tool knows of none from Google. The count here is our own checklist."
+      },
+      {
+        "question": "Do I need an llms.txt file?",
+        "answer": "Not for Google Search. Its guide says Search does not use the file."
+      },
+      {
+        "question": "Do I need FAQ schema?",
+        "answer": "No special schema is required for generative AI features in Google Search."
+      },
+      {
+        "question": "Does blocking Google-Extended remove me from AI Overviews?",
+        "answer": "No. Search AI features use Search controls, such as snippet rules and the Search Console setting."
+      },
+      {
+        "question": "Does it check ChatGPT or other assistants?",
+        "answer": "No. The eligibility checks are about Google Search only."
+      },
+      {
+        "question": "Is my page uploaded?",
+        "answer": "No. The analysis runs in your browser."
+      }
+    ]
   }
 ]
