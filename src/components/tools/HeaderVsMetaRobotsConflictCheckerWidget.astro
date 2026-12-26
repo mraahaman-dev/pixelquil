@@ -1,0 +1,198 @@
+<div data-header-vs-meta-robots-conflict-checker-widget class="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">1. Paste both sources</p>
+  <div class="mt-3 grid gap-4 md:grid-cols-2">
+    <label class="block text-sm font-medium text-gray-700">HTTP response headers
+      <textarea data-headers rows="9" spellcheck="false" class="mt-1 w-full rounded-xl border border-gray-200 p-3 font-mono text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+    </label>
+    <label class="block text-sm font-medium text-gray-700">HTML (full page or head)
+      <textarea data-html rows="9" spellcheck="false" class="mt-1 w-full rounded-xl border border-gray-200 p-3 font-mono text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+    </label>
+  </div>
+  <div class="mt-3 flex flex-wrap items-center gap-4 text-sm text-gray-700">
+    <label>Crawler
+      <select data-bot class="ml-1 rounded-lg border border-gray-200 px-2 py-1">
+        <option value="googlebot">Googlebot</option>
+        <option value="bingbot">Bingbot</option>
+      </select>
+    </label>
+    <label class="flex items-center gap-2"><input type="checkbox" data-blocked class="accent-amber-600" /> URL is blocked in robots.txt</label>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <button type="button" data-run class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Check for conflicts</button>
+    <button type="button" data-sample class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:border-amber-500">Try a sample</button>
+    <button type="button" data-reset class="ml-auto text-sm text-gray-400 hover:text-red-600">Reset</button>
+  </div>
+  <div data-verdict class="mt-4 hidden rounded-xl border p-4 text-sm font-semibold" aria-live="polite"></div>
+  <div data-output class="mt-4 hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-gray-700">
+        <thead><tr><th class="py-2 pr-3">Rule</th><th class="py-2 pr-3">Header</th><th class="py-2 pr-3">Meta tag</th><th class="py-2">Result</th></tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+    <button type="button" data-copy class="mt-3 rounded-lg border border-gray-300 px-3 py-1 text-sm text-gray-700">Copy report</button>
+  </div>
+</div>
+
+<script>
+  function initRobots(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const headers = q<HTMLTextAreaElement>("[data-headers]");
+    const html = q<HTMLTextAreaElement>("[data-html]");
+    const bot = q<HTMLSelectElement>("[data-bot]");
+    const blocked = q<HTMLInputElement>("[data-blocked]");
+    const verdict = q<HTMLElement>("[data-verdict]");
+    const output = q<HTMLElement>("[data-output]");
+    const tbody = q<HTMLElement>("[data-rows]");
+    let report = "";
+
+    const KNOWN = ["all", "index", "follow", "noindex", "nofollow", "none", "nosnippet", "noarchive", "notranslate", "noimageindex", "indexifembedded", "max-snippet", "max-image-preview", "max-video-preview", "unavailable_after"];
+    type Rules = Map<string, string[]>;
+
+    function add(map: Rules, raw: string) {
+      const token = raw.trim().toLowerCase();
+      if (!token) return;
+      const i = token.indexOf(":");
+      let name = i < 0 ? token : token.slice(0, i).trim();
+      const value = i < 0 ? "" : token.slice(i + 1).trim();
+      if (!KNOWN.includes(name)) return;
+      const names = name === "none" ? ["noindex", "nofollow"] : name === "all" ? ["index", "follow"] : [name];
+      names.forEach((n) => map.set(n, [...(map.get(n) || []), value]));
+    }
+
+    function fromHeaders(text: string, crawler: string) {
+      // With redirects (curl -IL), only the last response counts
+      const blocks = text.split(/^(?=HTTP\/)/im).filter((b) => b.trim());
+      const rules: Rules = new Map();
+      (blocks.pop() || "").split(/\r?\n/).forEach((line) => {
+        const match = line.match(/^\s*x-robots-tag\s*:(.*)$/i);
+        if (!match) return;
+        let agent = "";
+        match[1].split(",").forEach((part) => {
+          let token = part.trim();
+          const prefix = token.match(/^([a-z0-9_-]+)\s*:\s*(.*)$/i);
+          if (prefix && !KNOWN.includes(prefix[1].toLowerCase())) {
+            agent = prefix[1].toLowerCase();
+            token = prefix[2];
+          }
+          if (!agent || agent === "robots" || agent === crawler) add(rules, token);
+        });
+      });
+      return rules;
+    }
+
+    function fromHtml(text: string, crawler: string) {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const rules: Rules = new Map();
+      doc.querySelectorAll("meta[name]").forEach((m) => {
+        const name = (m.getAttribute("name") || "").toLowerCase();
+        if (name === "robots" || name === crawler) (m.getAttribute("content") || "").split(",").forEach((t) => add(rules, t));
+      });
+      return rules;
+    }
+
+    // Pick the most restrictive value of a valued rule
+    function strictest(name: string, values: string[]) {
+      if (name === "max-image-preview") return ["none", "standard", "large"].find((v) => values.includes(v)) || values[0];
+      if (name.startsWith("max-")) {
+        const nums = values.map(Number).filter((n) => !Number.isNaN(n));
+        const limited = nums.filter((n) => n >= 0);
+        return limited.length ? String(Math.min(...limited)) : String(nums[0] ?? values[0]);
+      }
+      return values.join("; ");
+    }
+
+    const show = (map: Rules, name: string) => {
+      const v = map.get(name);
+      return v ? Array.from(new Set(v)).map((x) => (x ? name + ":" + x : name)).join(", ") : "-";
+    };
+
+    function hide() {
+      verdict.classList.add("hidden");
+      output.classList.add("hidden");
+    }
+
+    function setVerdict(text: string, tone: string) {
+      verdict.textContent = text;
+      verdict.className = "mt-4 rounded-xl border p-4 text-sm font-semibold " + tone;
+    }
+
+    function check() {
+      hide();
+      if (!headers.value.trim() && !html.value.trim()) {
+        setVerdict("Paste headers, HTML or both first.", "border-gray-200 text-gray-600");
+        return;
+      }
+      const h = fromHeaders(headers.value, bot.value);
+      const m = fromHtml(html.value, bot.value);
+      const opposite: Record<string, string> = { noindex: "index", nofollow: "follow", index: "noindex", follow: "nofollow" };
+      let conflicts = 0;
+      const rows: string[][] = [];
+      Array.from(new Set([...h.keys(), ...m.keys()])).forEach((name) => {
+        if ((name === "index" || name === "follow") && (h.has(opposite[name]) || m.has(opposite[name]))) return;
+        const other = opposite[name];
+        const values = [...(h.get(name) || []), ...(m.get(name) || [])];
+        let result = h.has(name) && m.has(name) ? "Both agree" : h.has(name) ? "Header only, still applies" : "Meta only, still applies";
+        if (other && (h.has(other) || m.has(other))) {
+          conflicts++;
+          result = "Conflict: " + name + " wins";
+        } else if (name.startsWith("max-") && new Set(values).size > 1) {
+          conflicts++;
+          result = "Conflict: " + strictest(name, values) + " wins";
+        }
+        const left = show(h, name) !== "-" ? show(h, name) : other ? show(h, other) : "-";
+        const right = show(m, name) !== "-" ? show(m, name) : other ? show(m, other) : "-";
+        rows.push([name, left, right, result]);
+      });
+
+      const noindex = h.has("noindex") || m.has("noindex");
+      const state = noindex ? "Noindex applies" : "No noindex found";
+      if (blocked.checked) {
+        setVerdict("Blocked in robots.txt: the crawler cannot read these rules, so they are ignored. The URL can still be indexed from links.", "border-red-200 bg-red-50 text-red-900");
+      } else if (conflicts) {
+        setVerdict(state + ". " + conflicts + " conflict(s): the more restrictive rule applies.", "border-red-200 bg-red-50 text-red-900");
+      } else if (noindex) {
+        setVerdict(state + ". No contradiction, but the page is kept out of results.", "border-amber-200 bg-amber-50 text-amber-900");
+      } else {
+        setVerdict(state + " and no conflicts in what you pasted.", "border-green-200 bg-green-50 text-green-900");
+      }
+
+      tbody.replaceChildren();
+      rows.forEach((cells) => {
+        const tr = document.createElement("tr");
+        tr.className = "border-t border-gray-200";
+        cells.forEach((c) => {
+          const td = document.createElement("td");
+          td.className = "py-2 pr-3 align-top";
+          td.textContent = c;
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+      report = [verdict.textContent, ...rows.map((r) => r[0] + " | header: " + r[1] + " | meta: " + r[2] + " | " + r[3])].join("\n");
+      output.classList.toggle("hidden", !rows.length);
+    }
+
+    q<HTMLButtonElement>("[data-run]").addEventListener("click", check);
+    q<HTMLButtonElement>("[data-sample]").addEventListener("click", () => {
+      headers.value = "HTTP/2 200\ncontent-type: text/html\nx-robots-tag: noindex, max-snippet:50";
+      html.value = '<head><meta name="robots" content="index, follow, max-snippet:-1"></head>';
+      blocked.checked = false;
+      check();
+    });
+    const copy = q<HTMLButtonElement>("[data-copy]");
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(report); copy.textContent = "\u2713 Copied"; }
+      catch { copy.textContent = "Copy failed"; }
+      setTimeout(() => (copy.textContent = "Copy report"), 1500);
+    });
+    q<HTMLButtonElement>("[data-reset]").addEventListener("click", () => {
+      headers.value = html.value = report = "";
+      blocked.checked = false;
+      hide();
+    });
+    [headers, html, bot, blocked].forEach((el) => el.addEventListener("input", hide));
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-header-vs-meta-robots-conflict-checker-widget]").forEach(initRobots);
+</script>

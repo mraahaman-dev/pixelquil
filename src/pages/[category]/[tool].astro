@@ -141,6 +141,7 @@ import SitemapLastmodAccuracyAuditorWidget from '../../components/tools/SitemapL
 import HreflangReturnTagValidatorWidget from '../../components/tools/HreflangReturnTagValidatorWidget.astro';
 import GoogleDiscoverEligibilityCheckerWidget from '../../components/tools/GoogleDiscoverEligibilityCheckerWidget.astro';
 import MobileDesktopContentParityCheckerWidget from '../../components/tools/MobileDesktopContentParityCheckerWidget.astro';
+import HeaderVsMetaRobotsConflictCheckerWidget from '../../components/tools/HeaderVsMetaRobotsConflictCheckerWidget.astro';
 
 export function getStaticPaths() {
   return toolsData.map((tool) => ({
@@ -293,6 +294,7 @@ const widgets: Record<string, any> = {
   "hreflang-return-tag-validator": HreflangReturnTagValidatorWidget,
   "google-discover-eligibility-checker": GoogleDiscoverEligibilityCheckerWidget,
   "mobile-desktop-content-parity-checker": MobileDesktopContentParityCheckerWidget,
+  "header-vs-meta-robots-conflict-checker": HeaderVsMetaRobotsConflictCheckerWidget,
 };
 
 const Widget = widgets[tool.slug] ?? ComingSoonWidget;

@@ -5026,5 +5026,74 @@
         "answer": "No. The comparison runs entirely in your browser."
       }
     ]
+  },
+  {
+    "slug": "header-vs-meta-robots-conflict-checker",
+    "category": "seo-tools",
+    "title": "Header vs Meta Robots Conflict Checker for X-Robots-Tag",
+    "description": "Header vs meta robots conflict checker that compares X-Robots-Tag with your robots meta tag and shows which rule wins.",
+    "badgeColor": "amber",
+    "iconPath": "M4 5h16v5H4zM4 14h16v5H4zM7 7.5h.01M7 16.5h.01",
+    "content": [
+      "<p class=\"text-slate-600 leading-relaxed\">The HTML says <code>index, follow</code>, yet the page will not show up in search. The cause can sit in a response header you never see in the page source. This header vs meta robots conflict checker reads the X-Robots-Tag and the meta tag together and shows the result for Googlebot or Bingbot.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.3 4l-8 14a2 2 0 001.7 3h16a2 2 0 001.7-3l-8-14a2 2 0 00-3.4 0z\"/></svg>Which wins: X-Robots-Tag or the meta robots tag?</h3><p class=\"text-slate-600 leading-relaxed\">Neither location has priority. Google applies the more restrictive rule when the two conflict, so adding <code>index</code> in HTML cannot cancel a header <code>noindex</code>. You have to remove the restriction where it is set.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.3 4l-8 14a2 2 0 001.7 3h16a2 2 0 001.7-3l-8-14a2 2 0 00-3.4 0z\"/></svg>Conflict examples at a glance</h3><div class=\"mt-4 overflow-x-auto\"><table class=\"w-full text-left text-sm text-slate-600\"><thead class=\"text-slate-900\"><tr><th class=\"py-2 pr-4 font-semibold\">Header</th><th class=\"py-2 pr-4 font-semibold\">Meta tag</th><th class=\"py-2 font-semibold\">What Google applies</th></tr></thead><tbody><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>noindex</code></td><td class=\"py-2 pr-4\"><code>index</code></td><td class=\"py-2\">noindex</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>nofollow</code></td><td class=\"py-2 pr-4\"><code>index</code></td><td class=\"py-2\">nofollow, page still indexable</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>max-snippet:50</code></td><td class=\"py-2 pr-4\"><code>max-snippet:-1</code></td><td class=\"py-2\">50 character limit</td></tr><tr class=\"border-t border-slate-200\"><td class=\"py-2 pr-4\"><code>none</code></td><td class=\"py-2 pr-4\"><code>follow</code></td><td class=\"py-2\">noindex and nofollow</td></tr></tbody></table></div>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.3 4l-8 14a2 2 0 001.7 3h16a2 2 0 001.7-3l-8-14a2 2 0 00-3.4 0z\"/></svg>Where a hidden header usually comes from</h3><p class=\"text-slate-600 leading-relaxed\">Check your web server configuration, CDN or edge rules, framework middleware and SEO plugins. A common pattern is a staging rule that blocks indexing and then gets copied to production.</p><p class=\"text-slate-600 leading-relaxed\">To see the headers, run <code>curl.exe -sIL https://example.com/page</code> in PowerShell, or open the Network tab in DevTools and select the document request. The <a href=\"slug:http-header-checker\" class=\"text-brand-600 hover:underline\">HTTP header checker</a> is another way to look up a live URL. Servers can answer HEAD and GET differently, so DevTools is the better second check.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.3 4l-8 14a2 2 0 001.7 3h16a2 2 0 001.7-3l-8-14a2 2 0 00-3.4 0z\"/></svg>The robots.txt trap</h3><p class=\"text-slate-600 leading-relaxed\">A crawler has to fetch a URL to read either rule. If robots.txt blocks it, a <code>noindex</code> goes unseen. To remove a page from results, allow crawling until the rule has been picked up. Check the disallow rules with the <a href=\"slug:robots-txt-tester\" class=\"text-brand-600 hover:underline\">robots.txt tester</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.3 4l-8 14a2 2 0 001.7 3h16a2 2 0 001.7-3l-8-14a2 2 0 00-3.4 0z\"/></svg>What this check cannot prove</h3><p class=\"text-slate-600 leading-relaxed\">It reads only what you paste. A server may send different headers by user agent, IP or country, and JavaScript may change the meta tag after load. The Bingbot option applies the same restrictive merge, which is an approximation. Confirm with URL Inspection in Search Console. If your mobile template differs, compare both with the <a href=\"slug:mobile-desktop-content-parity-checker\" class=\"text-brand-600 hover:underline\">mobile desktop content parity checker</a>, and see more <a href=\"cat:seo-tools\" class=\"text-brand-600 hover:underline\">SEO tools</a>.</p>",
+      "<h3 class=\"mt-10 mb-3 flex items-center gap-2 text-xl font-semibold text-slate-900\"><svg class=\"h-5 w-5 text-brand-600\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4m0 4h.01M10.3 4l-8 14a2 2 0 001.7 3h16a2 2 0 001.7-3l-8-14a2 2 0 00-3.4 0z\"/></svg>Headers stay on your computer</h3><p class=\"text-slate-600 leading-relaxed\">The comparison runs in your browser and nothing is sent anywhere. Still, remove cookies or tokens from header dumps before sharing a report or screenshot.</p>"
+    ],
+    "howTo": [
+      {
+        "title": "Get the headers",
+        "description": "Run curl.exe -sIL on the URL, or copy the response headers from DevTools."
+      },
+      {
+        "title": "Get the HTML",
+        "description": "Copy the page source or the rendered head."
+      },
+      {
+        "title": "Set crawler and robots.txt status",
+        "description": "Choose Googlebot or Bingbot and tick the box if the URL is disallowed."
+      },
+      {
+        "title": "Check and fix",
+        "description": "Remove the unwanted rule at its source, then paste fresh headers and check again."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is X-Robots-Tag?",
+        "answer": "An HTTP response header that carries the same indexing rules as the robots meta tag. It also works for PDFs, images and other non-HTML files."
+      },
+      {
+        "question": "Does meta index override a header noindex?",
+        "answer": "No. The more restrictive noindex applies."
+      },
+      {
+        "question": "Can I use both on one page?",
+        "answer": "Yes, but one source is easier to maintain and less likely to contradict itself."
+      },
+      {
+        "question": "Do googlebot rules replace general robots rules?",
+        "answer": "Google combines the restrictive rules that apply to it, so a general noindex still counts."
+      },
+      {
+        "question": "Why is a noindex page still in results?",
+        "answer": "The crawler may not have revisited it, or robots.txt may be stopping it from reading the rule."
+      },
+      {
+        "question": "Can this tool fetch a URL for me?",
+        "answer": "No. You paste the headers and HTML."
+      },
+      {
+        "question": "What does it miss?",
+        "answer": "Responses that vary by visitor, changes made after your paste, and indexing problems unrelated to robots rules."
+      },
+      {
+        "question": "Are my headers uploaded?",
+        "answer": "No. They are processed in your browser."
+      }
+    ]
   }
 ]
